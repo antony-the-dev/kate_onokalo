@@ -187,6 +187,33 @@
   .dc-hallcard:hover .dc-stack .dc-back[data-i="0"] { transform: translate(-41%, -7%); }
   .dc-hallcard:hover .dc-stack .dc-back[data-i="1"] { transform: translate(-32%, -14%); }
   .dc-hallcard:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; }
+  /* Design pass 2026-12 (three critiques): one heading scale, gallery hanging, one dark mood. */
+  body { font-weight: 350; }
+  section h2 { font-size: clamp(34px, 4.2vw, 60px) !important; font-weight: 400 !important; letter-spacing: -.01em; text-wrap: balance; }
+  #top h1 { font-weight: 300; }
+  .dc-lead { font-size: clamp(20px, 1.7vw, 25px) !important; }
+  .dc-hang { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(44%, 340px), 1fr)); gap: clamp(56px, 6vw, 96px) clamp(20px, 3vw, 48px); align-items: stretch; }
+  .dc-work > div:last-child { margin-top: auto !important; padding-top: 14px; }
+  .dc-work .dc-st { font-family: var(--serif); font-size: 20px !important; }
+  .dc-work .dc-add { border: none !important; padding: 10px 0 !important; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--border); }
+  .dc-work .dc-add:hover { text-decoration-color: currentColor; }
+  .dc-proj { column-width: 340px; }
+  .dc-proj[data-all="false"] > :nth-child(n+10) { display: none; }
+  .dc-proj[data-all="false"] + .dc-projall { display: block; max-width: 360px; margin: 10px auto 0; }
+  /* Dark theme: the navy bands stay navy (they used to flip to cream and striped the page); only the order card is light. */
+  [data-theme="dark"] :is(#about, #workshops, #contact) {
+    --navy-bg: #0F2340; --bg: #E9E4DC; --navy-ink: #0A1C3B;
+    --ltext: #E4DED4; --ltext2: #C4BDB2; --lmut: #9C958A; --lgold: #C7A17A; --ldim: #7C766C; --laccent: #E8865C;
+    --lnav-b: rgba(228,222,212,.2);
+    border-top: 1px solid rgba(233,228,220,.12);
+  }
+  @media (max-width: 640px) {
+    .dc-ribbon { display: none !important; }
+    #top { min-height: 0 !important; padding-top: 22px !important; gap: 26px !important; }
+    #top > :last-child { order: -1; display: flex; justify-content: center; }
+    .dc-top { display: none !important; }
+    .dc-hang { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px 16px; }
+  }
   /* Keyboard focus: a ring that reads on every band (the browser default was 1.1:1 on navy). */
   :where(a, button, input, select, textarea, summary, [tabindex], [role="button"]):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
   #about, #workshops, #contact, .dc-ribbon { --focus: var(--lgold); }
@@ -302,11 +329,6 @@
       @media (min-width: 901px) {
         #top[data-recede] { transform-origin: 50% 35%; animation: dcHero cubic-bezier(.5,1,.89,1) both; animation-timeline: scroll(root); animation-range: 0px 125vh; }
         [data-recede]:not(#top) { transform-origin: 50% 100%; animation: dcRecede cubic-bezier(.5,1,.89,1) both; animation-timeline: view(); animation-range: exit 0% exit 85%; }
-        #halls .dc-frame, #paper .dc-frame, #boxes .dc-frame { animation: dcDepth linear both; animation-timeline: view(); animation-range: cover; }
-        :nth-child(4n+1) > .dc-frame { --dk: .7; }
-        :nth-child(4n+2) > .dc-frame { --dk: 1.15; }
-        :nth-child(4n+3) > .dc-frame { --dk: .9; }
-        :nth-child(4n+4) > .dc-frame { --dk: 1.3; }
       }
     }
   }
@@ -494,7 +516,7 @@
 
   <section id="top" data-recede="1" style="max-width: 1680px; margin: 0 auto; padding: clamp(40px, 7vw, 96px) clamp(18px, 4vw, 52px) clamp(48px, 8vw, 110px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: clamp(32px, 6vw, 80px); align-items: center; min-height: 78vh;">
     <div style="animation: floatIn .9s ease-out both;">
-      <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta); margin-bottom: 26px;" data-en="Abstraction · Oil · Acrylic">Абстракція · Олія · Акрил</div>
+      <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta); margin-bottom: 26px;" data-en="Abstraction · Oil · Acrylic">Абстракція · Олія · Акрил</div>
       <h1 style="font-family: var(--serif); font-weight: 300; font-size: clamp(46px, 7.4vw, 108px); line-height: .95; letter-spacing: -.02em; margin: 0 0 28px;">
         <span data-en="Kateryna">Катерина</span><br><em style="font-style: italic;" data-en="Onokalo">Онокало</em>
       </h1>
@@ -529,12 +551,12 @@
     </div>
   </section>
 
-  <section id="halls" data-recede="1" style="position: relative; z-index: 1; max-width: 1680px; margin: 0 auto; padding: clamp(48px, 7vw, 100px) clamp(18px, 4vw, 52px) clamp(56px, 8vw, 110px); border-top: 1px solid var(--border); --hc1: {{ hc1 }}; --hc2: {{ hc2 }}; --hc3: {{ hc3 }};">
+  <section id="halls" style="position: relative; z-index: 1; max-width: 1680px; margin: 0 auto; padding: clamp(48px, 7vw, 100px) clamp(18px, 4vw, 52px) clamp(56px, 8vw, 110px); border-top: 1px solid var(--border); --hc1: {{ hc1 }}; --hc2: {{ hc2 }}; --hc3: {{ hc3 }};">
 
     <sc-if value="{{ hallOverview }}">
       <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px 40px; padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
         <div>
-          <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);" data-en="Available">В наявності</div>
+          <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);" data-en="Available">В наявності</div>
           <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Gallery halls">Зали галереї</h2>
         </div>
         <p class="dc-aside" data-en="The paintings hang in themed halls — open a hall to see every work in it. Everything is in stock or ready to ship within 2–3 days.">Картини розвішані по тематичних залах — відкрийте залу, щоб побачити всі роботи в ній. Усе в наявності або буде готове до відправки за 2–3 дні.</p>
@@ -554,7 +576,7 @@
         <p style="font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; margin: 0;" data-en="The gallery is being filled — come back soon.">Галерея наповнюється — загляньте трохи згодом.</p>
       </sc-if>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(44%, 250px), 1fr)); gap: clamp(34px, 3.6vw, 52px) clamp(14px, 2vw, 32px); align-items: start;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: clamp(34px, 3.6vw, 52px) clamp(14px, 2vw, 32px); align-items: start;">
         <sc-for list="{{ hallCards }}" as="h" hint-placeholder-count="4">
           <a href="{{ h.href }}" class="dc-hallcard dc-reveal" aria-label="{{ h.aria }}" style="display: flex; flex-direction: column; min-width: 0; color: var(--ink);">
             <div class="dc-hallcap"><span class="dc-hallno">{{ h.label }}</span><span>{{ h.count }}</span></div>
@@ -583,7 +605,7 @@
       </div>
       <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px 40px; padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
         <div style="max-width: 64ch;">
-          <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);">{{ hEyebrow }}</div>
+          <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);">{{ hEyebrow }}</div>
           <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 3.8vw, 52px); line-height: 1.08; margin: 12px 0 0;">{{ hTitle }}</h2>
           <sc-if value="{{ hNote }}">
             <p style="font-size: 15px; line-height: 1.7; color: var(--ink4); margin: 16px 0 0; text-wrap: pretty;">{{ hNote }}</p>
@@ -594,14 +616,14 @@
           <span>{{ hCount }}</span>
         </div>
       </div>
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(44%, 240px), 1fr)); gap: clamp(34px, 3.4vw, 52px) clamp(14px, 2vw, 30px); align-items: start;">
+      <div class="dc-hang">
         <sc-for list="{{ hallWorks }}" as="it">
-          <div class="dc-reveal" style="display: flex; flex-direction: column; min-width: 0;">
+          <div class="dc-reveal dc-work" style="display: flex; flex-direction: column; min-width: 0;">
             <div class="dc-frame" data-art="{{ it.id }}" onClick="{{ openWork }}" tabindex="0" role="button" aria-label="{{ it.title }}">
               <img src="{{ it.img }}" alt="{{ it.title }}" width="{{ it.w }}" height="{{ it.h }}" loading="lazy" decoding="async">
             </div>
             <div style="font-family: var(--serif); font-style: italic; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; margin-top: 18px;">{{ it.title }}<sc-if value="{{ it.isNew }}"><span class="dc-newtag">{{ it.newLabel }}</span></sc-if></div>
-            <div style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 7px; line-height: 1.55;">{{ it.meta }}</div>
+            <div style="font-size: 13px; color: var(--ink3); margin-top: 6px; line-height: 1.5;">{{ it.meta }}</div>
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px;">
               <div class="dc-st" data-st="{{ it.status }}" style="font-size: 14px; white-space: nowrap;">{{ it.priceText }}</div>
               <sc-if value="{{ it.canBuy }}">
@@ -631,7 +653,7 @@
     <section id="paper" data-recede="1" style="background: var(--cream2); border-top: 1px solid var(--border);">
       <div style="max-width: 1680px; margin: 0 auto; padding: clamp(48px, 7vw, 100px) clamp(18px, 4vw, 52px);">
         <div style="padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
-          <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);" data-en="Paper">Папір</div>
+          <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);" data-en="Paper">Папір</div>
           <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Original postcards and posters">Авторські листівки та постери</h2>
           <p style="font-size: 13.5px; line-height: 1.6; color: var(--ink5); margin: 12px 0 0;" data-en="In stock — ships within 2–3 days.">У наявності — відправка за 2–3 дні.</p>
         </div>
@@ -647,7 +669,7 @@
                 </sc-if>
               </div>
               <div style="font-family: var(--serif); font-style: italic; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; margin-top: 18px;">{{ it.title }}</div>
-              <div style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 7px; line-height: 1.55;">{{ it.size }}</div>
+              <div style="font-size: 13px; color: var(--ink3); margin-top: 6px; line-height: 1.5;">{{ it.size }}</div>
               <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px;">
                 <div style="font-size: 14px; white-space: nowrap;">{{ it.priceText }}</div>
                 <sc-if value="{{ it.canBuy }}">
@@ -668,7 +690,7 @@
     <section id="boxes" data-recede="1" style="border-top: 1px solid var(--border);">
       <div style="max-width: 1680px; margin: 0 auto; padding: clamp(48px, 7vw, 100px) clamp(18px, 4vw, 52px);">
         <div style="padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
-          <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);" data-en="Merch">Мерч</div>
+          <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);" data-en="Merch">Мерч</div>
           <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Branded goods">Брендована продукція</h2>
           <p style="font-size: 13.5px; line-height: 1.6; color: var(--ink5); margin: 12px 0 0;" data-en="In stock — ships within 2–3 days.">У наявності — відправка за 2–3 дні.</p>
         </div>
@@ -684,7 +706,7 @@
                 </sc-if>
               </div>
               <div style="font-family: var(--serif); font-style: italic; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; margin-top: 18px;">{{ it.title }}</div>
-              <div style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 7px; line-height: 1.55;">{{ it.size }}</div>
+              <div style="font-size: 13px; color: var(--ink3); margin-top: 6px; line-height: 1.5;">{{ it.size }}</div>
               <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px;">
                 <div style="font-size: 14px; white-space: nowrap;">{{ it.priceText }}</div>
                 <sc-if value="{{ it.canBuy }}">
@@ -706,7 +728,7 @@
       <div style="max-width: 1680px; margin: 0 auto; padding: clamp(48px, 7vw, 100px) clamp(18px, 4vw, 52px);">
         <div class="dc-projhead">
           <div class="t">
-            <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);" data-en="Portfolio">Портфоліо</div>
+            <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);" data-en="Portfolio">Портфоліо</div>
             <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Completed projects">Реалізовані проєкти</h2>
           </div>
           <div class="x" data-open="{{ projMore }}">
@@ -749,7 +771,7 @@
         </div>
       </div>
       <div>
-        <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--lgold); margin-bottom: 24px;" data-key="about:Про мене" data-en="About me">Про мене</div>
+        <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--lgold); margin-bottom: 24px;" data-key="about:Про мене" data-en="About me">Про мене</div>
         <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4vw, 56px); line-height: 1.08; margin: 0 0 28px;" data-en="Hi, I’m Kateryna Onokalo">Привіт, я Катерина Онокало</h2>
         <p style="font-size: 16px; line-height: 1.75; color: var(--ltext2); max-width: 52ch; margin: 0 0 18px; text-wrap: pretty;" data-en="I have been painting all my life. My path began in childhood, at art school, and it continues to this day.">Я малюю все своє життя. Мій шлях розпочався ще в дитинстві, з художньої школи, і триває досі.</p>
         <p style="font-size: 16px; line-height: 1.75; color: var(--ltext2); max-width: 52ch; margin: 0 0 18px; text-wrap: pretty;" data-en="My calling is to bring your dreams and ideas to life on canvas and to create a special atmosphere with paintings into which I put my soul, experience and craft.">Моє покликання — втілювати ваші мрії та ідеї на полотні, створювати особливу атмосферу за допомогою картин, у які я вкладаю свою душу, досвід і майстерність.</p>
@@ -767,7 +789,7 @@
   <section id="interior" data-recede="1" style="max-width: 1680px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(18px, 4vw, 52px);">
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 24px; padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 52px);">
       <div>
-        <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);" data-en="At home">В інтер’єрі</div>
+        <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);" data-en="At home">В інтер’єрі</div>
         <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="How it lives on a real wall">Як це живе на справжній стіні</h2>
       </div>
       <p class="dc-aside" style="max-width: 36ch;" data-en="Send me a photo of your wall — I will show the painting in scale before you decide.">Надішліть фото своєї стіни — покажу картину в масштабі, ще до рішення.</p>
@@ -787,7 +809,7 @@
   <section id="order" data-recede="1" style="background: var(--cream2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
     <div style="max-width: 1680px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(18px, 4vw, 52px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(32px, 5vw, 88px); align-items: start;">
       <div>
-        <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta); margin-bottom: 22px;" data-en="Commission">На замовлення</div>
+        <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta); margin-bottom: 22px;" data-en="Commission">На замовлення</div>
         <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4vw, 54px); line-height: 1.08; margin: 0 0 26px;" data-en="A painting made for your room">Картина, яку я напишу під вашу кімнату</h2>
         <p style="font-size: 16px; line-height: 1.75; color: var(--ink2); max-width: 44ch; margin: 0; text-wrap: pretty;" data-en="I take commissions. We start with a conversation about the mood, then I draw an individual sketch — and only after you approve it do I touch the canvas.">Беру замовлення. Починаємо з розмови про настрій, далі — індивідуальний ескіз, і тільки після вашого «так» пишу полотно.</p>
         <div style="display: flex; flex-direction: column; gap: 0; margin-top: clamp(30px, 3.4vw, 46px);">
@@ -848,7 +870,7 @@
       <!-- same layout as «Реалізовані проєкти»: title + button on the left, Kateryna's text on the right -->
       <div class="dc-projhead dc-wshead">
         <div class="t">
-          <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--lgold); margin-bottom: 12px;" data-en="Workshops">Майстер-класи</div>
+          <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--lgold); margin-bottom: 12px;" data-en="Workshops">Майстер-класи</div>
           <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4vw, 54px); line-height: 1.08; margin: 0;" data-en="On-site painting workshops">Виїзні майстер-класи з живопису</h2>
         </div>
         <div class="x">
@@ -885,7 +907,7 @@
   <section id="collab" data-recede="1" style="max-width: 1680px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(18px, 4vw, 52px);">
     <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px 48px; padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
       <div>
-        <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);" data-en="Merch &amp; collaborations">Мерч і колаборації</div>
+        <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);" data-en="Merch &amp; collaborations">Мерч і колаборації</div>
         <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.8vw, 52px); line-height: 1.1; margin: 12px 0 0; max-width: 21ch;" data-en="The paintings can live beyond the canvas">Картини можуть жити далі за полотно</h2>
       </div>
       <p class="dc-aside" style="font-size: 16px; line-height: 1.7; max-width: 52ch;" data-en="I am open to merch and collaborations: prints, textiles, packaging, paintings for cafés, showrooms or hotels, and an individual pattern for your brand. Have an idea? Bring it — we will invent the format together.">Відкрита до мерчу й колаборацій: принти, текстиль, упаковка, картини для кафе, шоурумів чи готелів, індивідуальний патерн для вашого бренду. Є ідея — приносьте, формат придумаємо разом.</p>
@@ -924,7 +946,7 @@
     <div style="max-width: 1680px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(18px, 4vw, 52px);">
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(32px, 5vw, 70px); align-items: end;">
         <div>
-          <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--lgold); margin-bottom: 22px;" data-en="Contact">Контакти</div>
+          <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--lgold); margin-bottom: 22px;" data-en="Contact">Контакти</div>
           <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4.2vw, 58px); line-height: 1.05; margin: 0 0 22px;" data-en="Write to me">Напишіть мені</h2>
           <p style="font-size: 15.5px; line-height: 1.7; color: var(--ltext2); max-width: 40ch; margin: 0;" data-en="Telegram is fastest. Tell me the work you like or the size you need, and I will send everything available.">Найшвидше — у Telegram. Скажіть, яка робота сподобалась або який розмір потрібен, і я надішлю все, що є.</p>
         </div>

@@ -35,7 +35,8 @@ Declared on `:root` (light) and `[data-theme="dark"]` (default) in `index.html`'
 - Primary button: filled `--navy-bg` (cream in dark), `--cream-text`, square corners, 11px uppercase tracked .2em, padding 15×30, min-height 46–48px; hover → terracotta.
 - Secondary: 1px `--border` outline, same type and height; hover fills navy.
 - Chips & round icon buttons: radius 999px (the only radius on the site), 1px border.
-- Section header: eyebrow (11px, .3em tracked caps, terracotta / gold on navy) → serif h2 → optional side text `.dc-aside` (15px, weight 350, `--ink3`), hairline rule under.
+- Section header: eyebrow (13.5px sentence case, untracked, terracotta / gold on navy) → serif h2 (one scale: clamp(34–60px), 400) → optional side text `.dc-aside` (15px, weight 350, `--ink3`), hairline rule under.
+- Dark theme (default): all bands navy (`#0A1C3B` / `#0F2340`); only the commission card is light.
 - Picture frame `.dc-frame`: fixed 4:5 box, the painting bottom-aligned, never cropped; soft drop shadow.
 - Hall card: caption «Зала I · 8 картин», the cover with two works stacked behind, «Відкрити залу ⟶».
 - Palette dabs `.dc-dab`: the brand mark for colour (hall palettes, collaboration offers).
