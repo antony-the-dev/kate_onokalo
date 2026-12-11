@@ -1,0 +1,9 @@
+# GitHub Pages (Jekyll): internal docs stay in the repo but are not published on kateonokalo.com.
+# ІНСТРУКЦІЯ-ДЛЯ-КАТЕРИНИ.md stays public: the admin's «Інструкція» tab fetches it.
+exclude:
+  - AGENTS.md
+  - DESIGN.md
+  - ПЛАН.md
+  - ДОКУМЕНТАЦІЯ.md
+  - en-import.json
+  - _config.yml
