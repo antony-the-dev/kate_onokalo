@@ -97,6 +97,8 @@
     --ltext: #E4DED4; --ltext2: #C4BDB2; --lmut: #9C958A; --lgold: #C7A17A; --ldim: #7C766C;
     --lnav-b: rgba(228,222,212,.2);
     --border: rgba(27,26,22,.18);
+    --serif: 'Cormorant Garamond', Georgia, serif; --sans: "Commissioner", system-ui, sans-serif;
+    --laccent: #E8865C; --focus: var(--terracotta);
     --header-bg: rgba(233,228,220,.86);
     --menu-bg: rgba(233,228,220,.97);
   }
@@ -106,13 +108,13 @@
     --ink: #E9E4DC; --ink2: #E7E0D3; --ink3: #CFC9BC; --ink4: #C2BBAC; --ink5: #B3AB9C;
     --muted: #A39C8D;
     --terracotta: #E07A4F;
-    --ltext: #1B1A16; --ltext2: #3B3830; --lmut: #857F74; --lgold: #9A6B3D; --ldim: #6A655B;
+    --ltext: #1B1A16; --ltext2: #3B3830; --lmut: #625D53; --lgold: #84592F; --ldim: #6A655B; --laccent: #A9471A;
     --lnav-b: rgba(27,26,22,.16);
     --border: rgba(233,228,220,.3);
     --header-bg: rgba(10,28,59,.9);
     --menu-bg: rgba(10,28,59,.97);
   }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Commissioner", system-ui, sans-serif; font-weight: 300; -webkit-font-smoothing: antialiased; overflow-anchor: none; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); font-weight: 300; -webkit-font-smoothing: antialiased; overflow-anchor: none; }
   .dc-root { overflow-x: hidden; overflow-x: clip; }
   .dc-mmenu { overscroll-behavior: contain; }
   * { box-sizing: border-box; }
@@ -145,7 +147,7 @@
     --bg: #FBF6EA !important; --cream2: #E9E4DC !important;
     --ink: #1B1A16 !important; --ink2: #3B3830 !important; --ink3: #4A463E !important;
     --ink4: #5A554C !important; --ink5: #6A655B !important; --muted: #857F74 !important;
-    --terracotta: #B4501C !important;
+    --terracotta: #9E4317 !important;
     --navy-bg: #0A1C3B !important; --cream-text: #E9E4DC !important;
     --border: rgba(27,26,22,.18) !important;
   }
@@ -162,14 +164,14 @@
     transition: opacity .25s ease, transform .25s ease;
   }
   .dc-dd-box { min-width: 300px; background: var(--menu-bg); border: 1px solid var(--border); box-shadow: 0 26px 50px -26px rgba(0,0,0,.4); padding: 8px 0; }
-  .dc-dd-box a { display: flex; gap: 14px; align-items: baseline; padding: 11px 22px; font-family: 'Cormorant Garamond', serif; font-size: 19px; letter-spacing: 0; text-transform: none; color: var(--ink); white-space: normal; }
+  .dc-dd-box a { display: flex; gap: 14px; align-items: baseline; padding: 11px 22px; font-family: var(--serif); font-size: 19px; letter-spacing: 0; text-transform: none; color: var(--ink); white-space: normal; }
   .dc-dd-box a:hover { color: var(--terracotta); }
   .dc-dd-num { flex: none; min-width: 28px; font-size: 13px; letter-spacing: .22em; color: var(--terracotta); }
-  .dc-dd-box .dc-dd-all { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--border); font-family: "Commissioner", system-ui, sans-serif; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink3); }
+  .dc-dd-box .dc-dd-all { margin-top: 6px; padding-top: 14px; border-top: 1px solid var(--border); font-family: var(--sans); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--ink3); }
   .dc-frame { aspect-ratio: 4 / 5; display: flex; align-items: flex-end; justify-content: center; cursor: pointer; }
   .dc-frame img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; box-shadow: 0 26px 40px -24px rgba(20,19,15,.5), 0 2px 6px rgba(20,19,15,.12); transition: transform .8s cubic-bezier(.2,.7,.2,1); transform-origin: 50% 100%; }
   .dc-frame:hover img, .dc-hallcard:hover .dc-frame img { transform: scale(1.025); }
-  .dc-frame-empty { width: 100%; height: 100%; background: var(--cream3); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--terracotta); }
+  .dc-frame-empty { width: 100%; height: 100%; background: var(--cream3); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 26px; color: var(--terracotta); }
   .dc-hallcard:hover .dc-hallgo { color: var(--terracotta); }
   /* A hall card reads as a set of works, not one painting: «Зала I · 8 картин» above, and the next works of the hall
      stacked behind the cover like a deck of canvases (same axis, each further one up-right and dimmer). */
@@ -184,7 +186,10 @@
   .dc-hallcard:hover .dc-stack .dc-back { filter: brightness(.7) saturate(.9); }
   .dc-hallcard:hover .dc-stack .dc-back[data-i="0"] { transform: translate(-41%, -7%); }
   .dc-hallcard:hover .dc-stack .dc-back[data-i="1"] { transform: translate(-32%, -14%); }
-  .dc-hallcard:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 6px; }
+  .dc-hallcard:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; }
+  /* Keyboard focus: a ring that reads on every band (the browser default was 1.1:1 on navy). */
+  :where(a, button, input, select, textarea, summary, [tabindex], [role="button"]):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  #about, #workshops, #contact, .dc-ribbon { --focus: var(--lgold); }
   /* Side text of a section header (next to its title): readable on the textured navy without going white. */
   .dc-aside { font-size: 15px; line-height: 1.65; font-weight: 350; color: var(--ink3); max-width: 46ch; margin: 0; text-wrap: pretty; }
   /* «Реалізовані проєкти» header: title + CTA on the left, the artist's text on the right —
@@ -194,10 +199,10 @@
   .dc-wshead .dc-lead, .dc-wshead .dc-coda { color: var(--ltext); }
   .dc-wshead .dc-cols p { color: var(--ltext2); }
   .dc-projhead > .t { grid-area: t; } .dc-projhead > .x { grid-area: x; } .dc-projhead > .c { grid-area: c; align-self: end; }
-  .dc-lead { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(21px, 1.9vw, 28px); line-height: 1.38; margin: 0; color: var(--ink); text-wrap: pretty; white-space: pre-line; }
+  .dc-lead { font-family: var(--serif); font-weight: 300; font-size: clamp(21px, 1.9vw, 28px); line-height: 1.38; margin: 0; color: var(--ink); text-wrap: pretty; white-space: pre-line; }
   .dc-cols { columns: 2 30ch; column-gap: clamp(28px, 3vw, 56px); margin-top: clamp(20px, 2.2vw, 30px); }
   .dc-cols p { font-size: 15.5px; line-height: 1.75; font-weight: 350; color: var(--ink3); margin: 0 0 1.1em; break-inside: avoid; text-wrap: pretty; white-space: pre-line; }
-  .dc-coda { display: flex; align-items: baseline; gap: 18px; margin: 10px 0 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.4; color: var(--ink); }
+  .dc-coda { display: flex; align-items: baseline; gap: 18px; margin: 10px 0 0; font-family: var(--serif); font-style: italic; font-size: clamp(19px, 1.6vw, 23px); line-height: 1.4; color: var(--ink); }
   .dc-coda::before { content: ""; flex: none; width: 36px; height: 1px; background: var(--terracotta); transform: translateY(-.3em); }
   /* Merch & collaborations: three offers across the width, each marked with a paint dab (the site's palette motif). */
   .dc-offers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 1px; background: var(--border); border: 1px solid var(--border); }
@@ -211,7 +216,7 @@
   }
   .dc-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; padding-bottom: 2px; }
   .dc-chips::-webkit-scrollbar { display: none; }
-  .dc-chip { flex: none; display: inline-flex; align-items: center; min-height: 40px; white-space: nowrap; border: 1px solid var(--border); border-radius: 999px; padding: 0 18px; font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink3); }
+  .dc-chip { flex: none; display: inline-flex; align-items: center; min-height: 40px; white-space: nowrap; border: 1px solid var(--border); border-radius: 999px; padding: 0 18px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ink3); }
   .dc-chip:hover { border-color: var(--navy-bg); color: var(--ink); }
   .dc-chip[data-active="true"] { background: var(--navy-bg); border-color: var(--navy-bg); color: var(--cream-text); }
   /* «Живі зали»: the open hall's wall takes a faint tint of its own paintings (--hc1..3 set from the palette). */
@@ -311,7 +316,7 @@
   @keyframes dcLight { from { transform: translate3d(0, 8vh, 0); } to { transform: translate3d(-3vw, -8vh, 0); } }
   @keyframes dcStrokeOn { 0% { opacity: 0; } 0.4%, 100% { opacity: 1; } }
   @keyframes dcBristle { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
-  /* Section titles come into focus once, like on alisachenko.com. */
+  /* Section titles come into focus once. */
   /* Tied to the scroll where supported: a title is sharp as soon as it is fully on screen, before the
      text under it scrolls in (a 0.9 s timer used to leave it blurred while the body text was already there). */
   .dc-h { opacity: 0; filter: blur(6px); transform: translateY(12px); transition: opacity .45s ease-out, filter .45s ease-out, transform .45s cubic-bezier(.2,.7,.2,1); }
@@ -408,8 +413,8 @@
     <div class="dc-header-inner" style="max-width: 1680px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 52px); height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px;">
       <button class="dc-burger" onClick="{{ toggleMenu }}" aria-label="Меню" data-en-label="Menu" aria-expanded="{{ menuOpen }}" style="display: none; background: none; border: 1px solid var(--border); border-radius: 999px; width: 44px; height: 44px; font-size: 16px; line-height: 1; color: var(--ink); cursor: pointer; align-items: center; justify-content: center;">{{ menuIco }}</button>
       <a href="#top" class="dc-logo" style="display: flex; flex-direction: column; line-height: 1.05; flex: none;">
-        <span style="font-family: 'Cormorant Garamond', serif; font-size: 19px; letter-spacing: .18em; text-transform: uppercase;" data-en="Onokalo">Онокало</span>
-        <span class="dc-logo-sub" style="font-size: 8.5px; letter-spacing: .34em; text-transform: uppercase; color: var(--muted); padding-left: 2px; white-space: nowrap;">Kateryna · Fine Art</span>
+        <span style="font-family: var(--serif); font-size: 19px; letter-spacing: .18em; text-transform: uppercase;" data-en="Onokalo">Онокало</span>
+        <span class="dc-logo-sub" style="font-size: 9.5px; letter-spacing: .34em; text-transform: uppercase; color: var(--muted); padding-left: 2px; white-space: nowrap;">Kateryna · Fine Art</span>
       </a>
       <nav class="dc-nav" style="display: flex; align-items: center; gap: clamp(14px, 1.7vw, 30px); font-size: 11.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink3);">
         <a href="#about" data-en="About">Про мене</a>
@@ -442,12 +447,12 @@
         <a href="#contact" data-en="Contact">Контакти</a>
       </nav>
       <div class="dc-hright" style="display: flex; align-items: center; gap: 18px; flex: none;">
-        <button class="dc-hit" onClick="{{ toggleLang }}" aria-label="Мова" data-en-label="Language" style="background: none; border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink3); cursor: pointer;" style-hover="background: var(--navy-bg); color: var(--cream-text); border-color: var(--navy-bg);">{{ langLabel }}</button>
+        <button class="dc-hit" onClick="{{ toggleLang }}" aria-label="Мова" data-en-label="Language" style="background: none; border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink3); cursor: pointer;" style-hover="background: var(--navy-bg); color: var(--cream-text); border-color: var(--navy-bg);">{{ langLabel }}</button>
         <button class="dc-hit" onClick="{{ toggleTheme }}" aria-label="Тема" title="Тема" data-en-label="Theme" data-en-title="Theme" style="background: none; border: 1px solid var(--border); border-radius: 999px; width: 34px; height: 34px; font-size: 15px; line-height: 1; color: var(--ink3); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;" style-hover="background: var(--navy-bg); color: var(--cream-text); border-color: var(--navy-bg);">{{ themeIco }}</button>
         <button class="dc-hit" onClick="{{ openCart }}" aria-label="Кошик" data-en-label="Cart" style="background: none; border: none; padding: 6px 0; font: inherit; font-size: 11.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink); cursor: pointer; display: flex; align-items: center; gap: 8px;" style-hover="color: var(--terracotta);">
           <svg class="dc-cart-ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
           <span class="dc-cart-label" data-en="Cart">Кошик</span>
-          <span style="min-width: 20px; height: 20px; border-radius: 999px; background: var(--navy-bg); color: var(--cream-text); display: inline-flex; align-items: center; justify-content: center; font-size: 10px; letter-spacing: 0;">{{ cartCount }}</span>
+          <span style="min-width: 20px; height: 20px; border-radius: 999px; background: var(--navy-bg); color: var(--cream-text); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; letter-spacing: 0;">{{ cartCount }}</span>
         </button>
       </div>
     </div>
@@ -464,25 +469,25 @@
         <button class="dc-burger" onClick="{{ closeMenu }}" aria-label="Закрити меню" style="display: inline-flex; align-items: center; justify-content: center; background: none; border: 1px solid var(--border); border-radius: 999px; width: 44px; height: 44px; font-size: 16px; line-height: 1; color: var(--ink); cursor: pointer;">✕</button>
       </div>
       <nav aria-label="Меню" data-en-label="Menu" style="display: flex; flex-direction: column; padding: 12px 28px 40px; animation: menuDrop .45s cubic-bezier(.2,.7,.2,1) both;">
-        <a href="#about" onClick="{{ closeMenu }}" data-en="About" style="padding: 14px 0; font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Про мене</a>
-        <a href="#halls" onClick="{{ closeMenu }}" data-en="Halls" style="padding: 14px 0 8px; font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--ink);" style-hover="color: #B4501C;">Зали</a>
+        <a href="#about" onClick="{{ closeMenu }}" data-en="About" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Про мене</a>
+        <a href="#halls" onClick="{{ closeMenu }}" data-en="Halls" style="padding: 14px 0 8px; font-family: var(--serif); font-size: 26px; color: var(--ink);" style-hover="color: #B4501C;">Зали</a>
         <div style="display: flex; flex-direction: column; padding: 0 0 12px 4px; border-bottom: 1px solid var(--border);">
           <sc-for list="{{ hallNav }}" as="h">
-            <a href="{{ h.href }}" onClick="{{ closeMenu }}" style="display: flex; gap: 12px; align-items: baseline; padding: 8px 0; font-family: 'Cormorant Garamond', serif; font-size: 20px; line-height: 1.2; color: var(--ink2);" style-hover="color: #B4501C;"><span style="flex: none; min-width: 28px; font-size: 12px; letter-spacing: .22em; color: var(--terracotta);">{{ h.num }}</span><span>{{ h.title }}</span></a>
+            <a href="{{ h.href }}" onClick="{{ closeMenu }}" style="display: flex; gap: 12px; align-items: baseline; padding: 8px 0; font-family: var(--serif); font-size: 20px; line-height: 1.2; color: var(--ink2);" style-hover="color: #B4501C;"><span style="flex: none; min-width: 28px; font-size: 12px; letter-spacing: .22em; color: var(--terracotta);">{{ h.num }}</span><span>{{ h.title }}</span></a>
           </sc-for>
         </div>
-        <a href="#order" onClick="{{ closeMenu }}" data-en="Commission" style="padding: 14px 0; font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">На замовлення</a>
+        <a href="#order" onClick="{{ closeMenu }}" data-en="Commission" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">На замовлення</a>
         <sc-if value="{{ hasPaper }}">
-          <a href="#paper" onClick="{{ closeMenu }}" data-en="Postcards &amp; posters" style="padding: 14px 0; font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Листівки та постери</a>
+          <a href="#paper" onClick="{{ closeMenu }}" data-en="Postcards &amp; posters" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Листівки та постери</a>
         </sc-if>
         <sc-if value="{{ hasBoxes }}">
-          <a href="#boxes" onClick="{{ closeMenu }}" data-en="Branded goods" style="padding: 14px 0; font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Брендована продукція</a>
+          <a href="#boxes" onClick="{{ closeMenu }}" data-en="Branded goods" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Брендована продукція</a>
         </sc-if>
-        <a href="#workshops" onClick="{{ closeMenu }}" data-en="Workshops" style="padding: 14px 0; font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Майстер-класи</a>
+        <a href="#workshops" onClick="{{ closeMenu }}" data-en="Workshops" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Майстер-класи</a>
         <sc-if value="{{ hasProjects }}">
-          <a href="#projects" onClick="{{ closeMenu }}" data-en="Completed projects" style="padding: 14px 0; font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Реалізовані проєкти</a>
+          <a href="#projects" onClick="{{ closeMenu }}" data-en="Completed projects" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Реалізовані проєкти</a>
         </sc-if>
-        <a href="#contact" onClick="{{ closeMenu }}" data-en="Contact" style="padding: 14px 0; font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--ink);" style-hover="color: #B4501C;">Контакти</a>
+        <a href="#contact" onClick="{{ closeMenu }}" data-en="Contact" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink);" style-hover="color: #B4501C;">Контакти</a>
       </nav>
     </div>
   </sc-if>
@@ -490,7 +495,7 @@
   <section id="top" data-recede="1" style="max-width: 1680px; margin: 0 auto; padding: clamp(40px, 7vw, 96px) clamp(18px, 4vw, 52px) clamp(48px, 8vw, 110px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: clamp(32px, 6vw, 80px); align-items: center; min-height: 78vh;">
     <div style="animation: floatIn .9s ease-out both;">
       <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta); margin-bottom: 26px;" data-en="Abstraction · Oil · Acrylic">Абстракція · Олія · Акрил</div>
-      <h1 style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(46px, 7.4vw, 108px); line-height: .95; letter-spacing: -.02em; margin: 0 0 28px;">
+      <h1 style="font-family: var(--serif); font-weight: 300; font-size: clamp(46px, 7.4vw, 108px); line-height: .95; letter-spacing: -.02em; margin: 0 0 28px;">
         <span data-en="Kateryna">Катерина</span><br><em style="font-style: italic;" data-en="Onokalo">Онокало</em>
       </h1>
       <p style="font-size: clamp(16px, 1.35vw, 19px); line-height: 1.65; max-width: 40ch; color: var(--ink2); margin: 0 0 36px; text-wrap: pretty;" data-en="I have been painting for fifteen years — around 1200 canvases have left the studio.">Я малюю п’ятнадцять років — близько 1200 полотен уже покинули студію.</p>
@@ -500,16 +505,16 @@
       </div>
       <div style="display: flex; gap: clamp(24px, 4vw, 56px); margin-top: clamp(40px, 6vw, 68px); padding-top: 26px; border-top: 1px solid var(--border);">
         <div>
-          <div style="font-family: 'Cormorant Garamond', serif; font-size: 34px; line-height: 1; color: var(--terracotta);">15</div>
-          <div style="font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 8px;" data-en="years painting">років у фарбі</div>
+          <div style="font-family: var(--serif); font-size: 34px; line-height: 1; color: var(--terracotta);">15</div>
+          <div style="font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 8px;" data-en="years painting">років у фарбі</div>
         </div>
         <div>
-          <div style="font-family: 'Cormorant Garamond', serif; font-size: 34px; line-height: 1; color: var(--terracotta);">1200</div>
-          <div style="font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 8px;" data-en="canvases">полотен</div>
+          <div style="font-family: var(--serif); font-size: 34px; line-height: 1; color: var(--terracotta);">1200</div>
+          <div style="font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 8px;" data-en="canvases">полотен</div>
         </div>
         <a href="#halls" style="display: block;">
-          <div style="font-family: 'Cormorant Garamond', serif; font-size: 34px; line-height: 1; color: var(--terracotta);">{{ hallsNum }}</div>
-          <div style="font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 8px;">{{ hallsWord }}</div>
+          <div style="font-family: var(--serif); font-size: 34px; line-height: 1; color: var(--terracotta);">{{ hallsNum }}</div>
+          <div style="font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 8px;">{{ hallsWord }}</div>
         </a>
       </div>
     </div>
@@ -530,7 +535,7 @@
       <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px 40px; padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
         <div>
           <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);" data-en="Available">В наявності</div>
-          <h2 style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Gallery halls">Зали галереї</h2>
+          <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Gallery halls">Зали галереї</h2>
         </div>
         <p class="dc-aside" data-en="The paintings hang in themed halls — open a hall to see every work in it. Everything is in stock or ready to ship within 2–3 days.">Картини розвішані по тематичних залах — відкрийте залу, щоб побачити всі роботи в ній. Усе в наявності або буде готове до відправки за 2–3 дні.</p>
       </div>
@@ -543,10 +548,10 @@
         </div>
       </sc-if>
       <sc-if value="{{ dataError }}">
-        <p style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; margin: 0; max-width: 34ch;" data-en="The gallery did not load. Refresh the page or write to me in Telegram.">Галерея не завантажилась. Оновіть сторінку або напишіть мені в Telegram.</p>
+        <p style="font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; margin: 0; max-width: 34ch;" data-en="The gallery did not load. Refresh the page or write to me in Telegram.">Галерея не завантажилась. Оновіть сторінку або напишіть мені в Telegram.</p>
       </sc-if>
       <sc-if value="{{ hallsEmpty }}">
-        <p style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; margin: 0;" data-en="The gallery is being filled — come back soon.">Галерея наповнюється — загляньте трохи згодом.</p>
+        <p style="font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; margin: 0;" data-en="The gallery is being filled — come back soon.">Галерея наповнюється — загляньте трохи згодом.</p>
       </sc-if>
 
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(44%, 250px), 1fr)); gap: clamp(34px, 3.6vw, 52px) clamp(14px, 2vw, 32px); align-items: start;">
@@ -559,8 +564,8 @@
               </sc-for>
               <img class="dc-front" src="{{ h.cover }}" alt="{{ h.title }}" width="{{ h.w }}" height="{{ h.h }}" loading="lazy" decoding="async">
             </div>
-            <div style="font-family: 'Cormorant Garamond', serif; font-size: clamp(20px, 2.1vw, 30px); line-height: 1.12; margin-top: 20px;">{{ h.title }}</div>
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);">
+            <div style="font-family: var(--serif); font-size: clamp(20px, 2.1vw, 30px); line-height: 1.12; margin-top: 20px;">{{ h.title }}</div>
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);">
               <span class="dc-dabs dc-dabs-sm" aria-hidden="true"><sc-for list="{{ h.dabs }}" as="d"><span class="dc-dab" style="background: {{ d.c }};"></span></sc-for></span>
               <span class="dc-hallgo">{{ h.go }}</span>
             </div>
@@ -579,7 +584,7 @@
       <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px 40px; padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
         <div style="max-width: 64ch;">
           <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);">{{ hEyebrow }}</div>
-          <h2 style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(30px, 3.8vw, 52px); line-height: 1.08; margin: 12px 0 0;">{{ hTitle }}</h2>
+          <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 3.8vw, 52px); line-height: 1.08; margin: 12px 0 0;">{{ hTitle }}</h2>
           <sc-if value="{{ hNote }}">
             <p style="font-size: 15px; line-height: 1.7; color: var(--ink4); margin: 16px 0 0; text-wrap: pretty;">{{ hNote }}</p>
           </sc-if>
@@ -595,25 +600,25 @@
             <div class="dc-frame" data-art="{{ it.id }}" onClick="{{ openWork }}" tabindex="0" role="button" aria-label="{{ it.title }}">
               <img src="{{ it.img }}" alt="{{ it.title }}" width="{{ it.w }}" height="{{ it.h }}" loading="lazy" decoding="async">
             </div>
-            <div style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; margin-top: 18px;">{{ it.title }}<sc-if value="{{ it.isNew }}"><span class="dc-newtag">{{ it.newLabel }}</span></sc-if></div>
-            <div style="font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 7px; line-height: 1.55;">{{ it.meta }}</div>
+            <div style="font-family: var(--serif); font-style: italic; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; margin-top: 18px;">{{ it.title }}<sc-if value="{{ it.isNew }}"><span class="dc-newtag">{{ it.newLabel }}</span></sc-if></div>
+            <div style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 7px; line-height: 1.55;">{{ it.meta }}</div>
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px;">
               <div class="dc-st" data-st="{{ it.status }}" style="font-size: 14px; white-space: nowrap;">{{ it.priceText }}</div>
               <sc-if value="{{ it.canBuy }}">
-                <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAddShort }}</button>
+                <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAddShort }}</button>
               </sc-if>
               <sc-if value="{{ it.onRequest }}">
-                <button class="dc-add" data-title="{{ it.title }}" data-work="{{ it.id }}" onClick="{{ askWork }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
+                <button class="dc-add" data-title="{{ it.title }}" data-work="{{ it.id }}" onClick="{{ askWork }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
               </sc-if>
               <sc-if value="{{ it.soldAsk }}">
-                <button class="dc-add" data-title="{{ it.title }}" data-work="{{ it.id }}" onClick="{{ askLike }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ it.likeLabel }}</button>
+                <button class="dc-add" data-title="{{ it.title }}" data-work="{{ it.id }}" onClick="{{ askLike }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ it.likeLabel }}</button>
               </sc-if>
             </div>
           </div>
         </sc-for>
       </div>
       <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px 40px; margin-top: clamp(44px, 6vw, 72px); padding-top: 28px; border-top: 1px solid var(--border);">
-        <p style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(20px, 2vw, 26px); line-height: 1.3; margin: 0; max-width: 44ch;" data-en="Looking for a particular colour, size or mood — write to me and I will send what is in the studio right now.">Шукаєте певний колір, розмір чи настрій — напишіть, і я надішлю те, що зараз є у студії.</p>
+        <p style="font-family: var(--serif); font-style: italic; font-size: clamp(20px, 2vw, 26px); line-height: 1.3; margin: 0; max-width: 44ch;" data-en="Looking for a particular colour, size or mood — write to me and I will send what is in the studio right now.">Шукаєте певний колір, розмір чи настрій — напишіть, і я надішлю те, що зараз є у студії.</p>
         <div style="display: flex; flex-wrap: wrap; gap: 12px;">
           <a href="#halls" class="dc-chip" data-en="⟵ All halls">⟵ Усі зали</a>
           <a href="#contact" class="dc-chip" data-en="Write to me">Написати мені</a>
@@ -627,7 +632,7 @@
       <div style="max-width: 1680px; margin: 0 auto; padding: clamp(48px, 7vw, 100px) clamp(18px, 4vw, 52px);">
         <div style="padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
           <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);" data-en="Paper">Папір</div>
-          <h2 style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Original postcards and posters">Авторські листівки та постери</h2>
+          <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Original postcards and posters">Авторські листівки та постери</h2>
           <p style="font-size: 13.5px; line-height: 1.6; color: var(--ink5); margin: 12px 0 0;" data-en="In stock — ships within 2–3 days.">У наявності — відправка за 2–3 дні.</p>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(44%, 240px), 1fr)); gap: clamp(34px, 3.4vw, 52px) clamp(14px, 2vw, 30px); align-items: start;">
@@ -641,15 +646,15 @@
                   <div class="dc-frame-empty">◦</div>
                 </sc-if>
               </div>
-              <div style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; margin-top: 18px;">{{ it.title }}</div>
-              <div style="font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 7px; line-height: 1.55;">{{ it.size }}</div>
+              <div style="font-family: var(--serif); font-style: italic; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; margin-top: 18px;">{{ it.title }}</div>
+              <div style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 7px; line-height: 1.55;">{{ it.size }}</div>
               <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px;">
                 <div style="font-size: 14px; white-space: nowrap;">{{ it.priceText }}</div>
                 <sc-if value="{{ it.canBuy }}">
-                  <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAddShort }}</button>
+                  <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAddShort }}</button>
                 </sc-if>
                 <sc-if value="{{ it.onRequest }}">
-                  <button class="dc-add" data-title="{{ it.title }}" onClick="{{ askWork }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
+                  <button class="dc-add" data-title="{{ it.title }}" onClick="{{ askWork }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
                 </sc-if>
               </div>
             </div>
@@ -664,7 +669,7 @@
       <div style="max-width: 1680px; margin: 0 auto; padding: clamp(48px, 7vw, 100px) clamp(18px, 4vw, 52px);">
         <div style="padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
           <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);" data-en="Merch">Мерч</div>
-          <h2 style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Branded goods">Брендована продукція</h2>
+          <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Branded goods">Брендована продукція</h2>
           <p style="font-size: 13.5px; line-height: 1.6; color: var(--ink5); margin: 12px 0 0;" data-en="In stock — ships within 2–3 days.">У наявності — відправка за 2–3 дні.</p>
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(44%, 280px), 1fr)); gap: clamp(34px, 3.4vw, 52px) clamp(14px, 2vw, 30px); align-items: start;">
@@ -678,15 +683,15 @@
                   <div class="dc-frame-empty">◦</div>
                 </sc-if>
               </div>
-              <div style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; margin-top: 18px;">{{ it.title }}</div>
-              <div style="font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 7px; line-height: 1.55;">{{ it.size }}</div>
+              <div style="font-family: var(--serif); font-style: italic; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; margin-top: 18px;">{{ it.title }}</div>
+              <div style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 7px; line-height: 1.55;">{{ it.size }}</div>
               <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px;">
                 <div style="font-size: 14px; white-space: nowrap;">{{ it.priceText }}</div>
                 <sc-if value="{{ it.canBuy }}">
-                  <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAddShort }}</button>
+                  <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAddShort }}</button>
                 </sc-if>
                 <sc-if value="{{ it.onRequest }}">
-                  <button class="dc-add" data-title="{{ it.title }}" onClick="{{ askWork }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
+                  <button class="dc-add" data-title="{{ it.title }}" onClick="{{ askWork }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
                 </sc-if>
               </div>
             </div>
@@ -702,7 +707,7 @@
         <div class="dc-projhead">
           <div class="t">
             <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);" data-en="Portfolio">Портфоліо</div>
-            <h2 style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Completed projects">Реалізовані проєкти</h2>
+            <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Completed projects">Реалізовані проєкти</h2>
           </div>
           <div class="x" data-open="{{ projMore }}">
             <p class="dc-lead">{{ projLead }}</p>
@@ -739,13 +744,13 @@
         <img src="{{ aboutImg1 }}" alt="Катерина у студії" data-en-alt="Kateryna in her studio" loading="lazy" decoding="async" style="display: block; width: 100%; grid-row: span 2; object-fit: cover; height: 100%;">
         <img src="{{ aboutImg2 }}" alt="Катерина Онокало" data-en-alt="Kateryna Onokalo" loading="lazy" decoding="async" style="display: block; width: 100%;">
         <div style="border: 1px solid var(--lnav-b); padding: 18px; display: flex; flex-direction: column; justify-content: flex-end;">
-          <div style="font-family: 'Cormorant Garamond', serif; font-size: 15px; letter-spacing: .3em; color: #D9662A;">2011</div>
+          <div style="font-family: var(--serif); font-size: 15px; letter-spacing: .3em; color: var(--laccent);">2011</div>
           <div style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--lmut); margin-top: 8px;" data-en="first canvas">перше полотно</div>
         </div>
       </div>
       <div>
         <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--lgold); margin-bottom: 24px;" data-key="about:Про мене" data-en="About me">Про мене</div>
-        <h2 style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(30px, 4vw, 56px); line-height: 1.08; margin: 0 0 28px;" data-en="Hi, I’m Kateryna Onokalo">Привіт, я Катерина Онокало</h2>
+        <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4vw, 56px); line-height: 1.08; margin: 0 0 28px;" data-en="Hi, I’m Kateryna Onokalo">Привіт, я Катерина Онокало</h2>
         <p style="font-size: 16px; line-height: 1.75; color: var(--ltext2); max-width: 52ch; margin: 0 0 18px; text-wrap: pretty;" data-en="I have been painting all my life. My path began in childhood, at art school, and it continues to this day.">Я малюю все своє життя. Мій шлях розпочався ще в дитинстві, з художньої школи, і триває досі.</p>
         <p style="font-size: 16px; line-height: 1.75; color: var(--ltext2); max-width: 52ch; margin: 0 0 18px; text-wrap: pretty;" data-en="My calling is to bring your dreams and ideas to life on canvas and to create a special atmosphere with paintings into which I put my soul, experience and craft.">Моє покликання — втілювати ваші мрії та ідеї на полотні, створювати особливу атмосферу за допомогою картин, у які я вкладаю свою душу, досвід і майстерність.</p>
         <p style="font-size: 16px; line-height: 1.75; color: var(--ltext2); max-width: 52ch; margin: 0 0 18px; text-wrap: pretty;" data-en="In 15 years in the profession I have gained a great deal of experience and worked in the most varied techniques and materials. Today more than 1200 of my canvases live in homes, cafés and offices, bringing comfort and inspiring their owners.">За 15 років у професії я здобула великий досвід і працювала в найрізноманітніших техніках та з різними матеріалами. Сьогодні понад 1200 моїх полотен живуть у домівках, кафе та офісах, створюючи затишок і надихаючи своїх власників.</p>
@@ -763,7 +768,7 @@
     <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 24px; padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 52px);">
       <div>
         <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);" data-en="At home">В інтер’єрі</div>
-        <h2 style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="How it lives on a real wall">Як це живе на справжній стіні</h2>
+        <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="How it lives on a real wall">Як це живе на справжній стіні</h2>
       </div>
       <p class="dc-aside" style="max-width: 36ch;" data-en="Send me a photo of your wall — I will show the painting in scale before you decide.">Надішліть фото своєї стіни — покажу картину в масштабі, ще до рішення.</p>
     </div>
@@ -783,45 +788,45 @@
     <div style="max-width: 1680px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(18px, 4vw, 52px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(32px, 5vw, 88px); align-items: start;">
       <div>
         <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta); margin-bottom: 22px;" data-en="Commission">На замовлення</div>
-        <h2 style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(30px, 4vw, 54px); line-height: 1.08; margin: 0 0 26px;" data-en="A painting made for your room">Картина, яку я напишу під вашу кімнату</h2>
+        <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4vw, 54px); line-height: 1.08; margin: 0 0 26px;" data-en="A painting made for your room">Картина, яку я напишу під вашу кімнату</h2>
         <p style="font-size: 16px; line-height: 1.75; color: var(--ink2); max-width: 44ch; margin: 0; text-wrap: pretty;" data-en="I take commissions. We start with a conversation about the mood, then I draw an individual sketch — and only after you approve it do I touch the canvas.">Беру замовлення. Починаємо з розмови про настрій, далі — індивідуальний ескіз, і тільки після вашого «так» пишу полотно.</p>
         <div style="display: flex; flex-direction: column; gap: 0; margin-top: clamp(30px, 3.4vw, 46px);">
           <div style="display: grid; grid-template-columns: 46px 1fr; gap: 20px; padding: 24px 0; border-top: 1px solid var(--border);">
-            <div style="font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--terracotta);">01</div>
+            <div style="font-family: var(--serif); font-size: 26px; color: var(--terracotta);">01</div>
             <div>
-              <div style="font-family: 'Cormorant Garamond', serif; font-size: 22px; margin-bottom: 8px;" data-en="A conversation">Розмова</div>
+              <div style="font-family: var(--serif); font-size: 22px; margin-bottom: 8px;" data-en="A conversation">Розмова</div>
               <p style="font-size: 14.5px; line-height: 1.65; color: var(--ink4); margin: 0;" data-en="Your room, the light, the colours you live with, and what the painting should do for you.">Ваша кімната, світло, кольори, з якими живете, і що картина має для вас робити.</p>
             </div>
           </div>
           <div style="display: grid; grid-template-columns: 46px 1fr; gap: 20px; padding: 24px 0; border-top: 1px solid var(--border);">
-            <div style="font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--terracotta);">02</div>
+            <div style="font-family: var(--serif); font-size: 26px; color: var(--terracotta);">02</div>
             <div>
-              <div style="font-family: 'Cormorant Garamond', serif; font-size: 22px; margin-bottom: 8px;" data-en="Individual sketch">Індивідуальний ескіз</div>
+              <div style="font-family: var(--serif); font-size: 22px; margin-bottom: 8px;" data-en="Individual sketch">Індивідуальний ескіз</div>
               <p style="font-size: 14.5px; line-height: 1.65; color: var(--ink4); margin: 0;" data-en="I develop a sketch for the piece and show it in scale on a photo of your wall. Changes are normal at this stage.">Розробляю ескіз майбутньої роботи й показую в масштабі на фото вашої стіни. Правки на цьому етапі — норма.</p>
             </div>
           </div>
           <div style="display: grid; grid-template-columns: 46px 1fr; gap: 20px; padding: 24px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-            <div style="font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--terracotta);">03</div>
+            <div style="font-family: var(--serif); font-size: 26px; color: var(--terracotta);">03</div>
             <div>
-              <div style="font-family: 'Cormorant Garamond', serif; font-size: 22px; margin-bottom: 8px;" data-en="The canvas">Полотно</div>
+              <div style="font-family: var(--serif); font-size: 22px; margin-bottom: 8px;" data-en="The canvas">Полотно</div>
               <p style="font-size: 14.5px; line-height: 1.65; color: var(--ink4); margin: 0;" data-en="Two to four weeks depending on size. I send progress photos, and the painting ships varnished and packed.">Два–чотири тижні залежно від розміру. Надсилаю фото процесу, відправляю полотно залакованим і запакованим.</p>
             </div>
           </div>
         </div>
       </div>
       <div class="dc-ordercard">
-        <div style="font-family: 'Cormorant Garamond', serif; font-size: clamp(24px, 2.2vw, 30px); line-height: 1.15; margin: 0 0 6px;" data-en="Tell me about your idea">Розкажіть про вашу ідею</div>
+        <div style="font-family: var(--serif); font-size: clamp(24px, 2.2vw, 30px); line-height: 1.15; margin: 0 0 6px;" data-en="Tell me about your idea">Розкажіть про вашу ідею</div>
         <p style="font-size: 14px; line-height: 1.6; font-weight: 350; color: var(--ink4); margin: 0 0 20px;" data-en="A few words are enough — I will reply and we will work out the details.">Досить кількох слів — я відповім, і деталі обговоримо разом.</p>
         <div style="display: flex; flex-direction: column; gap: 12px;">
-          <input ref="{{ fName }}" type="text" placeholder="{{ phName }}" aria-label="{{ phName }}" autocomplete="name" style="background: var(--bg); border: 1px solid var(--border); padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); min-height: 48px;" style-focus="outline: none; border-color: #B4501C;">
-          <input ref="{{ fContact }}" type="text" placeholder="{{ phContact }}" aria-label="{{ phContact }}" style="background: var(--bg); border: 1px solid var(--border); padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); min-height: 48px;" style-focus="outline: none; border-color: #B4501C;">
-          <textarea ref="{{ fIdea }}" rows="3" placeholder="{{ phIdea }}" aria-label="{{ phIdea }}" style="background: var(--bg); border: 1px solid var(--border); padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); resize: vertical;" style-focus="outline: none; border-color: #B4501C;"></textarea>
+          <input ref="{{ fName }}" type="text" placeholder="{{ phName }}" aria-label="{{ phName }}" autocomplete="name" style="background: var(--bg); border: 1px solid var(--muted); padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); min-height: 48px;" style-focus="outline: none; border-color: #B4501C;">
+          <input ref="{{ fContact }}" type="text" placeholder="{{ phContact }}" aria-label="{{ phContact }}" style="background: var(--bg); border: 1px solid var(--muted); padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); min-height: 48px;" style-focus="outline: none; border-color: #B4501C;">
+          <textarea ref="{{ fIdea }}" rows="3" placeholder="{{ phIdea }}" aria-label="{{ phIdea }}" style="background: var(--bg); border: 1px solid var(--muted); padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); resize: vertical;" style-focus="outline: none; border-color: #B4501C;"></textarea>
           <p style="font-size: 12.5px; line-height: 1.6; color: var(--ink5); margin: 0;" data-en="Have a reference or a photo of your wall? Send it in the Telegram chat after the request.">Є референс чи фото стіни? Надішліть його в Telegram-чаті після запиту.</p>
           <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px;">
             <button onClick="{{ sendOrderTg }}" style="background: var(--navy-bg); color: var(--cream-text); border: none; padding: 16px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 48px;" style-hover="background: var(--terracotta);">{{ lSendTg }}</button>
             <button onClick="{{ sendOrderMail }}" style="background: none; color: var(--ink); border: 1px solid var(--border); padding: 16px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 48px;" style-hover="background: var(--navy-bg); color: var(--cream-text); border-color: var(--navy-bg);">{{ lSendMail }}</button>
           </div>
-          <p style="font-size: 12px; line-height: 1.6; color: var(--muted); margin: 6px 0 0;" data-en="The request goes to my Telegram — I answer myself and call you back.">Запит приходить мені в Telegram — відповідаю сама й перетелефоную.</p>
+          <p style="font-size: 12px; line-height: 1.6; color: var(--ink5); margin: 6px 0 0;" data-en="The request goes to my Telegram — I answer myself and call you back.">Запит приходить мені в Telegram — відповідаю сама й перетелефоную.</p>
           <div style="display: flex; align-items: center; gap: 12px; margin-top: 16px;">
             <a href="{{ tgLink }}" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram" style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink);" style-hover="border-color: var(--terracotta); color: var(--terracotta);">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0h-.056zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
@@ -844,7 +849,7 @@
       <div class="dc-projhead dc-wshead">
         <div class="t">
           <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--lgold); margin-bottom: 12px;" data-en="Workshops">Майстер-класи</div>
-          <h2 style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(30px, 4vw, 54px); line-height: 1.08; margin: 0;" data-en="On-site painting workshops">Виїзні майстер-класи з живопису</h2>
+          <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4vw, 54px); line-height: 1.08; margin: 0;" data-en="On-site painting workshops">Виїзні майстер-класи з живопису</h2>
         </div>
         <div class="x">
           <p class="dc-lead">{{ wsLead }}</p>
@@ -881,24 +886,24 @@
     <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px 48px; padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
       <div>
         <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--terracotta);" data-en="Merch &amp; collaborations">Мерч і колаборації</div>
-        <h2 style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(28px, 3.8vw, 52px); line-height: 1.1; margin: 12px 0 0; max-width: 21ch;" data-en="The paintings can live beyond the canvas">Картини можуть жити далі за полотно</h2>
+        <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.8vw, 52px); line-height: 1.1; margin: 12px 0 0; max-width: 21ch;" data-en="The paintings can live beyond the canvas">Картини можуть жити далі за полотно</h2>
       </div>
       <p class="dc-aside" style="font-size: 16px; line-height: 1.7; max-width: 52ch;" data-en="I am open to merch and collaborations: prints, textiles, packaging, paintings for cafés, showrooms or hotels, and an individual pattern for your brand. Have an idea? Bring it — we will invent the format together.">Відкрита до мерчу й колаборацій: принти, текстиль, упаковка, картини для кафе, шоурумів чи готелів, індивідуальний патерн для вашого бренду. Є ідея — приносьте, формат придумаємо разом.</p>
     </div>
     <div class="dc-offers">
       <div class="dc-offer">
         <span class="dc-dab" style="background: #B4501C;" aria-hidden="true"></span>
-        <div style="font-family: 'Cormorant Garamond', serif; font-size: clamp(22px, 1.9vw, 26px); margin-bottom: 10px;" data-en="Prints &amp; merch">Принти й мерч</div>
+        <div style="font-family: var(--serif); font-size: clamp(22px, 1.9vw, 26px); margin-bottom: 10px;" data-en="Prints &amp; merch">Принти й мерч</div>
         <p style="font-size: 14.5px; line-height: 1.6; font-weight: 350; color: var(--ink3); margin: 0;" data-en="Licensing a work for a print run.">Ліцензія на роботу для тиражу.</p>
         </div>
         <div class="dc-offer">
           <span class="dc-dab" style="background: #C7A17A;" aria-hidden="true"></span>
-          <div style="font-family: 'Cormorant Garamond', serif; font-size: clamp(22px, 1.9vw, 26px); margin-bottom: 10px;" data-en="Spaces">Простори</div>
+          <div style="font-family: var(--serif); font-size: clamp(22px, 1.9vw, 26px); margin-bottom: 10px;" data-en="Spaces">Простори</div>
           <p style="font-size: 14.5px; line-height: 1.6; font-weight: 350; color: var(--ink3); margin: 0;" data-en="Paintings on the walls of your café, hotel or showroom.">Картини на стінах вашого кафе, готелю чи шоуруму.</p>
         </div>
         <div class="dc-offer">
           <span class="dc-dab" style="background: #5F86B5;" aria-hidden="true"></span>
-          <div style="font-family: 'Cormorant Garamond', serif; font-size: clamp(22px, 1.9vw, 26px); margin-bottom: 10px;" data-en="Brand pattern">Патерн для бренду</div>
+          <div style="font-family: var(--serif); font-size: clamp(22px, 1.9vw, 26px); margin-bottom: 10px;" data-en="Brand pattern">Патерн для бренду</div>
           <p style="font-size: 14.5px; line-height: 1.6; font-weight: 350; color: var(--ink3); margin: 0;" data-en="An individual painted pattern, drawn by hand.">Індивідуальний мальований патерн, від руки.</p>
         </div>
     </div>
@@ -920,7 +925,7 @@
       <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(32px, 5vw, 70px); align-items: end;">
         <div>
           <div style="font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--lgold); margin-bottom: 22px;" data-en="Contact">Контакти</div>
-          <h2 style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: clamp(30px, 4.2vw, 58px); line-height: 1.05; margin: 0 0 22px;" data-en="Write to me">Напишіть мені</h2>
+          <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4.2vw, 58px); line-height: 1.05; margin: 0 0 22px;" data-en="Write to me">Напишіть мені</h2>
           <p style="font-size: 15.5px; line-height: 1.7; color: var(--ltext2); max-width: 40ch; margin: 0;" data-en="Telegram is fastest. Tell me the work you like or the size you need, and I will send everything available.">Найшвидше — у Telegram. Скажіть, яка робота сподобалась або який розмір потрібен, і я надішлю все, що є.</p>
         </div>
         <div style="display: flex; flex-direction: column; gap: 2px;">
@@ -944,13 +949,13 @@
           </a>
           <a href="#order" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--lnav-b); font-size: 15px;" style-hover="color: #C7A17A;">
             <span style="font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--lmut);" data-en="Commission">Картина на замовлення</span>
-            <span style="color: #D9662A;" data-en="request a sketch ⟶">залишити запит ⟶</span>
+            <span style="color: var(--laccent);" data-en="request a sketch ⟶">залишити запит ⟶</span>
           </a>
         </div>
       </div>
       <!-- «Усі роботи»: every work linked to its page, written by .github/scripts/work-previews.mjs (readable without JS). -->
       <!-- ko:catalog --><details class="dc-catalog"><summary><span data-en="All works">Усі роботи</span><span>18</span></summary><p><b>Сучасні абстракції</b> <a href="w/c5bae920-a47f-4098-a5f6-6cd170601ba2.html">Чисте небо</a>, <a href="w/59d36b02-2bf9-44a8-86f0-4f81676abf1e.html">Зігріті сонцем</a>, <a href="w/b06ea7e8-a1a2-462a-88a2-0aec2b3ed222.html">Ніжний дотик природи</a>, <a href="w/48ad2a24-84cd-4446-b1b7-fd67a741dd08.html">Грайливі барви</a>, <a href="w/d5fc9b81-1263-45ae-acf6-82850c7f0b22.html">Теплий подих вітру</a>, <a href="w/98218ea7-edec-44a1-883d-60f14a6bb546.html">За мить до осені</a>, <a href="w/0b71cf51-7918-4b65-96bd-2eca2f3b3a20.html">Під спекотним сонцем</a>, <a href="w/a884b5c9-9575-41c8-ad1f-41713d534ed4.html">Відтінок дощу</a></p><p><b>Київські пейзажі в сучасному живописі</b> <a href="w/60d5c7f9-9d45-45ed-9784-95cb5aa11ebc.html">Мініатюра Київський пейзаж «Поділ»</a>, <a href="w/24c69565-f7fa-45ad-8928-00803438964b.html">Мініатюра Київський пейзаж «Храм»</a>, <a href="w/7ae3a40b-8799-4628-bcd3-4a336ec3a03d.html">Мініатюра Київський пейзаж «Софіївська площа»</a>, <a href="w/553cc161-b589-47e7-b27e-c166096a9d1f.html">Мініатюра Київський пейзаж «Хрещатик»</a>, <a href="w/d11ab338-4c6e-4be6-bb5d-ebcc31896a29.html">Мініатюра Київський пейзаж «Батьківщина мати»</a>, <a href="w/593c8fa2-034d-4681-8e40-6a859abfb29c.html">Kyiv in the Glow of Sunset</a>, <a href="w/afd50100-ae7a-4835-9005-77d6bbc908e7.html">Mother Ukraine — Guardian of Kyiv</a>, <a href="w/b583141f-3d2b-444c-be6f-ba6318cf1cb6.html">Kyiv in the Gentle Embrace of Dawn</a></p><p><b>Pop-Street Art</b> <a href="w/68c4b0f5-d0d8-4ae4-a3ee-3b147f9f5ec4.html">Route 66</a>, <a href="w/ab0cf2ed-31ed-49eb-9375-6c7d63493e0f.html">Bugs Bunny Love</a></p></details><!-- /ko:catalog -->
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: clamp(40px, 6vw, 80px); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; color: var(--ldim);">
+      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: clamp(40px, 6vw, 80px); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ldim);">
         <span>© 2026 Kateryna Onokalo</span>
         <a href="{{ deliveryHref }}" data-en="Payment &amp; delivery">Оплата і доставка</a>
         <a href="{{ privacyHref }}" data-en="Privacy">Конфіденційність</a>
@@ -969,8 +974,8 @@
           </div>
         </div>
         <div style="max-width: 460px;">
-          <div style="font-size: 10.5px; letter-spacing: .24em; text-transform: uppercase; color: var(--lgold); margin-bottom: 18px;">{{ aHall }}<sc-if value="{{ aNew }}"><span class="dc-newtag">{{ lNew }}</span></sc-if></div>
-          <h3 style="font-family: 'Cormorant Garamond', serif; font-weight: 300; font-style: italic; font-size: clamp(32px, 4vw, 54px); line-height: 1.05; margin: 0 0 22px;">{{ aTitle }}</h3>
+          <div style="font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--lgold); margin-bottom: 18px;">{{ aHall }}<sc-if value="{{ aNew }}"><span class="dc-newtag">{{ lNew }}</span></sc-if></div>
+          <h3 style="font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(32px, 4vw, 54px); line-height: 1.05; margin: 0 0 22px;">{{ aTitle }}</h3>
           <sc-if value="{{ aDesc }}">
             <p style="font-size: 15.5px; line-height: 1.7; color: var(--ltext2); margin: 0 0 28px; text-wrap: pretty;">{{ aDesc }}</p>
           </sc-if>
@@ -996,8 +1001,8 @@
           <!-- price + buttons; on phones a bar pinned to the bottom of the card (one button: В кошик / Запитати) -->
           <div class="dc-buy">
             <div class="dc-buy-p" style="display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 24px;">
-              <div class="dc-buy-price dc-st" data-st="{{ aSt }}" style="font-family: 'Cormorant Garamond', serif; font-size: clamp(28px, 3vw, 38px);">{{ aPrice }}</div>
-              <div style="font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--ldim);">{{ aNote }}</div>
+              <div class="dc-buy-price dc-st" data-st="{{ aSt }}" style="font-family: var(--serif); font-size: clamp(28px, 3vw, 38px);">{{ aPrice }}</div>
+              <div style="font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ldim);">{{ aNote }}</div>
             </div>
             <div class="dc-buy-b" style="display: flex; flex-wrap: wrap; gap: 12px;">
               <sc-if value="{{ aCanBuy }}">
@@ -1055,11 +1060,11 @@
                 <img src="{{ it.thumb }}" alt="{{ it.title }}" loading="lazy" decoding="async" style="display: block; width: 68px; height: 68px; object-fit: cover;">
               </sc-if>
               <sc-if value="{{ it.noThumb }}" hint-placeholder-val="{{ false }}">
-                <div style="width: 68px; height: 68px; background: var(--cream3); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 20px; color: var(--terracotta);">◦</div>
+                <div style="width: 68px; height: 68px; background: var(--cream3); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 20px; color: var(--terracotta);">◦</div>
               </sc-if>
               <div>
-                <div style="font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 19px;">{{ it.title }}</div>
-                <div style="font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 5px;">{{ it.size }}</div>
+                <div style="font-family: var(--serif); font-style: italic; font-size: 19px;">{{ it.title }}</div>
+                <div style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 5px;">{{ it.size }}</div>
                 <div style="font-size: 13.5px; margin-top: 6px;">{{ it.priceText }}</div>
               </div>
               <button class="dc-hit" data-sku="{{ it.sku }}" onClick="{{ removeItem }}" aria-label="Прибрати" style="background: none; border: 1px solid var(--border); width: 34px; height: 34px; border-radius: 999px; cursor: pointer; color: var(--ink5); font-size: 13px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">✕</button>
@@ -1069,7 +1074,7 @@
         <div style="padding: clamp(18px, 2.6vw, 28px) clamp(20px, 3vw, 32px); border-top: 1px solid var(--border);">
           <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px;">
             <span style="font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted);">{{ lTotal }}</span>
-            <span style="font-family: 'Cormorant Garamond', serif; font-size: 30px;">{{ totalText }}</span>
+            <span style="font-family: var(--serif); font-size: 30px;">{{ totalText }}</span>
           </div>
           <button onClick="{{ checkout }}" style="width: 100%; background: var(--navy-bg); color: var(--cream-text); border: none; padding: 17px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 50px;" style-hover="background: var(--terracotta);">{{ lCheckout }}</button>
           <p style="font-size: 12px; line-height: 1.6; color: var(--muted); margin: 14px 0 0;">{{ lCheckoutNote }}</p>
@@ -1561,7 +1566,7 @@ class Component extends DCLogic {
   }
 
   // Scroll effects: sections fold away once scrolled past — the hero recedes into depth (shrinks, sinks,
-  // fades — as on alisachenko.com), later sections shrink toward their bottom edge and dim like a card put
+  // fades), later sections shrink toward their bottom edge and dim like a card put
   // aside; the window light drifts; the brush stroke under the header draws with page progress; paintings in
   // the grids shift a few px at different speeds (depth). Sections (the hero too) and depth are desktop-only.
   // Where animation-timeline is supported all of it is CSS (see "scroll-driven animations" in the styles) —
