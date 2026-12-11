@@ -183,6 +183,7 @@ const T = {
     htmlLang: 'uk', locale: 'uk_UA', alt: 'en_US', site: 'Катерина Онокало', artist: 'Катерина Онокало', painting: 'картина',
     one: 'Єдиний екземпляр', sold: 'Продано', reserved: 'Резерв', soldNote: 'Вже у новому домі', reservedNote: 'Можна стати в чергу',
     onRequest: 'Ціна за запитом', onRequestLc: 'ціна за запитом', price: 'Ціна', original: 'Авторська робота Катерини Онокало',
+    stub: (hall) => `Авторська картина Катерини Онокало${hall ? ` із зали «${hall}»` : ''}. Єдиний екземпляр, написаний вручну; схожу роботу можна замовити у вашому розмірі.`,
     oneLc: 'єдиний екземпляр', gallery: 'Галерея', toHall: 'До зали', toGallery: 'До галереї', other: OTHER,
     btnSold: 'Хочу схожу — у Telegram', btnOrder: 'Замовити в Telegram', btnAsk: 'Запитати в Telegram', open: 'Відкрити в галереї',
     note: 'Оплата й доставка — у Telegram: відповідаю сама. Доставка Україною і за кордон.', commission: 'Картина на замовлення',
@@ -196,6 +197,7 @@ const T = {
     htmlLang: 'en', locale: 'en_US', alt: 'uk_UA', site: 'Kateryna Onokalo', artist: 'Kateryna Onokalo', painting: 'painting',
     one: 'One of a kind', sold: 'Sold', reserved: 'Reserved', soldNote: 'Already in its new home', reservedNote: 'Join the waiting list',
     onRequest: 'Price on request', onRequestLc: 'price on request', price: 'Price', original: 'An original work by Kateryna Onokalo',
+    stub: (hall) => `An original painting by Kateryna Onokalo${hall ? ` from the hall “${hall}”` : ''}. One of a kind, painted by hand; a similar piece can be commissioned in your size.`,
     oneLc: 'one of a kind', gallery: 'Gallery', toHall: 'Back to the hall', toGallery: 'Back to the gallery', other: 'Other works',
     btnSold: 'I want a similar one — Telegram', btnOrder: 'Order via Telegram', btnAsk: 'Ask via Telegram', open: 'Open in the gallery',
     note: 'Payment and delivery are arranged in Telegram — I reply myself. Shipping within Ukraine and worldwide.', commission: 'Commission a painting',
@@ -236,6 +238,8 @@ function page(it, v, group, more, moreTitle, lang = 'uk') {
   const msg = st === 'sold' ? L.msgSold(title, self) : priced && !st ? L.msgOrder(title, size, price, self) : L.msgAsk(title, self);
   const order = `https://t.me/${tg}?text=${encodeURIComponent(msg)}`;
   const hallName = hallTitle(group, lang);
+  // Until Kateryna writes a description, a neutral one built only from facts (her text replaces it).
+  const shown = text || L.stub(group && group.key ? hallName : '');
   const artwork = {
     '@type': priced ? ['Product', 'VisualArtwork'] : 'VisualArtwork',
     '@id': self + '#artwork', name: title, url: self, image: [it.img, `${site}w/${id}.jpg`], inLanguage: L.htmlLang,
@@ -304,7 +308,7 @@ function page(it, v, group, more, moreTitle, lang = 'uk') {
 <div>
 <nav class="crumbs" aria-label="${L.nav}"><a href="${home}">${L.gallery}</a> · <a href="${home}#${esc(group.slug)}">${esc(hallName)}</a></nav>
 <h1>${esc(title)}</h1>
-${lang === 'uk' && title !== loc(it, 'title', 'en') && loc(it, 'title', 'en') ? `<p class="en" lang="en">${esc(loc(it, 'title', 'en'))}</p>\n` : lang === 'en' && titleUa !== title ? `<p class="en" lang="uk">${esc(titleUa)}</p>\n` : ''}${details ? `<p class="meta">${esc(details)}</p>\n` : ''}${text ? `<p class="desc">${esc(text)}</p>\n` : ''}<div class="price"><b${st ? ` data-st="${st}"` : ''}>${esc(price)}</b><span>${esc(note)}</span></div>
+${lang === 'uk' && title !== loc(it, 'title', 'en') && loc(it, 'title', 'en') ? `<p class="en" lang="en">${esc(loc(it, 'title', 'en'))}</p>\n` : lang === 'en' && titleUa !== title ? `<p class="en" lang="uk">${esc(titleUa)}</p>\n` : ''}${details ? `<p class="meta">${esc(details)}</p>\n` : ''}<p class="desc">${esc(shown)}</p>\n<div class="price"><b${st ? ` data-st="${st}"` : ''}>${esc(price)}</b><span>${esc(note)}</span></div>
 <div class="actions"><a class="btn" href="${esc(order)}" target="_blank" rel="noopener">${st === 'sold' ? L.btnSold : priced && !st ? L.btnOrder : L.btnAsk}</a><a class="btn line" href="${home}#work-${esc(id)}">${L.open}</a></div>
 <p class="note">${L.note}</p>
 </div>
