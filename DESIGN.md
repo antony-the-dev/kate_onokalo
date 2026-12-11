@@ -1,0 +1,49 @@
+# Design: Kateryna Onokalo — gallery & shop
+
+The system as it stands (described from `index.html`, `w/*.html` via the generator, `delivery.html` / `privacy.html`, 2026-12-11).
+Hallmark and every AI session read this first; pages share it. Change it on purpose — the file is the rule.
+Code-level history and reasons live in `AGENTS.md`.
+
+## System
+- Genre: editorial — an artist's gallery that also sells; the paintings are the material.
+- Shape: one long page (hero → halls → postcards & posters → completed projects → about → interior → commission → workshops → collaborations → contact) + a standalone page per painting (`w/<id>.html`, `en/w/`) + info pages.
+- Theme: custom, "a quiet gallery wall at dusk" — deep navy by default, a cream light theme on ☀.
+- Brand (kept at every depth): the navy, the cream wall, terracotta, gold; Cormorant Garamond + Commissioner; the logo «ОНОКАЛО / Kateryna · Fine Art».
+
+## Tokens
+Declared on `:root` (light) and `[data-theme="dark"]` (default) in `index.html`'s `<helmet>` style:
+```css
+:root {                      /* light theme */
+  --bg: #E9E4DC;  --cream2: #E3DDD3;  --cream3: #DCD5C9;               /* the wall, bands, frames */
+  --ink: #1B1A16;  --ink2: #3B3830;  --ink3: #4A463E;  --ink4: #5A554C;  --ink5: #6A655B;  --muted: #857F74;
+  --navy-bg: #0A1C3B;  --cream-text: #E9E4DC;                          /* buttons and navy bands */
+  --terracotta: #B4501C;  --lgold: #C7A17A;                            /* accent; accent on navy */
+  --ltext: #E4DED4;  --ltext2: #C4BDB2;  --lmut: #9C958A;              /* text on navy bands */
+  --border: rgba(27,26,22,.18);
+}
+[data-theme="dark"] {        /* default */
+  --bg: #0A1C3B;  --cream2: #0F2340;  --ink: #E9E4DC;  --ink2: #E7E0D3;  --ink3: #CFC9BC;  --muted: #A39C8D;
+  --navy-bg: #E9E4DC;  --cream-text: #0A1C3B;  --terracotta: #E07A4F;  --border: rgba(233,228,220,.3);
+}
+```
+- `#order` (form) and `.dc-modal` keep a light palette inside the dark theme (re-declared tokens).
+- Fonts: `--` none yet — faces are written inline: display **Cormorant Garamond** 300/400 (+ italic), body **Commissioner** 300 (350 for small text on navy). Self-hosted in `fonts/`.
+- Type scale in use: h1 clamp(46–108px); section h2 clamp(28–46px) / clamp(30–54px); item titles 18–30px serif italic; body 15–16px; labels 10.5–11px uppercase, tracked .16–.3em.
+- Container: max-width 1680px, side padding clamp(18px, 4vw, 52px); section padding clamp(48–56px … 100–120px).
+
+## Components
+- Primary button: filled `--navy-bg` (cream in dark), `--cream-text`, square corners, 11px uppercase tracked .2em, padding 15×30, min-height 46–48px; hover → terracotta.
+- Secondary: 1px `--border` outline, same type and height; hover fills navy.
+- Chips & round icon buttons: radius 999px (the only radius on the site), 1px border.
+- Section header: eyebrow (11px, .3em tracked caps, terracotta / gold on navy) → serif h2 → optional side text `.dc-aside` (15px, weight 350, `--ink3`), hairline rule under.
+- Picture frame `.dc-frame`: fixed 4:5 box, the painting bottom-aligned, never cropped; soft drop shadow.
+- Hall card: caption «Зала I · 8 картин», the cover with two works stacked behind, «Відкрити залу ⟶».
+- Palette dabs `.dc-dab`: the brand mark for colour (hall palettes, collaboration offers).
+- Overlays: work card / lightbox / cart as dialogs, swipe to close on phones.
+
+## Motion
+- Character: calm. Scroll-driven only (`animation-timeline`), transform/opacity; hero «living water» (WebGL) and section titles that come into focus. Everything off under `prefers-reduced-motion`.
+- Frozen: no new visual effects without Kateryna's say (ПЛАН.md rule 11).
+
+## Exports
+No `tokens.css` yet — the tokens live in `index.html`. Work pages copy the palette in `.github/scripts/work-previews.mjs` (CSS const).
