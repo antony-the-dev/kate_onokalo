@@ -214,6 +214,14 @@
     .dc-top { display: none !important; }
     .dc-hang { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px 16px; }
   }
+  .dc-buyhow { font-size: 14px; line-height: 1.6; color: var(--ink3); margin: 18px 0 0; max-width: 62ch; text-wrap: pretty; }
+  .dc-buyhow a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border); white-space: nowrap; }
+  .dc-mtg { margin-top: 26px; display: flex; align-items: center; justify-content: center; min-height: 52px; background: var(--navy-bg); color: var(--cream-text) !important; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+  @media (max-width: 640px) {
+    .dc-toast { bottom: auto !important; top: 80px; white-space: nowrap; }
+    #order [style*="grid-template-columns: 46px 1fr"] { padding: 16px 0 !important; gap: 14px !important; }
+    #order [style*="grid-template-columns: 46px 1fr"] p { font-size: 14px !important; line-height: 1.55 !important; }
+  }
   /* Keyboard focus: a ring that reads on every band (the browser default was 1.1:1 on navy). */
   :where(a, button, input, select, textarea, summary, [tabindex], [role="button"]):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
   #about, #workshops, #contact, .dc-ribbon { --focus: var(--lgold); }
@@ -510,6 +518,7 @@
           <a href="#projects" onClick="{{ closeMenu }}" data-en="Completed projects" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Реалізовані проєкти</a>
         </sc-if>
         <a href="#contact" onClick="{{ closeMenu }}" data-en="Contact" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink);" style-hover="color: #B4501C;">Контакти</a>
+        <a href="{{ tgLink }}" target="_blank" rel="noopener" class="dc-mtg" data-en="Write in Telegram">Написати в Telegram</a>
       </nav>
     </div>
   </sc-if>
@@ -610,6 +619,7 @@
           <sc-if value="{{ hNote }}">
             <p style="font-size: 15px; line-height: 1.7; color: var(--ink4); margin: 16px 0 0; text-wrap: pretty;">{{ hNote }}</p>
           </sc-if>
+          <p class="dc-buyhow">{{ lBuyHow }} <a href="{{ deliveryHref }}" target="_blank" rel="noopener">{{ lBuyHowLink }}</a></p>
         </div>
         <div style="display: flex; align-items: center; gap: 16px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); white-space: nowrap;">
           <span class="dc-dabs" aria-hidden="true"><sc-for list="{{ hallDabs }}" as="d"><span class="dc-dab" style="background: {{ d.c }};"></span></sc-for></span>
@@ -627,7 +637,7 @@
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px;">
               <div class="dc-st" data-st="{{ it.status }}" style="font-size: 14px; white-space: nowrap;">{{ it.priceText }}</div>
               <sc-if value="{{ it.canBuy }}">
-                <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAddShort }}</button>
+                <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ it.addLabel }}</button>
               </sc-if>
               <sc-if value="{{ it.onRequest }}">
                 <button class="dc-add" data-title="{{ it.title }}" data-work="{{ it.id }}" onClick="{{ askWork }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
@@ -673,7 +683,7 @@
               <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px;">
                 <div style="font-size: 14px; white-space: nowrap;">{{ it.priceText }}</div>
                 <sc-if value="{{ it.canBuy }}">
-                  <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAddShort }}</button>
+                  <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ it.addLabel }}</button>
                 </sc-if>
                 <sc-if value="{{ it.onRequest }}">
                   <button class="dc-add" data-title="{{ it.title }}" onClick="{{ askWork }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
@@ -710,7 +720,7 @@
               <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px;">
                 <div style="font-size: 14px; white-space: nowrap;">{{ it.priceText }}</div>
                 <sc-if value="{{ it.canBuy }}">
-                  <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAddShort }}</button>
+                  <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ it.addLabel }}</button>
                 </sc-if>
                 <sc-if value="{{ it.onRequest }}">
                   <button class="dc-add" data-title="{{ it.title }}" onClick="{{ askWork }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
@@ -996,7 +1006,7 @@
           </div>
         </div>
         <div style="max-width: 460px;">
-          <div style="font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--lgold); margin-bottom: 18px;">{{ aHall }}<sc-if value="{{ aNew }}"><span class="dc-newtag">{{ lNew }}</span></sc-if></div>
+          <div style="font-size: 13.5px; color: var(--lgold); margin-bottom: 18px;">{{ aHall }}<sc-if value="{{ aNew }}"><span class="dc-newtag">{{ lNew }}</span></sc-if></div>
           <h3 style="font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(32px, 4vw, 54px); line-height: 1.05; margin: 0 0 22px;">{{ aTitle }}</h3>
           <sc-if value="{{ aDesc }}">
             <p style="font-size: 15.5px; line-height: 1.7; color: var(--ltext2); margin: 0 0 28px; text-wrap: pretty;">{{ aDesc }}</p>
@@ -1028,7 +1038,7 @@
             </div>
             <div class="dc-buy-b" style="display: flex; flex-wrap: wrap; gap: 12px;">
               <sc-if value="{{ aCanBuy }}">
-                <button onClick="{{ addToCart }}" style="background: var(--bg); color: var(--navy-ink); border: none; padding: 15px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 46px;" style-hover="background: #C7A17A;"><span class="dc-lg">{{ lAdd }}</span><span class="dc-sm">{{ lAddShort }}</span></button>
+                <button onClick="{{ addToCart }}" style="background: var(--bg); color: var(--navy-ink); border: none; padding: 15px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 46px;" style-hover="background: #C7A17A;"><span class="dc-lg">{{ aAddL }}</span><span class="dc-sm">{{ aAddS }}</span></button>
               </sc-if>
               <button class="{{ aAskCls }}" onClick="{{ askTg }}" style="background: none; color: var(--ltext); border: 1px solid var(--lnav-b); padding: 15px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 46px;" style-hover="border-color: #E4DED4;"><span class="dc-lg">{{ aAskL }}</span><span class="dc-sm">{{ aAskS }}</span></button>
             </div>
@@ -1086,7 +1096,7 @@
               </sc-if>
               <div>
                 <div style="font-family: var(--serif); font-style: italic; font-size: 19px;">{{ it.title }}</div>
-                <div style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 5px;">{{ it.size }}</div>
+                <div style="font-size: 13px; color: var(--muted); margin-top: 5px;">{{ it.size }}</div>
                 <div style="font-size: 13.5px; margin-top: 6px;">{{ it.priceText }}</div>
               </div>
               <button class="dc-hit" data-sku="{{ it.sku }}" onClick="{{ removeItem }}" aria-label="Прибрати" style="background: none; border: 1px solid var(--border); width: 34px; height: 34px; border-radius: 999px; cursor: pointer; color: var(--ink5); font-size: 13px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">✕</button>
@@ -1113,7 +1123,7 @@
   </sc-if>
 
   <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
-    <div style="position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 120; background: var(--navy-bg); color: var(--cream-text); padding: 14px 26px; font-size: 12.5px; letter-spacing: .04em; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); animation: floatIn .3s ease-out both; max-width: 90vw; text-align: center;">{{ toast }}</div>
+    <div class="dc-toast" style="position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 120; background: var(--navy-bg); color: var(--cream-text); padding: 14px 26px; font-size: 12.5px; letter-spacing: .04em; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); animation: floatIn .3s ease-out both; max-width: 90vw; text-align: center;">{{ toast }}</div>
   </sc-if>
 
   <button class="dc-top" onClick="{{ scrollTop }}" aria-label="Вгору" title="Вгору" data-en-label="Back to top" data-en-title="Back to top" style="opacity: {{ topOpacity }}; transform: {{ topTransform }}; pointer-events: {{ topPointer }};">
@@ -1209,6 +1219,8 @@ class Component extends DCLogic {
       more: 'Читати далі', allPhotos: 'Показати всі фото', noTg: 'Немає Telegram? Надіслати замовлення поштою', orderSubj: 'Замовлення з сайту',
       sendTg: 'Надіслати в Telegram', sendMail: 'Написати на пошту',
       phName: 'Ваше ім’я', phContact: 'Телефон або @telegram', phIdea: 'Розмір, кольори, кімната — кілька слів',
+      inCart: 'У кошику · Оформити', inCartShort: 'У кошику ✓',
+      buyHow: 'Як купити: додаєте роботу в кошик і оформлюєте в Telegram, а оплату й доставку (Україною чи за кордон) узгоджуємо разом.', buyHowLink: 'Детальніше',
       sent: 'Запит відкрито в Telegram', needName: 'Напишіть, будь ласка, ім’я і контакт',
       hall: 'Зала', works: ['робота', 'роботи', 'робіт'], paintings: ['картина', 'картини', 'картин'], openHall: 'Відкрити залу ⟶', halls: ['зала', 'зали', 'зал'], other: 'Інші роботи',
       repeat: 'Замовити повтор', similar: 'Хочу таку',
@@ -1236,6 +1248,8 @@ class Component extends DCLogic {
       more: 'Read more', allPhotos: 'Show all photos', noTg: 'No Telegram? Send the order by email', orderSubj: 'Order from the website',
       sendTg: 'Send via Telegram', sendMail: 'Send an email',
       phName: 'Your name', phContact: 'Phone or @telegram', phIdea: 'Size, colours, room — a few words',
+      inCart: 'In the cart · Checkout', inCartShort: 'In the cart ✓',
+      buyHow: 'How to buy: add the work to the cart and send the order in Telegram — we agree on payment and delivery (Ukraine or abroad) together.', buyHowLink: 'Details',
       sent: 'Request opened in Telegram', needName: 'Please add your name and contact',
       hall: 'Hall', works: ['work', 'works', 'works'], paintings: ['painting', 'paintings', 'paintings'], openHall: 'Open the hall ⟶', halls: ['hall', 'halls', 'halls'], other: 'Other works',
       repeat: 'Order a repeat', similar: 'I want one like this',
@@ -2516,7 +2530,8 @@ class Component extends DCLogic {
       aid: img ? (prefix === 'w' ? String(it.id) : prefix + ':' + it.id) : '', // what the card opens in the work modal
       title: t.t || '', size: this.fmtSize(t.size, l),
       meta: [t.tech, this.fmtSize(t.size, l), it.year].filter(Boolean).join(' · '),
-      priceText: st ? this.L[st] : this.priceText(it.price), canBuy: buy, onRequest: !buy && st !== 'sold'
+      priceText: st ? this.L[st] : this.priceText(it.price), canBuy: buy, onRequest: !buy && st !== 'sold',
+      addLabel: this.state.cart.indexOf(prefix + it.id) !== -1 ? this.L.inCartShort : this.L.addShort
     };
   }
 
@@ -2543,8 +2558,11 @@ class Component extends DCLogic {
     this.tt = setTimeout(() => this.setState({ toast: '' }), 3200);
   }
 
+  // Adds without leaving the page or the open card (the old jump straight into the cart broke browsing);
+  // the button then reads «У кошику · Оформити» and opens the cart.
   addToCartSku(sku) {
-    this.setState(s => ({ cart: s.cart.indexOf(sku) === -1 ? s.cart.concat(sku) : s.cart, activeId: null, drawer: true }));
+    if (this.state.cart.indexOf(sku) !== -1) { this.setState({ activeId: null, drawer: true }); return; }
+    this.setState(s => ({ cart: s.cart.concat(sku) }));
     this.flash(this.L.added);
   }
 
@@ -2561,6 +2579,8 @@ class Component extends DCLogic {
     const a = this.state.activeId ? this.find(this.state.activeId) : null;
     const av = a ? this.loc(a, l) : null;
     const aKind = a ? this.kindOf(this.state.activeId) : 'w';
+    const aSku = a ? (aKind === 'w' ? 'w' + String(this.state.activeId) : aKind + String(this.state.activeId).slice(2)) : '';
+    const aInCart = !!aSku && this.state.cart.indexOf(aSku) !== -1;
     const aSt = a && aKind === 'w' ? this.statusOf(a.id) : '';
     const aGroup = a ? this.groupOf(a.id, groups) : null;
     const aDims = a ? this.dims(a.img) : {};
@@ -2758,10 +2778,7 @@ class Component extends DCLogic {
         el.style.setProperty('--so', '0');
       },
 
-      addToCart: () => {
-        const id = String(this.state.activeId);
-        this.addToCartSku(aKind === 'w' ? 'w' + id : aKind + id.slice(2));
-      },
+      addToCart: () => this.addToCartSku(aSku),
       askTg: () => {
         if (!av) return;
         const link = aKind === 'w' ? '\n' + this.workLink(a.id) : '';
@@ -2817,6 +2834,8 @@ class Component extends DCLogic {
       },
       toast: this.state.toast,
       lSize: L.size, lTech: L.tech, lYear: L.year, lAdd: L.add, lAsk: L.ask,
+      lBuyHow: L.buyHow, lBuyHowLink: L.buyHowLink,
+      aAddL: aInCart ? L.inCart : L.add, aAddS: aInCart ? L.inCartShort : L.addShort,
       lPrev: L.prev, lNext: L.next, lCart: L.cart, lEmpty: L.empty, lTotal: L.total,
       lCheckout: L.checkout, lCheckoutNote: L.note
     };
