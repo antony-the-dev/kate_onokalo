@@ -197,6 +197,7 @@
   .dc-work .dc-st { font-family: var(--serif); font-size: 20px !important; }
   .dc-work .dc-add { border: none !important; padding: 10px 0 !important; text-decoration: underline; text-underline-offset: 5px; text-decoration-color: var(--border); }
   .dc-work .dc-add:hover { text-decoration-color: currentColor; }
+  .dc-shop { grid-template-columns: repeat(auto-fill, minmax(min(44%, 300px), 1fr)); }
   .dc-proj { column-width: 340px; }
   .dc-proj[data-all="false"] > :nth-child(n+10) { display: none; }
   .dc-proj[data-all="false"] + .dc-projall { display: block; max-width: 360px; margin: 10px auto 0; }
@@ -213,6 +214,7 @@
     #top > :last-child { order: -1; display: flex; justify-content: center; }
     .dc-top { display: none !important; }
     .dc-hang { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px 16px; }
+    #about > div > :first-child { order: 2; }
   }
   .dc-buyhow { font-size: 14px; line-height: 1.6; color: var(--ink3); margin: 18px 0 0; max-width: 62ch; text-wrap: pretty; }
   .dc-buyhow a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border); white-space: nowrap; }
@@ -667,9 +669,9 @@
           <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Original postcards and posters">Авторські листівки та постери</h2>
           <p style="font-size: 13.5px; line-height: 1.6; color: var(--ink5); margin: 12px 0 0;" data-en="In stock — ships within 2–3 days.">У наявності — відправка за 2–3 дні.</p>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(44%, 240px), 1fr)); gap: clamp(34px, 3.4vw, 52px) clamp(14px, 2vw, 30px); align-items: start;">
+        <div class="dc-hang dc-shop">
           <sc-for list="{{ paper }}" as="it" hint-placeholder-count="4">
-            <div class="dc-reveal" style="display: flex; flex-direction: column; min-width: 0;">
+            <div class="dc-reveal dc-work" style="display: flex; flex-direction: column; min-width: 0;">
               <div class="dc-frame" data-art="{{ it.aid }}" onClick="{{ openWork }}" tabindex="0" role="button" aria-label="{{ it.title }}">
                 <sc-if value="{{ it.hasImg }}">
                   <img src="{{ it.img }}" alt="{{ it.title }}" width="{{ it.w }}" height="{{ it.h }}" loading="lazy" decoding="async">
@@ -704,9 +706,9 @@
           <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Branded goods">Брендована продукція</h2>
           <p style="font-size: 13.5px; line-height: 1.6; color: var(--ink5); margin: 12px 0 0;" data-en="In stock — ships within 2–3 days.">У наявності — відправка за 2–3 дні.</p>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(44%, 280px), 1fr)); gap: clamp(34px, 3.4vw, 52px) clamp(14px, 2vw, 30px); align-items: start;">
+        <div class="dc-hang dc-shop">
           <sc-for list="{{ boxes }}" as="it" hint-placeholder-count="3">
-            <div class="dc-reveal" style="display: flex; flex-direction: column; min-width: 0;">
+            <div class="dc-reveal dc-work" style="display: flex; flex-direction: column; min-width: 0;">
               <div class="dc-frame" data-art="{{ it.aid }}" onClick="{{ openWork }}" tabindex="0" role="button" aria-label="{{ it.title }}">
                 <sc-if value="{{ it.hasImg }}">
                   <img src="{{ it.img }}" alt="{{ it.title }}" width="{{ it.w }}" height="{{ it.h }}" loading="lazy" decoding="async">
@@ -777,7 +779,7 @@
         <img src="{{ aboutImg2 }}" alt="Катерина Онокало" data-en-alt="Kateryna Onokalo" loading="lazy" decoding="async" style="display: block; width: 100%;">
         <div style="border: 1px solid var(--lnav-b); padding: 18px; display: flex; flex-direction: column; justify-content: flex-end;">
           <div style="font-family: var(--serif); font-size: 15px; letter-spacing: .3em; color: var(--laccent);">2011</div>
-          <div style="font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--lmut); margin-top: 8px;" data-en="first canvas">перше полотно</div>
+          <div style="font-size: 13.5px; color: var(--lmut); margin-top: 8px;" data-en="first canvas">перше полотно</div>
         </div>
       </div>
       <div>
@@ -954,7 +956,7 @@
 
   <section id="contact" style="background: var(--navy-bg); color: var(--ltext);">
     <div style="max-width: 1680px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(18px, 4vw, 52px);">
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(32px, 5vw, 70px); align-items: end;">
+      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(32px, 5vw, 70px); align-items: start;">
         <div>
           <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--lgold); margin-bottom: 22px;" data-en="Contact">Контакти</div>
           <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4.2vw, 58px); line-height: 1.05; margin: 0 0 22px;" data-en="Write to me">Напишіть мені</h2>
