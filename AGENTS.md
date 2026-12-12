@@ -88,7 +88,7 @@ Storage bucket **`items`** (public). Uploads are named `<itemId>/<base36 stamp>-
 
 ## Design tokens
 
-- Cream `#E9E4DC` (bg), deep navy **`#0A1C3B`** (dark sections/buttons — was `#111C2E`), terracotta `#B4501C`, gold `#C7A17A`, muted `#857F74`.
+- Cream `#E9E4DC` (bg), deep navy **`#0A1C3B`** (dark sections/buttons — was `#111C2E`), terracotta `#9E4317` on the cream wall (`#B4501C` before 2026-12-12; `#E07A4F` in dark theme), gold `#C7A17A`, muted `#615C54` (was `#857F74`). Small text on cream and on navy must stay ≥ 4.5:1 — the old muted/terracotta failed (3.1–4.0:1). `admin.html` still uses the old values (owner-only page).
 - Fonts: Cormorant Garamond (display) + Commissioner (body), self-hosted in `fonts/` (see Key files).
 
 ## Gotchas / conventions

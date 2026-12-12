@@ -15,9 +15,11 @@ Declared on `:root` (light) and `[data-theme="dark"]` (default) in `index.html`'
 ```css
 :root {                      /* light theme */
   --bg: #E9E4DC;  --cream2: #E3DDD3;  --cream3: #DCD5C9;               /* the wall, bands, frames */
-  --ink: #1B1A16;  --ink2: #3B3830;  --ink3: #4A463E;  --ink4: #5A554C;  --ink5: #6A655B;  --muted: #857F74;
+  --ink: #1B1A16;  --ink2: #3B3830;  --ink3: #4A463E;  --ink4: #5A554C;  --ink5: #5F5A52;  --muted: #615C54;
   --navy-bg: #0A1C3B;  --cream-text: #E9E4DC;                          /* buttons and navy bands */
-  --terracotta: #B4501C;  --lgold: #C7A17A;                            /* accent; accent on navy */
+  --terracotta: #9E4317;  --lgold: #C7A17A;                            /* accent; accent on navy */
+  /* 2026-12-12: muted / ink5 / terracotta darkened (were #857F74 / #6A655B / #B4501C) so small text
+     reaches 4.5:1 on the cream wall; --ldim on navy #908B82 (was #7C766C). Keep new colours ≥ 4.5:1. */
   --ltext: #E4DED4;  --ltext2: #C4BDB2;  --lmut: #9C958A;              /* text on navy bands */
   --border: rgba(27,26,22,.18);
 }

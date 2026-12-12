@@ -91,10 +91,10 @@
   :root {
     --bg: #E9E4DC; --cream2: #E3DDD3; --cream3: #DCD5C9;
     --navy-bg: #0A1C3B; --navy-ink: #0A1C3B; --cream-text: #E9E4DC;
-    --ink: #1B1A16; --ink2: #3B3830; --ink3: #4A463E; --ink4: #5A554C; --ink5: #6A655B;
-    --muted: #857F74;
-    --terracotta: #B4501C;
-    --ltext: #E4DED4; --ltext2: #C4BDB2; --lmut: #9C958A; --lgold: #C7A17A; --ldim: #7C766C;
+    --ink: #1B1A16; --ink2: #3B3830; --ink3: #4A463E; --ink4: #5A554C; --ink5: #5F5A52;
+    --muted: #615C54;
+    --terracotta: #9E4317;
+    --ltext: #E4DED4; --ltext2: #C4BDB2; --lmut: #9C958A; --lgold: #C7A17A; --ldim: #908B82;
     --lnav-b: rgba(228,222,212,.2);
     --border: rgba(27,26,22,.18);
     --serif: 'Cormorant Garamond', Georgia, serif; --sans: "Commissioner", system-ui, sans-serif;
@@ -139,14 +139,14 @@
   section[id] { scroll-margin-top: 88px; }
   [data-theme="dark"] .dc-modal {
     --bg: #E9E4DC; --navy-ink: #0A1C3B;
-    --ltext: #E4DED4; --ltext2: #C4BDB2; --lmut: #9C958A; --lgold: #C7A17A; --ldim: #7C766C;
+    --ltext: #E4DED4; --ltext2: #C4BDB2; --lmut: #9C958A; --lgold: #C7A17A; --ldim: #908B82;
     --lnav-b: rgba(228,222,212,.2);
   }
   [data-theme="dark"] #order {
     color: #1B1A16 !important;
     --bg: #FBF6EA !important; --cream2: #E9E4DC !important;
     --ink: #1B1A16 !important; --ink2: #3B3830 !important; --ink3: #4A463E !important;
-    --ink4: #5A554C !important; --ink5: #6A655B !important; --muted: #857F74 !important;
+    --ink4: #5A554C !important; --ink5: #5F5A52 !important; --muted: #615C54 !important;
     --terracotta: #9E4317 !important;
     --navy-bg: #0A1C3B !important; --cream-text: #E9E4DC !important;
     --border: rgba(27,26,22,.18) !important;
@@ -204,7 +204,7 @@
   /* Dark theme: the navy bands stay navy (they used to flip to cream and striped the page); only the order card is light. */
   [data-theme="dark"] :is(#about, #workshops, #contact) {
     --navy-bg: #0F2340; --bg: #E9E4DC; --navy-ink: #0A1C3B;
-    --ltext: #E4DED4; --ltext2: #C4BDB2; --lmut: #9C958A; --lgold: #C7A17A; --ldim: #7C766C; --laccent: #E8865C;
+    --ltext: #E4DED4; --ltext2: #C4BDB2; --lmut: #9C958A; --lgold: #C7A17A; --ldim: #908B82; --laccent: #E8865C;
     --lnav-b: rgba(228,222,212,.2);
     border-top: 1px solid rgba(233,228,220,.12);
   }
@@ -1544,9 +1544,13 @@ class Component extends DCLogic {
       st.nextAuto = now() + 1.2;
       start();
     };
-    // the same file the <img> picked from its srcset (phones: 800px) — no second download
+    // the same file the <img> picked from its srcset (phones: 800px) — no second download.
+    // currentSrc is empty until the <img> has chosen its candidate, so wait for its load
+    // instead of falling back to src (that fetched the 1600px file on phones as well).
     const pic = wrap && wrap.querySelector('img');
-    img.src = (pic && (pic.currentSrc || pic.getAttribute('src'))) || 'img/hero-1600.webp';
+    const useSrc = () => { img.src = (pic && (pic.currentSrc || pic.getAttribute('src'))) || 'img/hero-1600.webp'; };
+    if (!pic || (pic.complete && pic.currentSrc)) useSrc();
+    else pic.addEventListener('load', useSrc, { once: true });
     cv.addEventListener('webglcontextlost', (e) => {
       e.preventDefault();
       st.ready = false;

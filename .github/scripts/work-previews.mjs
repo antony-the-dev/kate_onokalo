@@ -125,7 +125,7 @@ async function render(src, file) {
     .toFile(file);
 }
 
-const CSS = `:root{--bg:#E9E4DC;--ink:#1B1A16;--ink2:#3B3830;--muted:#857F74;--terra:#B4501C;--btn:#0A1C3B;--btn-ink:#E9E4DC;--line:rgba(27,26,22,.18)}
+const CSS = `:root{--bg:#E9E4DC;--ink:#1B1A16;--ink2:#3B3830;--muted:#615C54;--terra:#9E4317;--btn:#0A1C3B;--btn-ink:#E9E4DC;--line:rgba(27,26,22,.18)}
 [data-theme="dark"]{--bg:#0A1C3B;--ink:#E9E4DC;--ink2:#E7E0D3;--muted:#A39C8D;--terra:#E07A4F;--btn:#E9E4DC;--btn-ink:#0A1C3B;--line:rgba(233,228,220,.3)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.6 "Commissioner",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
