@@ -246,8 +246,8 @@
   .dc-mtg { margin-top: 26px; display: flex; align-items: center; justify-content: center; min-height: 52px; background: var(--navy-bg); color: var(--cream-text) !important; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
   @media (max-width: 640px) {
     .dc-toast { bottom: auto !important; top: 80px; white-space: nowrap; }
-    #order [style*="grid-template-columns: 46px 1fr"] { padding: 16px 0 !important; gap: 14px !important; }
-    #order [style*="grid-template-columns: 46px 1fr"] p { font-size: 14px !important; line-height: 1.55 !important; }
+    #order :is(.k-order-7, .k-order-11) { padding: 16px 0 !important; gap: 14px !important; }
+    #order :is(.k-order-7, .k-order-11) p { font-size: 14px !important; line-height: 1.55 !important; }
   }
   /* Keyboard focus: a ring that reads on every band (the browser default was 1.1:1 on navy). */
   :where(a, button, input, select, textarea, summary, [tabindex], [role="button"]):focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
@@ -450,6 +450,219 @@
     .dc-cart-ico { display: block; }
     .dc-proj { column-count: 2; column-width: auto; }
   }
+
+  /* ===== Component styles (moved out of the template's inline style="" attributes on 2026-12-14). ===== */
+  /* .dc-root + class and kept last, so they win over the earlier rules (a:hover, .x:hover …) the way inline styles did; */
+  /* earlier rules with !important still override them. Prefix k- = one class per former inline style. */
+  /* Shared */
+  .dc-root .k-page-1 { background: var(--navy-bg); color: var(--cream-text); padding: 9px 24px; display: flex; justify-content: center; gap: 14px; align-items: baseline; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 300; }
+  .dc-root .k-eyebrow { font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta); }
+  .dc-root .k-sec-title { font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0; }
+  .dc-root .k-card { display: flex; flex-direction: column; min-width: 0; }
+  .dc-root .k-card-title { font-family: var(--serif); font-style: italic; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; margin-top: 18px; }
+  .dc-root .k-card-meta { font-size: 13px; color: var(--ink3); margin-top: 6px; line-height: 1.5; }
+  .dc-root .k-card-buy { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px; }
+  .dc-root .k-card-price { font-size: 14px; white-space: nowrap; }
+  .dc-root .k-btn-card { background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px; }
+  .dc-root .k-row-12 { display: flex; flex-wrap: wrap; gap: 12px; }
+  .dc-root .k-wrap { max-width: 1680px; margin: 0 auto; padding: clamp(48px, 7vw, 100px) clamp(18px, 4vw, 52px); }
+  .dc-root .k-sec-head { padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px); }
+  .dc-root .k-sec-note { font-size: 13.5px; line-height: 1.6; color: var(--ink5); margin: 12px 0 0; }
+  .dc-root .k-bt { border-top: 1px solid var(--border); }
+  .dc-root .k-band-navy { background: var(--navy-bg); color: var(--ltext); }
+  .dc-root .k-img-block { display: block; width: 100%; }
+  .dc-root .k-wrap-lg { max-width: 1680px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(18px, 4vw, 52px); }
+  .dc-root .k-round-btn { width: 46px; height: 46px; border-radius: 999px; background: none; border: 1px solid var(--lnav-b); color: var(--ltext); font-size: 14px; cursor: pointer; line-height: 1; }
+  .dc-root .k-label-muted { font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  .dc-root .k-ta-r { text-align: right; }
+  .dc-root .k-close-btn { position: fixed; top: 22px; right: 24px; width: 46px; height: 46px; border-radius: 999px; background: rgba(233,228,220,.1); border: 1px solid var(--lnav-b); color: var(--ltext); font-size: 17px; cursor: pointer; line-height: 1; }
+  /* Collab ribbon */
+  .dc-root .k-ribbon-1 { color: var(--lgold); border-bottom: 1px solid rgba(199,161,122,.4); }
+  .dc-root .k-ribbon-2 { position: sticky; top: 0; z-index: 40; background: var(--header-bg); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
+  .dc-root .k-ribbon-3 { max-width: 1680px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 52px); height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  /* Header */
+  .dc-root .k-head-1 { display: none; background: none; border: 1px solid var(--border); border-radius: 999px; width: 44px; height: 44px; font-size: 16px; line-height: 1; color: var(--ink); cursor: pointer; align-items: center; justify-content: center; }
+  .dc-root .k-head-2 { display: flex; flex-direction: column; line-height: 1.05; flex: none; }
+  .dc-root .k-head-3 { font-family: var(--serif); font-size: 19px; letter-spacing: .18em; text-transform: uppercase; }
+  .dc-root .k-head-4 { font-size: 9.5px; letter-spacing: .34em; text-transform: uppercase; color: var(--muted); padding-left: 2px; white-space: nowrap; }
+  .dc-root .k-head-5 { display: flex; align-items: center; gap: clamp(14px, 1.7vw, 30px); font-size: 11.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink3); }
+  .dc-root .k-head-6 { display: flex; align-items: center; gap: 18px; flex: none; }
+  .dc-root .k-head-7 { background: none; border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink3); cursor: pointer; }
+  .dc-root .k-head-8 { background: none; border: 1px solid var(--border); border-radius: 999px; width: 34px; height: 34px; font-size: 15px; line-height: 1; color: var(--ink3); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+  .dc-root .k-head-9 { background: none; border: none; padding: 6px 0; font: inherit; font-size: 11.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink); cursor: pointer; display: flex; align-items: center; gap: 8px; }
+  .dc-root .k-head-10 { min-width: 20px; height: 20px; border-radius: 999px; background: var(--navy-bg); color: var(--cream-text); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; letter-spacing: 0; }
+  .dc-root .k-head-11 { position: fixed; inset: 0; z-index: 55; background: var(--bg); display: flex; flex-direction: column; overflow-y: auto; }
+  /* Phone menu */
+  .dc-root .k-menu-1 { display: flex; justify-content: flex-start; align-items: center; padding: 12px clamp(18px, 4vw, 52px); min-height: 68px; animation: menuDrop .45s cubic-bezier(.2,.7,.2,1) both; }
+  .dc-root .k-menu-2 { display: inline-flex; align-items: center; justify-content: center; background: none; border: 1px solid var(--border); border-radius: 999px; width: 44px; height: 44px; font-size: 16px; line-height: 1; color: var(--ink); cursor: pointer; }
+  .dc-root .k-menu-3 { display: flex; flex-direction: column; padding: 12px 28px 40px; animation: menuDrop .45s cubic-bezier(.2,.7,.2,1) both; }
+  .dc-root .k-menu-4 { padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border); }
+  .dc-root .k-menu-5 { padding: 14px 0 8px; font-family: var(--serif); font-size: 26px; color: var(--ink); }
+  .dc-root .k-menu-6 { display: flex; flex-direction: column; padding: 0 0 12px 4px; border-bottom: 1px solid var(--border); }
+  .dc-root .k-menu-7 { display: flex; gap: 12px; align-items: baseline; padding: 8px 0; font-family: var(--serif); font-size: 20px; line-height: 1.2; color: var(--ink2); }
+  .dc-root .k-menu-8 { flex: none; min-width: 28px; font-size: 12px; letter-spacing: .22em; color: var(--terracotta); }
+  .dc-root .k-menu-9 { padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); }
+  /* Hero (#top) */
+  .dc-root .k-hero-1 { max-width: 1680px; margin: 0 auto; padding: clamp(40px, 7vw, 96px) clamp(18px, 4vw, 52px) clamp(48px, 8vw, 110px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: clamp(32px, 6vw, 80px); align-items: center; min-height: 78vh; }
+  .dc-root .k-hero-2 { animation: floatIn .9s ease-out both; }
+  .dc-root .k-hero-3 { font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta); margin-bottom: 26px; }
+  .dc-root .k-hero-4 { font-family: var(--serif); font-weight: 300; font-size: clamp(46px, 7.4vw, 108px); line-height: .95; letter-spacing: -.02em; margin: 0 0 28px; }
+  .dc-root .k-hero-5 { font-style: italic; }
+  .dc-root .k-hero-6 { font-size: clamp(16px, 1.35vw, 19px); line-height: 1.65; max-width: 40ch; color: var(--ink2); margin: 0 0 36px; text-wrap: pretty; }
+  .dc-root .k-hero-7 { display: flex; flex-wrap: wrap; gap: 14px; }
+  .dc-root .k-hero-8 { background: var(--navy-bg); color: var(--cream-text); padding: 15px 30px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; min-height: 46px; display: inline-flex; align-items: center; }
+  .dc-root .k-hero-9 { border: 1px solid var(--border); padding: 15px 30px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; min-height: 46px; display: inline-flex; align-items: center; }
+  .dc-root .k-hero-10 { display: flex; gap: clamp(24px, 4vw, 56px); margin-top: clamp(40px, 6vw, 68px); padding-top: 26px; border-top: 1px solid var(--border); }
+  .dc-root .k-hero-11 { font-family: var(--serif); font-size: 34px; line-height: 1; color: var(--terracotta); }
+  .dc-root .k-hero-12 { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 8px; }
+  .dc-root .k-hero-13 { display: block; }
+  .dc-root .k-hero-14 { position: relative; display: flex; justify-content: center; animation: floatIn 1.1s .1s ease-out both; }
+  .dc-root .k-hero-15 { animation: breathe 6.3s ease-in-out infinite; }
+  .dc-root .k-hero-16 { position: relative; width: min(560px, 82vw, 100%); box-shadow: 0 60px 90px -40px rgba(20,19,15,.55), 0 4px 12px rgba(20,19,15,.18); }
+  .dc-root .k-hero-17 { display: block; width: 100%; height: auto; }
+  .dc-root .k-hero-18 { position: absolute; bottom: -34px; left: 50%; transform: translateX(-50%); width: min(620px, 90vw, 120%); height: 60px; background: radial-gradient(ellipse at center, rgba(20,19,15,.16), transparent 70%); }
+  /* Halls (#halls) */
+  .dc-root .k-halls-1 { position: relative; z-index: 1; max-width: 1680px; margin: 0 auto; padding: clamp(48px, 7vw, 100px) clamp(18px, 4vw, 52px) clamp(56px, 8vw, 110px); border-top: 1px solid var(--border); }
+  .dc-root .k-halls-2 { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px 40px; padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px); }
+  .dc-root .k-halls-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(44%, 250px), 1fr)); gap: clamp(28px, 3.4vw, 48px) clamp(14px, 2vw, 32px); }
+  .dc-root .k-halls-4 { aspect-ratio: 4 / 5; }
+  .dc-root .k-halls-5 { height: 22px; width: 64%; margin-top: 20px; }
+  .dc-root .k-halls-6 { height: 22px; width: 52%; margin-top: 20px; }
+  .dc-root .k-halls-7 { height: 22px; width: 70%; margin-top: 20px; }
+  .dc-root .k-halls-8 { font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; margin: 0; max-width: 34ch; }
+  .dc-root .k-halls-9 { font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; margin: 0; }
+  .dc-root .k-halls-10 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: clamp(34px, 3.6vw, 52px) clamp(14px, 2vw, 32px); align-items: start; }
+  .dc-root .k-halls-11 { display: flex; flex-direction: column; min-width: 0; color: var(--ink); }
+  .dc-root .k-halls-12 { font-family: var(--serif); font-size: clamp(20px, 2.1vw, 30px); line-height: 1.12; margin-top: 20px; }
+  .dc-root .k-halls-13 { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .dc-root .k-halls-14 { margin-bottom: clamp(24px, 3vw, 36px); }
+  .dc-root .k-halls-15 { max-width: 64ch; }
+  .dc-root .k-halls-16 { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 3.8vw, 52px); line-height: 1.08; margin: 12px 0 0; }
+  .dc-root .k-halls-17 { font-size: 15px; line-height: 1.7; color: var(--ink4); margin: 16px 0 0; text-wrap: pretty; }
+  .dc-root .k-halls-18 { display: flex; align-items: center; gap: 16px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .dc-root .k-halls-19 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px 40px; margin-top: clamp(44px, 6vw, 72px); padding-top: 28px; border-top: 1px solid var(--border); }
+  .dc-root .k-halls-20 { font-family: var(--serif); font-style: italic; font-size: clamp(20px, 2vw, 26px); line-height: 1.3; margin: 0; max-width: 44ch; }
+  /* Postcards (#paper) */
+  .dc-root .k-paper-1 { background: var(--cream2); border-top: 1px solid var(--border); }
+  /* Completed projects (#projects) */
+  .dc-root .k-proj-1 { background: var(--navy-bg); color: var(--cream-text); border: none; padding: 15px 28px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 46px; }
+  /* About (#about) */
+  .dc-root .k-about-1 { max-width: 1680px; margin: 0 auto; padding: clamp(56px, 9vw, 130px) clamp(18px, 4vw, 52px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(32px, 5vw, 80px); align-items: center; }
+  .dc-root .k-about-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .dc-root .k-about-3 { display: block; width: 100%; grid-row: span 2; object-fit: cover; height: 100%; }
+  .dc-root .k-about-4 { border: 1px solid var(--lnav-b); padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .dc-root .k-about-5 { font-family: var(--serif); font-size: 15px; letter-spacing: .3em; color: var(--laccent); }
+  .dc-root .k-about-6 { font-size: 13.5px; color: var(--lmut); margin-top: 8px; }
+  .dc-root .k-about-7 { font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--lgold); margin-bottom: 24px; }
+  .dc-root .k-about-8 { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4vw, 56px); line-height: 1.08; margin: 0 0 28px; }
+  .dc-root .k-about-9 { font-size: 16px; line-height: 1.75; color: var(--ltext2); max-width: 52ch; margin: 0 0 18px; text-wrap: pretty; }
+  .dc-root .k-about-10 { color: var(--ltext); max-width: 52ch; margin: 26px 0 34px; }
+  .dc-root .k-about-11 { display: flex; flex-wrap: wrap; gap: 26px; padding-top: 26px; border-top: 1px solid var(--lnav-b); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--lmut); }
+  /* Interior (#interior) */
+  .dc-root .k-interior-1 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 24px; padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 52px); }
+  .dc-root .k-interior-2 { max-width: 36ch; }
+  .dc-root .k-interior-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(18px, 2.5vw, 34px); }
+  .dc-root .k-interior-4 { margin: 0; }
+  .dc-root .k-interior-5 { font-size: 13.5px; line-height: 1.5; letter-spacing: .01em; color: var(--ink3); margin-top: 12px; }
+  /* Commission (#order) */
+  .dc-root .k-order-1 { background: var(--cream2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .dc-root .k-order-2 { max-width: 1680px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(18px, 4vw, 52px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(32px, 5vw, 88px); align-items: start; }
+  .dc-root .k-order-3 { font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta); margin-bottom: 22px; }
+  .dc-root .k-order-4 { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4vw, 54px); line-height: 1.08; margin: 0 0 26px; }
+  .dc-root .k-order-5 { font-size: 16px; line-height: 1.75; color: var(--ink2); max-width: 44ch; margin: 0; text-wrap: pretty; }
+  .dc-root .k-order-6 { display: flex; flex-direction: column; gap: 0; margin-top: clamp(30px, 3.4vw, 46px); }
+  .dc-root .k-order-7 { display: grid; grid-template-columns: 46px 1fr; gap: 20px; padding: 24px 0; border-top: 1px solid var(--border); }
+  .dc-root .k-order-8 { font-family: var(--serif); font-size: 26px; color: var(--terracotta); }
+  .dc-root .k-order-9 { font-family: var(--serif); font-size: 22px; margin-bottom: 8px; }
+  .dc-root .k-order-10 { font-size: 14.5px; line-height: 1.65; color: var(--ink4); margin: 0; }
+  .dc-root .k-order-11 { display: grid; grid-template-columns: 46px 1fr; gap: 20px; padding: 24px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .dc-root .k-order-12 { font-family: var(--serif); font-size: clamp(24px, 2.2vw, 30px); line-height: 1.15; margin: 0 0 6px; }
+  .dc-root .k-order-13 { font-size: 14px; line-height: 1.6; font-weight: 350; color: var(--ink4); margin: 0 0 20px; }
+  .dc-root .k-order-14 { display: flex; flex-direction: column; gap: 12px; }
+  .dc-root .k-order-15 { background: var(--bg); border: 1px solid var(--muted); padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); min-height: 48px; }
+  .dc-root .k-order-16 { background: var(--bg); border: 1px solid var(--muted); padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); resize: vertical; }
+  .dc-root .k-order-17 { font-size: 12.5px; line-height: 1.6; color: var(--ink5); margin: 0; }
+  .dc-root .k-order-18 { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+  .dc-root .k-order-19 { background: var(--navy-bg); color: var(--cream-text); border: none; padding: 16px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 48px; }
+  .dc-root .k-order-20 { background: none; color: var(--ink); border: 1px solid var(--border); padding: 16px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 48px; }
+  .dc-root .k-order-21 { font-size: 12px; line-height: 1.6; color: var(--ink5); margin: 6px 0 0; }
+  .dc-root .k-order-22 { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+  .dc-root .k-order-23 { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); }
+  /* Workshops (#workshops) */
+  .dc-root .k-ws-1 { font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--lgold); margin-bottom: 12px; }
+  .dc-root .k-ws-2 { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4vw, 54px); line-height: 1.08; margin: 0; }
+  .dc-root .k-ws-3 { background: var(--bg); color: var(--navy-ink); border: none; padding: 16px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 48px; }
+  /* Collab (#collab) */
+  .dc-root .k-collab-1 { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px 48px; padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px); }
+  .dc-root .k-collab-2 { font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.8vw, 52px); line-height: 1.1; margin: 12px 0 0; max-width: 21ch; }
+  .dc-root .k-collab-3 { font-size: 16px; line-height: 1.7; max-width: 52ch; }
+  .dc-root .k-collab-4 { background: #B4501C; }
+  .dc-root .k-collab-5 { font-family: var(--serif); font-size: clamp(22px, 1.9vw, 26px); margin-bottom: 10px; }
+  .dc-root .k-collab-6 { font-size: 14.5px; line-height: 1.6; font-weight: 350; color: var(--ink3); margin: 0; }
+  .dc-root .k-collab-7 { background: #C7A17A; }
+  .dc-root .k-collab-8 { background: #5F86B5; }
+  .dc-root .k-collab-9 { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: clamp(26px, 3vw, 38px); }
+  .dc-root .k-collab-10 { display: inline-flex; align-items: center; gap: 7px; border-bottom: 1px solid var(--terracotta); padding-bottom: 3px; font-size: 15px; }
+  /* Contact (#contact) */
+  .dc-root .k-contact-1 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(32px, 5vw, 70px); align-items: start; }
+  .dc-root .k-contact-2 { font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--lgold); margin-bottom: 22px; }
+  .dc-root .k-contact-3 { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4.2vw, 58px); line-height: 1.05; margin: 0 0 22px; }
+  .dc-root .k-contact-4 { font-size: 15.5px; line-height: 1.7; color: var(--ltext2); max-width: 40ch; margin: 0; }
+  .dc-root .k-contact-5 { display: flex; flex-direction: column; gap: 2px; }
+  .dc-root .k-contact-6 { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-top: 1px solid var(--lnav-b); font-size: 15px; }
+  .dc-root .k-contact-7 { font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--lmut); }
+  .dc-root .k-contact-8 { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; border-top: 1px solid var(--lnav-b); font-size: 15px; }
+  .dc-root .k-contact-9 { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-top: 1px solid var(--lnav-b); border-bottom: 1px solid var(--lnav-b); font-size: 15px; }
+  .dc-root .k-contact-10 { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--lnav-b); font-size: 15px; }
+  .dc-root .k-contact-11 { color: var(--laccent); }
+  .dc-root .k-contact-12 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: clamp(40px, 6vw, 80px); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ldim); }
+  .dc-root .k-contact-13 { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: clamp(14px, 3vw, 44px); animation: floatIn .35s ease-out both; overflow-y: auto; }
+  /* Work card (modal) */
+  .dc-root .k-modal-1 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(24px, 4vw, 60px); align-items: center; max-width: 1400px; width: 100%; margin: auto 0; color: var(--ltext); }
+  .dc-root .k-modal-2 { display: flex; justify-content: center; min-width: 0; }
+  .dc-root .k-modal-3 { max-width: 460px; }
+  .dc-root .k-modal-4 { font-size: 13.5px; color: var(--lgold); margin-bottom: 18px; }
+  .dc-root .k-modal-5 { font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(32px, 4vw, 54px); line-height: 1.05; margin: 0 0 22px; }
+  .dc-root .k-modal-6 { font-size: 15.5px; line-height: 1.7; color: var(--ltext2); margin: 0 0 28px; text-wrap: pretty; }
+  .dc-root .k-modal-7 { display: flex; flex-direction: column; gap: 0; margin-bottom: 30px; border-bottom: 1px solid var(--lnav-b); }
+  .dc-root .k-modal-8 { display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-top: 1px solid var(--lnav-b); font-size: 13.5px; }
+  .dc-root .k-modal-9 { color: var(--lmut); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+  .dc-root .k-modal-10 { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+  .dc-root .k-modal-11 { font-family: var(--serif); font-size: clamp(28px, 3vw, 38px); }
+  .dc-root .k-modal-12 { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ldim); }
+  .dc-root .k-modal-13 { background: var(--bg); color: var(--navy-ink); border: none; padding: 15px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 46px; }
+  .dc-root .k-modal-14 { background: none; color: var(--ltext); border: 1px solid var(--lnav-b); padding: 15px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 46px; }
+  .dc-root .k-modal-15 { display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 18px; color: var(--lgold); }
+  .dc-root .k-modal-16 { display: flex; gap: 22px; margin-top: 34px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--lmut); }
+  .dc-root .k-modal-17 { background: none; border: none; color: inherit; font: inherit; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; padding: 8px 0; }
+  .dc-root .k-modal-18 { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 76px clamp(14px, 3vw, 44px) 26px; animation: floatIn .35s ease-out both; }
+  /* Project lightbox */
+  .dc-root .k-lb-1 { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; color: var(--ltext); }
+  .dc-root .k-lb-2 { min-width: 64px; text-align: center; font-size: 11px; letter-spacing: .22em; color: var(--lmut); }
+  .dc-root .k-lb-3 { background: var(--bg); color: var(--navy-ink); border: none; padding: 15px 28px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 46px; }
+  .dc-root .k-lb-4 { position: fixed; inset: 0; z-index: 95; background: rgba(10,28,59,.6); display: flex; justify-content: flex-end; overscroll-behavior: contain; }
+  /* Cart drawer */
+  .dc-root .k-cart-1 { width: min(440px, 100%); background: var(--bg); height: 100%; display: flex; flex-direction: column; box-shadow: -30px 0 60px rgba(0,0,0,.35); animation: floatIn .3s ease-out both; }
+  .dc-root .k-cart-2 { display: flex; justify-content: space-between; align-items: center; padding: 24px clamp(20px, 3vw, 32px); border-bottom: 1px solid var(--border); }
+  .dc-root .k-cart-3 { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; }
+  .dc-root .k-cart-4 { background: none; border: none; font-size: 17px; cursor: pointer; color: var(--ink); width: 44px; height: 44px; }
+  .dc-root .k-cart-5 { flex: 1; overflow-y: auto; padding: clamp(16px, 2.4vw, 26px) clamp(20px, 3vw, 32px); }
+  .dc-root .k-cart-6 { font-size: 14.5px; line-height: 1.7; color: var(--ink5); }
+  .dc-root .k-cart-7 { display: grid; grid-template-columns: 68px 1fr auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border); }
+  .dc-root .k-cart-8 { display: block; width: 68px; height: 68px; object-fit: cover; }
+  .dc-root .k-cart-9 { width: 68px; height: 68px; background: var(--cream3); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 20px; color: var(--terracotta); }
+  .dc-root .k-cart-10 { font-family: var(--serif); font-style: italic; font-size: 19px; }
+  .dc-root .k-cart-11 { font-size: 13px; color: var(--muted); margin-top: 5px; }
+  .dc-root .k-cart-12 { font-size: 13.5px; margin-top: 6px; }
+  .dc-root .k-cart-13 { background: none; border: 1px solid var(--border); width: 34px; height: 34px; border-radius: 999px; cursor: pointer; color: var(--ink5); font-size: 13px; }
+  .dc-root .k-cart-14 { padding: clamp(18px, 2.6vw, 28px) clamp(20px, 3vw, 32px); border-top: 1px solid var(--border); }
+  .dc-root .k-cart-15 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
+  .dc-root .k-cart-16 { font-family: var(--serif); font-size: 30px; }
+  .dc-root .k-cart-17 { width: 100%; background: var(--navy-bg); color: var(--cream-text); border: none; padding: 17px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 50px; }
+  .dc-root .k-cart-18 { font-size: 12px; line-height: 1.6; color: var(--muted); margin: 14px 0 0; }
+  .dc-root .k-cart-19 { display: block; width: fit-content; font-size: 12px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border); }
+  .dc-root .k-cart-20 { display: inline-block; font-size: 12px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border); }
+  .dc-root .k-cart-21 { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 120; background: var(--navy-bg); color: var(--cream-text); padding: 14px 26px; font-size: 12.5px; letter-spacing: .04em; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); animation: floatIn .3s ease-out both; max-width: 90vw; text-align: center; }
 </style>
 </helmet>
 
@@ -458,20 +671,20 @@
   <div class="dc-light" aria-hidden="true"></div>
 
   <sc-if value="{{ ribbon }}" hint-placeholder-val="{{ true }}">
-    <div class="dc-ribbon" style="background: var(--navy-bg); color: var(--cream-text); padding: 9px 24px; display: flex; justify-content: center; gap: 14px; align-items: baseline; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 300;">
+    <div class="dc-ribbon k-page-1">
       <span data-en="Open to collaborations — merch, prints, joint projects">Відкрита до колаборацій — мерч, принти, спільні проєкти</span>
-      <a href="#collab" style="color: var(--lgold); border-bottom: 1px solid rgba(199,161,122,.4);" data-en="Details">Детальніше</a>
+      <a class="k-ribbon-1" href="#collab" data-en="Details">Детальніше</a>
     </div>
   </sc-if>
 
-  <header style="position: sticky; top: 0; z-index: 40; background: var(--header-bg); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border);">
-    <div class="dc-header-inner" style="max-width: 1680px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 52px); height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px;">
-      <button class="dc-burger" onClick="{{ toggleMenu }}" aria-label="Меню" data-en-label="Menu" aria-expanded="{{ menuOpen }}" style="display: none; background: none; border: 1px solid var(--border); border-radius: 999px; width: 44px; height: 44px; font-size: 16px; line-height: 1; color: var(--ink); cursor: pointer; align-items: center; justify-content: center;">{{ menuIco }}</button>
-      <a href="#top" class="dc-logo" style="display: flex; flex-direction: column; line-height: 1.05; flex: none;">
-        <span style="font-family: var(--serif); font-size: 19px; letter-spacing: .18em; text-transform: uppercase;" data-en="Onokalo">Онокало</span>
-        <span class="dc-logo-sub" style="font-size: 9.5px; letter-spacing: .34em; text-transform: uppercase; color: var(--muted); padding-left: 2px; white-space: nowrap;">Kateryna · Fine Art</span>
+  <header class="k-ribbon-2">
+    <div class="dc-header-inner k-ribbon-3">
+      <button class="dc-burger k-head-1" onClick="{{ toggleMenu }}" aria-label="Меню" data-en-label="Menu" aria-expanded="{{ menuOpen }}">{{ menuIco }}</button>
+      <a href="#top" class="dc-logo k-head-2">
+        <span class="k-head-3" data-en="Onokalo">Онокало</span>
+        <span class="dc-logo-sub k-head-4">Kateryna · Fine Art</span>
       </a>
-      <nav class="dc-nav" style="display: flex; align-items: center; gap: clamp(14px, 1.7vw, 30px); font-size: 11.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink3);">
+      <nav class="dc-nav k-head-5">
         <a href="#about" data-en="About">Про мене</a>
         <div class="dc-dd">
           <a href="#halls" class="dc-dd-toggle" data-en="Halls">Зали</a>
@@ -501,13 +714,13 @@
         <sc-if value="{{ hasProjects }}"><a href="#projects" data-en="Projects">Реалізовані</a></sc-if>
         <a href="#contact" data-en="Contact">Контакти</a>
       </nav>
-      <div class="dc-hright" style="display: flex; align-items: center; gap: 18px; flex: none;">
-        <button class="dc-hit" onClick="{{ toggleLang }}" aria-label="Мова" data-en-label="Language" style="background: none; border: 1px solid var(--border); border-radius: 999px; padding: 6px 12px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ink3); cursor: pointer;" style-hover="background: var(--navy-bg); color: var(--cream-text); border-color: var(--navy-bg);">{{ langLabel }}</button>
-        <button class="dc-hit" onClick="{{ toggleTheme }}" aria-label="Тема" title="Тема" data-en-label="Theme" data-en-title="Theme" style="background: none; border: 1px solid var(--border); border-radius: 999px; width: 34px; height: 34px; font-size: 15px; line-height: 1; color: var(--ink3); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;" style-hover="background: var(--navy-bg); color: var(--cream-text); border-color: var(--navy-bg);">{{ themeIco }}</button>
-        <button class="dc-hit" onClick="{{ openCart }}" aria-label="Кошик" data-en-label="Cart" style="background: none; border: none; padding: 6px 0; font: inherit; font-size: 11.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--ink); cursor: pointer; display: flex; align-items: center; gap: 8px;" style-hover="color: var(--terracotta);">
+      <div class="dc-hright k-head-6">
+        <button class="dc-hit k-head-7" onClick="{{ toggleLang }}" aria-label="Мова" data-en-label="Language" style-hover="background: var(--navy-bg); color: var(--cream-text); border-color: var(--navy-bg);">{{ langLabel }}</button>
+        <button class="dc-hit k-head-8" onClick="{{ toggleTheme }}" aria-label="Тема" title="Тема" data-en-label="Theme" data-en-title="Theme" style-hover="background: var(--navy-bg); color: var(--cream-text); border-color: var(--navy-bg);">{{ themeIco }}</button>
+        <button class="dc-hit k-head-9" onClick="{{ openCart }}" aria-label="Кошик" data-en-label="Cart" style-hover="color: var(--terracotta);">
           <svg class="dc-cart-ico" viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2L5 8z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>
           <span class="dc-cart-label" data-en="Cart">Кошик</span>
-          <span style="min-width: 20px; height: 20px; border-radius: 999px; background: var(--navy-bg); color: var(--cream-text); display: inline-flex; align-items: center; justify-content: center; font-size: 11px; letter-spacing: 0;">{{ cartCount }}</span>
+          <span class="k-head-10">{{ cartCount }}</span>
         </button>
       </div>
     </div>
@@ -519,100 +732,100 @@
   </header>
 
   <sc-if value="{{ menuOpen }}">
-    <div class="dc-mmenu" role="dialog" aria-modal="true" aria-label="Меню" data-en-label="Menu" onClick="{{ closeMenu }}" style="position: fixed; inset: 0; z-index: 55; background: var(--bg); display: flex; flex-direction: column; overflow-y: auto;">
-      <div style="display: flex; justify-content: flex-start; align-items: center; padding: 12px clamp(18px, 4vw, 52px); min-height: 68px; animation: menuDrop .45s cubic-bezier(.2,.7,.2,1) both;">
-        <button class="dc-burger" onClick="{{ closeMenu }}" aria-label="Закрити меню" style="display: inline-flex; align-items: center; justify-content: center; background: none; border: 1px solid var(--border); border-radius: 999px; width: 44px; height: 44px; font-size: 16px; line-height: 1; color: var(--ink); cursor: pointer;">✕</button>
+    <div class="dc-mmenu k-head-11" role="dialog" aria-modal="true" aria-label="Меню" data-en-label="Menu" onClick="{{ closeMenu }}">
+      <div class="k-menu-1">
+        <button class="dc-burger k-menu-2" onClick="{{ closeMenu }}" aria-label="Закрити меню">✕</button>
       </div>
-      <nav aria-label="Меню" data-en-label="Menu" style="display: flex; flex-direction: column; padding: 12px 28px 40px; animation: menuDrop .45s cubic-bezier(.2,.7,.2,1) both;">
-        <a href="#about" onClick="{{ closeMenu }}" data-en="About" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Про мене</a>
-        <a href="#halls" onClick="{{ closeMenu }}" data-en="Halls" style="padding: 14px 0 8px; font-family: var(--serif); font-size: 26px; color: var(--ink);" style-hover="color: #B4501C;">Зали</a>
-        <div style="display: flex; flex-direction: column; padding: 0 0 12px 4px; border-bottom: 1px solid var(--border);">
+      <nav class="k-menu-3" aria-label="Меню" data-en-label="Menu">
+        <a class="k-menu-4" href="#about" onClick="{{ closeMenu }}" data-en="About" style-hover="color: #B4501C;">Про мене</a>
+        <a class="k-menu-5" href="#halls" onClick="{{ closeMenu }}" data-en="Halls" style-hover="color: #B4501C;">Зали</a>
+        <div class="k-menu-6">
           <sc-for list="{{ hallNav }}" as="h">
-            <a href="{{ h.href }}" onClick="{{ closeMenu }}" style="display: flex; gap: 12px; align-items: baseline; padding: 8px 0; font-family: var(--serif); font-size: 20px; line-height: 1.2; color: var(--ink2);" style-hover="color: #B4501C;"><span style="flex: none; min-width: 28px; font-size: 12px; letter-spacing: .22em; color: var(--terracotta);">{{ h.num }}</span><span>{{ h.title }}</span></a>
+            <a class="k-menu-7" href="{{ h.href }}" onClick="{{ closeMenu }}" style-hover="color: #B4501C;"><span class="k-menu-8">{{ h.num }}</span><span>{{ h.title }}</span></a>
           </sc-for>
         </div>
-        <a href="#order" onClick="{{ closeMenu }}" data-en="Commission" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">На замовлення</a>
+        <a class="k-menu-4" href="#order" onClick="{{ closeMenu }}" data-en="Commission" style-hover="color: #B4501C;">На замовлення</a>
         <sc-if value="{{ hasPaper }}">
-          <a href="#paper" onClick="{{ closeMenu }}" data-en="Postcards &amp; posters" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Листівки та постери</a>
+          <a class="k-menu-4" href="#paper" onClick="{{ closeMenu }}" data-en="Postcards &amp; posters" style-hover="color: #B4501C;">Листівки та постери</a>
         </sc-if>
         <sc-if value="{{ hasBoxes }}">
-          <a href="#boxes" onClick="{{ closeMenu }}" data-en="Branded goods" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Брендована продукція</a>
+          <a class="k-menu-4" href="#boxes" onClick="{{ closeMenu }}" data-en="Branded goods" style-hover="color: #B4501C;">Брендована продукція</a>
         </sc-if>
-        <a href="#workshops" onClick="{{ closeMenu }}" data-en="Workshops" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Майстер-класи</a>
+        <a class="k-menu-4" href="#workshops" onClick="{{ closeMenu }}" data-en="Workshops" style-hover="color: #B4501C;">Майстер-класи</a>
         <sc-if value="{{ hasProjects }}">
-          <a href="#projects" onClick="{{ closeMenu }}" data-en="Completed projects" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink); border-bottom: 1px solid var(--border);" style-hover="color: #B4501C;">Реалізовані проєкти</a>
+          <a class="k-menu-4" href="#projects" onClick="{{ closeMenu }}" data-en="Completed projects" style-hover="color: #B4501C;">Реалізовані проєкти</a>
         </sc-if>
-        <a href="#contact" onClick="{{ closeMenu }}" data-en="Contact" style="padding: 14px 0; font-family: var(--serif); font-size: 26px; color: var(--ink);" style-hover="color: #B4501C;">Контакти</a>
+        <a class="k-menu-9" href="#contact" onClick="{{ closeMenu }}" data-en="Contact" style-hover="color: #B4501C;">Контакти</a>
         <a href="{{ tgLink }}" target="_blank" rel="noopener" class="dc-mtg" data-en="Write in Telegram">Написати в Telegram</a>
       </nav>
     </div>
   </sc-if>
 
-  <section id="top" data-recede="1" style="max-width: 1680px; margin: 0 auto; padding: clamp(40px, 7vw, 96px) clamp(18px, 4vw, 52px) clamp(48px, 8vw, 110px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: clamp(32px, 6vw, 80px); align-items: center; min-height: 78vh;">
-    <div style="animation: floatIn .9s ease-out both;">
-      <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta); margin-bottom: 26px;" data-en="Abstraction · Oil · Acrylic">Абстракція · Олія · Акрил</div>
-      <h1 style="font-family: var(--serif); font-weight: 300; font-size: clamp(46px, 7.4vw, 108px); line-height: .95; letter-spacing: -.02em; margin: 0 0 28px;">
-        <span data-en="Kateryna">Катерина</span><br><em style="font-style: italic;" data-en="Onokalo">Онокало</em>
+  <section class="k-hero-1" id="top" data-recede="1">
+    <div class="k-hero-2">
+      <div class="k-hero-3" data-en="Abstraction · Oil · Acrylic">Абстракція · Олія · Акрил</div>
+      <h1 class="k-hero-4">
+        <span data-en="Kateryna">Катерина</span><br><em class="k-hero-5" data-en="Onokalo">Онокало</em>
       </h1>
-      <p style="font-size: clamp(16px, 1.35vw, 19px); line-height: 1.65; max-width: 40ch; color: var(--ink2); margin: 0 0 36px; text-wrap: pretty;" data-en="I have been painting for fifteen years — around 1200 canvases have left the studio.">Я малюю п’ятнадцять років — близько 1200 полотен уже покинули студію.</p>
-      <div style="display: flex; flex-wrap: wrap; gap: 14px;">
-        <a href="#halls" style="background: var(--navy-bg); color: var(--cream-text); padding: 15px 30px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; min-height: 46px; display: inline-flex; align-items: center;" style-hover="background: var(--terracotta); color: #F3EFE8;" data-en="Walk the gallery">Пройти галереєю</a>
-        <a href="#order" style="border: 1px solid var(--border); padding: 15px 30px; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; min-height: 46px; display: inline-flex; align-items: center;" style-hover="background: var(--navy-bg); color: var(--cream-text); border-color: var(--navy-bg);" data-en="Commission a painting">Картина на замовлення</a>
+      <p class="k-hero-6" data-en="I have been painting for fifteen years — around 1200 canvases have left the studio.">Я малюю п’ятнадцять років — близько 1200 полотен уже покинули студію.</p>
+      <div class="k-hero-7">
+        <a class="k-hero-8" href="#halls" style-hover="background: var(--terracotta); color: #F3EFE8;" data-en="Walk the gallery">Пройти галереєю</a>
+        <a class="k-hero-9" href="#order" style-hover="background: var(--navy-bg); color: var(--cream-text); border-color: var(--navy-bg);" data-en="Commission a painting">Картина на замовлення</a>
       </div>
-      <div style="display: flex; gap: clamp(24px, 4vw, 56px); margin-top: clamp(40px, 6vw, 68px); padding-top: 26px; border-top: 1px solid var(--border);">
+      <div class="k-hero-10">
         <div>
-          <div style="font-family: var(--serif); font-size: 34px; line-height: 1; color: var(--terracotta);">15</div>
-          <div style="font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 8px;" data-en="years painting">років у фарбі</div>
+          <div class="k-hero-11">15</div>
+          <div class="k-hero-12" data-en="years painting">років у фарбі</div>
         </div>
         <div>
-          <div style="font-family: var(--serif); font-size: 34px; line-height: 1; color: var(--terracotta);">1200</div>
-          <div style="font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 8px;" data-en="canvases">полотен</div>
+          <div class="k-hero-11">1200</div>
+          <div class="k-hero-12" data-en="canvases">полотен</div>
         </div>
-        <a href="#halls" style="display: block;">
-          <div style="font-family: var(--serif); font-size: 34px; line-height: 1; color: var(--terracotta);">{{ hallsNum }}</div>
-          <div style="font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 8px;">{{ hallsWord }}</div>
+        <a class="k-hero-13" href="#halls">
+          <div class="k-hero-11">{{ hallsNum }}</div>
+          <div class="k-hero-12">{{ hallsWord }}</div>
         </a>
       </div>
     </div>
-    <div style="position: relative; display: flex; justify-content: center; animation: floatIn 1.1s .1s ease-out both;">
-      <div style="animation: breathe 6.3s ease-in-out infinite;">
-        <div ref="{{ heroRef }}" class="dc-glowbox" style="position: relative; width: min(560px, 82vw, 100%); box-shadow: 0 60px 90px -40px rgba(20,19,15,.55), 0 4px 12px rgba(20,19,15,.18);">
-          <img src="img/hero-1600.webp" srcset="img/hero-800.webp 800w, img/hero-1100.webp 1100w, img/hero-1600.webp 1600w" sizes="(max-width: 640px) 82vw, min(560px, 45vw)" alt="Абстракція, олія на полотні" data-en-alt="Abstract oil painting on canvas" width="1600" height="1618" fetchpriority="high" style="display: block; width: 100%; height: auto;">
+    <div class="k-hero-14">
+      <div class="k-hero-15">
+        <div ref="{{ heroRef }}" class="dc-glowbox k-hero-16">
+          <img class="k-hero-17" src="img/hero-1600.webp" srcset="img/hero-800.webp 800w, img/hero-1100.webp 1100w, img/hero-1600.webp 1600w" sizes="(max-width: 640px) 82vw, min(560px, 45vw)" alt="Абстракція, олія на полотні" data-en-alt="Abstract oil painting on canvas" width="1600" height="1618" fetchpriority="high">
           <canvas ref="{{ heroCanvasRef }}" class="dc-live" aria-hidden="true"></canvas>
         </div>
       </div>
-      <div style="position: absolute; bottom: -34px; left: 50%; transform: translateX(-50%); width: min(620px, 90vw, 120%); height: 60px; background: radial-gradient(ellipse at center, rgba(20,19,15,.16), transparent 70%);"></div>
+      <div class="k-hero-18"></div>
     </div>
   </section>
 
-  <section id="halls" style="position: relative; z-index: 1; max-width: 1680px; margin: 0 auto; padding: clamp(48px, 7vw, 100px) clamp(18px, 4vw, 52px) clamp(56px, 8vw, 110px); border-top: 1px solid var(--border); --hc1: {{ hc1 }}; --hc2: {{ hc2 }}; --hc3: {{ hc3 }};">
+  <section class="k-halls-1" id="halls" style="--hc1: {{ hc1 }}; --hc2: {{ hc2 }}; --hc3: {{ hc3 }}">
 
     <sc-if value="{{ hallOverview }}">
-      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px 40px; padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
+      <div class="k-halls-2">
         <div>
-          <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);" data-en="Available">В наявності</div>
-          <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Gallery halls">Зали галереї</h2>
+          <div class="k-eyebrow" data-en="Available">В наявності</div>
+          <h2 class="k-sec-title" data-en="Gallery halls">Зали галереї</h2>
         </div>
         <p class="dc-aside" data-en="The paintings hang in themed halls — open a hall to see every work in it. Everything is in stock or ready to ship within 2–3 days.">Картини розвішані по тематичних залах — відкрийте залу, щоб побачити всі роботи в ній. Усе в наявності або буде готове до відправки за 2–3 дні.</p>
       </div>
 
       <sc-if value="{{ dataLoading }}">
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(44%, 250px), 1fr)); gap: clamp(28px, 3.4vw, 48px) clamp(14px, 2vw, 32px);">
-          <div><div class="dc-skel" style="aspect-ratio: 4 / 5;"></div><div class="dc-skel" style="height: 22px; width: 64%; margin-top: 20px;"></div></div>
-          <div><div class="dc-skel" style="aspect-ratio: 4 / 5;"></div><div class="dc-skel" style="height: 22px; width: 52%; margin-top: 20px;"></div></div>
-          <div><div class="dc-skel" style="aspect-ratio: 4 / 5;"></div><div class="dc-skel" style="height: 22px; width: 70%; margin-top: 20px;"></div></div>
+        <div class="k-halls-3">
+          <div><div class="dc-skel k-halls-4"></div><div class="dc-skel k-halls-5"></div></div>
+          <div><div class="dc-skel k-halls-4"></div><div class="dc-skel k-halls-6"></div></div>
+          <div><div class="dc-skel k-halls-4"></div><div class="dc-skel k-halls-7"></div></div>
         </div>
       </sc-if>
       <sc-if value="{{ dataError }}">
-        <p style="font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; margin: 0; max-width: 34ch;" data-en="The gallery did not load. Refresh the page or write to me in Telegram.">Галерея не завантажилась. Оновіть сторінку або напишіть мені в Telegram.</p>
+        <p class="k-halls-8" data-en="The gallery did not load. Refresh the page or write to me in Telegram.">Галерея не завантажилась. Оновіть сторінку або напишіть мені в Telegram.</p>
       </sc-if>
       <sc-if value="{{ hallsEmpty }}">
-        <p style="font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.6vw, 30px); line-height: 1.3; margin: 0;" data-en="The gallery is being filled — come back soon.">Галерея наповнюється — загляньте трохи згодом.</p>
+        <p class="k-halls-9" data-en="The gallery is being filled — come back soon.">Галерея наповнюється — загляньте трохи згодом.</p>
       </sc-if>
 
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: clamp(34px, 3.6vw, 52px) clamp(14px, 2vw, 32px); align-items: start;">
+      <div class="k-halls-10">
         <sc-for list="{{ hallCards }}" as="h" hint-placeholder-count="4">
-          <a href="{{ h.href }}" class="dc-hallcard dc-reveal" aria-label="{{ h.aria }}" style="display: flex; flex-direction: column; min-width: 0; color: var(--ink);">
+          <a href="{{ h.href }}" class="dc-hallcard dc-reveal k-halls-11" aria-label="{{ h.aria }}">
             <div class="dc-hallcap"><span class="dc-hallno">{{ h.label }}</span><span>{{ h.count }}</span></div>
             <div class="dc-frame dc-stack" data-n="{{ h.n }}" style="--glow: url('{{ h.cover }}')">
               <sc-for list="{{ h.back }}" as="b">
@@ -620,8 +833,8 @@
               </sc-for>
               <img class="dc-front" fetchpriority="low" src="{{ h.cover }}" alt="{{ h.title }}" width="{{ h.w }}" height="{{ h.h }}" loading="lazy" decoding="async">
             </div>
-            <div style="font-family: var(--serif); font-size: clamp(20px, 2.1vw, 30px); line-height: 1.12; margin-top: 20px;">{{ h.title }}</div>
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);">
+            <div class="k-halls-12">{{ h.title }}</div>
+            <div class="k-halls-13">
               <span class="dc-dabs dc-dabs-sm" aria-hidden="true"><sc-for list="{{ h.dabs }}" as="d"><span class="dc-dab" style="background: {{ d.c }};"></span></sc-for></span>
               <span class="dc-hallgo">{{ h.go }}</span>
             </div>
@@ -631,52 +844,52 @@
     </sc-if>
 
     <sc-if value="{{ hallOpen }}">
-      <div class="dc-chips" style="margin-bottom: clamp(24px, 3vw, 36px);">
+      <div class="dc-chips k-halls-14">
         <a href="#halls" class="dc-chip" data-en="⟵ All halls">⟵ Усі зали</a>
         <sc-for list="{{ hallChips }}" as="c">
           <a href="{{ c.href }}" class="dc-chip" data-active="{{ c.active }}">{{ c.title }}</a>
         </sc-for>
       </div>
-      <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 14px 40px; padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
-        <div style="max-width: 64ch;">
-          <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);">{{ hEyebrow }}</div>
-          <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 3.8vw, 52px); line-height: 1.08; margin: 12px 0 0;">{{ hTitle }}</h2>
+      <div class="k-halls-2">
+        <div class="k-halls-15">
+          <div class="k-eyebrow">{{ hEyebrow }}</div>
+          <h2 class="k-halls-16">{{ hTitle }}</h2>
           <sc-if value="{{ hNote }}">
-            <p style="font-size: 15px; line-height: 1.7; color: var(--ink4); margin: 16px 0 0; text-wrap: pretty;">{{ hNote }}</p>
+            <p class="k-halls-17">{{ hNote }}</p>
           </sc-if>
           <p class="dc-buyhow">{{ lBuyHow }} <a href="{{ deliveryHref }}" target="_blank" rel="noopener">{{ lBuyHowLink }}</a></p>
         </div>
-        <div style="display: flex; align-items: center; gap: 16px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); white-space: nowrap;">
+        <div class="k-halls-18">
           <span class="dc-dabs" aria-hidden="true"><sc-for list="{{ hallDabs }}" as="d"><span class="dc-dab" style="background: {{ d.c }};"></span></sc-for></span>
           <span>{{ hCount }}</span>
         </div>
       </div>
       <div class="dc-hang">
         <sc-for list="{{ hallWorks }}" as="it">
-          <div class="dc-reveal dc-work" style="display: flex; flex-direction: column; min-width: 0;">
+          <div class="dc-reveal dc-work k-card">
             <div class="dc-frame" data-art="{{ it.id }}" style="--glow: url('{{ it.img }}')" onClick="{{ openWork }}" tabindex="0" role="button" aria-label="{{ it.title }}">
               <img src="{{ it.img }}" alt="{{ it.title }}" width="{{ it.w }}" height="{{ it.h }}" loading="lazy" decoding="async">
             </div>
-            <div style="font-family: var(--serif); font-style: italic; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; margin-top: 18px;">{{ it.title }}<sc-if value="{{ it.isNew }}"><span class="dc-newtag">{{ it.newLabel }}</span></sc-if></div>
-            <div style="font-size: 13px; color: var(--ink3); margin-top: 6px; line-height: 1.5;">{{ it.meta }}</div>
-            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px;">
-              <div class="dc-st" data-st="{{ it.status }}" style="font-size: 14px; white-space: nowrap;">{{ it.priceText }}</div>
+            <div class="k-card-title">{{ it.title }}<sc-if value="{{ it.isNew }}"><span class="dc-newtag">{{ it.newLabel }}</span></sc-if></div>
+            <div class="k-card-meta">{{ it.meta }}</div>
+            <div class="k-card-buy">
+              <div class="dc-st k-card-price" data-st="{{ it.status }}">{{ it.priceText }}</div>
               <sc-if value="{{ it.canBuy }}">
-                <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ it.addLabel }}</button>
+                <button class="dc-add k-btn-card" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ it.addLabel }}</button>
               </sc-if>
               <sc-if value="{{ it.onRequest }}">
-                <button class="dc-add" data-title="{{ it.title }}" data-work="{{ it.id }}" onClick="{{ askWork }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
+                <button class="dc-add k-btn-card" data-title="{{ it.title }}" data-work="{{ it.id }}" onClick="{{ askWork }}" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
               </sc-if>
               <sc-if value="{{ it.soldAsk }}">
-                <button class="dc-add" data-title="{{ it.title }}" data-work="{{ it.id }}" onClick="{{ askLike }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ it.likeLabel }}</button>
+                <button class="dc-add k-btn-card" data-title="{{ it.title }}" data-work="{{ it.id }}" onClick="{{ askLike }}" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ it.likeLabel }}</button>
               </sc-if>
             </div>
           </div>
         </sc-for>
       </div>
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 18px 40px; margin-top: clamp(44px, 6vw, 72px); padding-top: 28px; border-top: 1px solid var(--border);">
-        <p style="font-family: var(--serif); font-style: italic; font-size: clamp(20px, 2vw, 26px); line-height: 1.3; margin: 0; max-width: 44ch;" data-en="Looking for a particular colour, size or mood — write to me and I will send what is in the studio right now.">Шукаєте певний колір, розмір чи настрій — напишіть, і я надішлю те, що зараз є у студії.</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 12px;">
+      <div class="k-halls-19">
+        <p class="k-halls-20" data-en="Looking for a particular colour, size or mood — write to me and I will send what is in the studio right now.">Шукаєте певний колір, розмір чи настрій — напишіть, і я надішлю те, що зараз є у студії.</p>
+        <div class="k-row-12">
           <a href="#halls" class="dc-chip" data-en="⟵ All halls">⟵ Усі зали</a>
           <a href="#contact" class="dc-chip" data-en="Write to me">Написати мені</a>
         </div>
@@ -685,16 +898,16 @@
   </section>
 
   <sc-if value="{{ hasPaper }}">
-    <section id="paper" data-recede="1" style="background: var(--cream2); border-top: 1px solid var(--border);">
-      <div style="max-width: 1680px; margin: 0 auto; padding: clamp(48px, 7vw, 100px) clamp(18px, 4vw, 52px);">
-        <div style="padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
-          <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);" data-en="Paper">Папір</div>
-          <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Original postcards and posters">Авторські листівки та постери</h2>
-          <p style="font-size: 13.5px; line-height: 1.6; color: var(--ink5); margin: 12px 0 0;" data-en="In stock — ships within 2–3 days.">У наявності — відправка за 2–3 дні.</p>
+    <section class="k-paper-1" id="paper" data-recede="1">
+      <div class="k-wrap">
+        <div class="k-sec-head">
+          <div class="k-eyebrow" data-en="Paper">Папір</div>
+          <h2 class="k-sec-title" data-en="Original postcards and posters">Авторські листівки та постери</h2>
+          <p class="k-sec-note" data-en="In stock — ships within 2–3 days.">У наявності — відправка за 2–3 дні.</p>
         </div>
         <div class="dc-hang dc-shop">
           <sc-for list="{{ paper }}" as="it" hint-placeholder-count="4">
-            <div class="dc-reveal dc-work" style="display: flex; flex-direction: column; min-width: 0;">
+            <div class="dc-reveal dc-work k-card">
               <div class="dc-frame" data-art="{{ it.aid }}" style="--glow: url('{{ it.img }}')" onClick="{{ openWork }}" tabindex="0" role="button" aria-label="{{ it.title }}">
                 <sc-if value="{{ it.hasImg }}">
                   <img src="{{ it.img }}" alt="{{ it.title }}" width="{{ it.w }}" height="{{ it.h }}" loading="lazy" decoding="async">
@@ -703,15 +916,15 @@
                   <div class="dc-frame-empty">◦</div>
                 </sc-if>
               </div>
-              <div style="font-family: var(--serif); font-style: italic; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; margin-top: 18px;">{{ it.title }}</div>
-              <div style="font-size: 13px; color: var(--ink3); margin-top: 6px; line-height: 1.5;">{{ it.size }}</div>
-              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px;">
-                <div style="font-size: 14px; white-space: nowrap;">{{ it.priceText }}</div>
+              <div class="k-card-title">{{ it.title }}</div>
+              <div class="k-card-meta">{{ it.size }}</div>
+              <div class="k-card-buy">
+                <div class="k-card-price">{{ it.priceText }}</div>
                 <sc-if value="{{ it.canBuy }}">
-                  <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ it.addLabel }}</button>
+                  <button class="dc-add k-btn-card" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ it.addLabel }}</button>
                 </sc-if>
                 <sc-if value="{{ it.onRequest }}">
-                  <button class="dc-add" data-title="{{ it.title }}" onClick="{{ askWork }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
+                  <button class="dc-add k-btn-card" data-title="{{ it.title }}" onClick="{{ askWork }}" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
                 </sc-if>
               </div>
             </div>
@@ -722,16 +935,16 @@
   </sc-if>
 
   <sc-if value="{{ hasBoxes }}">
-    <section id="boxes" data-recede="1" style="border-top: 1px solid var(--border);">
-      <div style="max-width: 1680px; margin: 0 auto; padding: clamp(48px, 7vw, 100px) clamp(18px, 4vw, 52px);">
-        <div style="padding-bottom: 26px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
-          <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);" data-en="Merch">Мерч</div>
-          <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Branded goods">Брендована продукція</h2>
-          <p style="font-size: 13.5px; line-height: 1.6; color: var(--ink5); margin: 12px 0 0;" data-en="In stock — ships within 2–3 days.">У наявності — відправка за 2–3 дні.</p>
+    <section class="k-bt" id="boxes" data-recede="1">
+      <div class="k-wrap">
+        <div class="k-sec-head">
+          <div class="k-eyebrow" data-en="Merch">Мерч</div>
+          <h2 class="k-sec-title" data-en="Branded goods">Брендована продукція</h2>
+          <p class="k-sec-note" data-en="In stock — ships within 2–3 days.">У наявності — відправка за 2–3 дні.</p>
         </div>
         <div class="dc-hang dc-shop">
           <sc-for list="{{ boxes }}" as="it" hint-placeholder-count="3">
-            <div class="dc-reveal dc-work" style="display: flex; flex-direction: column; min-width: 0;">
+            <div class="dc-reveal dc-work k-card">
               <div class="dc-frame" data-art="{{ it.aid }}" style="--glow: url('{{ it.img }}')" onClick="{{ openWork }}" tabindex="0" role="button" aria-label="{{ it.title }}">
                 <sc-if value="{{ it.hasImg }}">
                   <img src="{{ it.img }}" alt="{{ it.title }}" width="{{ it.w }}" height="{{ it.h }}" loading="lazy" decoding="async">
@@ -740,15 +953,15 @@
                   <div class="dc-frame-empty">◦</div>
                 </sc-if>
               </div>
-              <div style="font-family: var(--serif); font-style: italic; font-size: clamp(18px, 1.6vw, 22px); line-height: 1.15; margin-top: 18px;">{{ it.title }}</div>
-              <div style="font-size: 13px; color: var(--ink3); margin-top: 6px; line-height: 1.5;">{{ it.size }}</div>
-              <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px; margin-top: 14px;">
-                <div style="font-size: 14px; white-space: nowrap;">{{ it.priceText }}</div>
+              <div class="k-card-title">{{ it.title }}</div>
+              <div class="k-card-meta">{{ it.size }}</div>
+              <div class="k-card-buy">
+                <div class="k-card-price">{{ it.priceText }}</div>
                 <sc-if value="{{ it.canBuy }}">
-                  <button class="dc-add" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ it.addLabel }}</button>
+                  <button class="dc-add k-btn-card" data-sku="{{ it.sku }}" onClick="{{ addSku }}" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ it.addLabel }}</button>
                 </sc-if>
                 <sc-if value="{{ it.onRequest }}">
-                  <button class="dc-add" data-title="{{ it.title }}" onClick="{{ askWork }}" style="background: none; border: 1px solid var(--border); padding: 11px 20px; font: inherit; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; color: var(--ink); min-height: 44px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
+                  <button class="dc-add k-btn-card" data-title="{{ it.title }}" onClick="{{ askWork }}" style-hover="border-color: var(--terracotta); color: var(--terracotta);">{{ lAskShort }}</button>
                 </sc-if>
               </div>
             </div>
@@ -759,12 +972,12 @@
   </sc-if>
 
   <sc-if value="{{ hasProjects }}">
-    <section id="projects" data-recede="1" style="border-top: 1px solid var(--border);">
-      <div style="max-width: 1680px; margin: 0 auto; padding: clamp(48px, 7vw, 100px) clamp(18px, 4vw, 52px);">
+    <section class="k-bt" id="projects" data-recede="1">
+      <div class="k-wrap">
         <div class="dc-projhead">
           <div class="t">
-            <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);" data-en="Portfolio">Портфоліо</div>
-            <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="Completed projects">Реалізовані проєкти</h2>
+            <div class="k-eyebrow" data-en="Portfolio">Портфоліо</div>
+            <h2 class="k-sec-title" data-en="Completed projects">Реалізовані проєкти</h2>
           </div>
           <div class="x" data-open="{{ projMore }}">
             <p class="dc-lead">{{ projLead }}</p>
@@ -780,7 +993,7 @@
           </div>
           <div class="c">
             <p class="dc-ctanote" data-en="Like one of these? I can paint a similar piece — in your size and colours.">Сподобалась якась робота? Напишу схожу — у вашому розмірі й кольорах.</p>
-            <button onClick="{{ askRepeat }}" style="background: var(--navy-bg); color: var(--cream-text); border: none; padding: 15px 28px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 46px;" style-hover="background: var(--terracotta); color: #F3EFE8;">{{ lRepeat }}</button>
+            <button class="k-proj-1" onClick="{{ askRepeat }}" style-hover="background: var(--terracotta); color: #F3EFE8;">{{ lRepeat }}</button>
           </div>
         </div>
         <div class="dc-proj" data-all="{{ projAll }}">
@@ -795,25 +1008,25 @@
     </section>
   </sc-if>
 
-  <section id="about" data-recede="1" style="background: var(--navy-bg); color: var(--ltext);">
-    <div style="max-width: 1680px; margin: 0 auto; padding: clamp(56px, 9vw, 130px) clamp(18px, 4vw, 52px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(32px, 5vw, 80px); align-items: center;">
-      <div class="dc-glow dc-glow-cover" style="--glow: url('{{ aboutImg1 }}'); display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
-        <img src="{{ aboutImg1 }}" alt="Катерина у студії" data-en-alt="Kateryna in her studio" loading="lazy" decoding="async" style="display: block; width: 100%; grid-row: span 2; object-fit: cover; height: 100%;">
-        <img src="{{ aboutImg2 }}" alt="Катерина Онокало" data-en-alt="Kateryna Onokalo" loading="lazy" decoding="async" style="display: block; width: 100%;">
-        <div style="border: 1px solid var(--lnav-b); padding: 18px; display: flex; flex-direction: column; justify-content: flex-end;">
-          <div style="font-family: var(--serif); font-size: 15px; letter-spacing: .3em; color: var(--laccent);">2011</div>
-          <div style="font-size: 13.5px; color: var(--lmut); margin-top: 8px;" data-en="first canvas">перше полотно</div>
+  <section class="k-band-navy" id="about" data-recede="1">
+    <div class="k-about-1">
+      <div class="dc-glow dc-glow-cover k-about-2" style="--glow: url('{{ aboutImg1 }}')">
+        <img class="k-about-3" src="{{ aboutImg1 }}" alt="Катерина у студії" data-en-alt="Kateryna in her studio" loading="lazy" decoding="async">
+        <img class="k-img-block" src="{{ aboutImg2 }}" alt="Катерина Онокало" data-en-alt="Kateryna Onokalo" loading="lazy" decoding="async">
+        <div class="k-about-4">
+          <div class="k-about-5">2011</div>
+          <div class="k-about-6" data-en="first canvas">перше полотно</div>
         </div>
       </div>
       <div>
-        <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--lgold); margin-bottom: 24px;" data-key="about:Про мене" data-en="About me">Про мене</div>
-        <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4vw, 56px); line-height: 1.08; margin: 0 0 28px;" data-en="Hi, I’m Kateryna Onokalo">Привіт, я Катерина Онокало</h2>
-        <p style="font-size: 16px; line-height: 1.75; color: var(--ltext2); max-width: 52ch; margin: 0 0 18px; text-wrap: pretty;" data-en="I have been painting all my life. My path began in childhood, at art school, and it continues to this day.">Я малюю все своє життя. Мій шлях розпочався ще в дитинстві, з художньої школи, і триває досі.</p>
-        <p style="font-size: 16px; line-height: 1.75; color: var(--ltext2); max-width: 52ch; margin: 0 0 18px; text-wrap: pretty;" data-en="My calling is to bring your dreams and ideas to life on canvas and to create a special atmosphere with paintings into which I put my soul, experience and craft.">Моє покликання — втілювати ваші мрії та ідеї на полотні, створювати особливу атмосферу за допомогою картин, у які я вкладаю свою душу, досвід і майстерність.</p>
-        <p style="font-size: 16px; line-height: 1.75; color: var(--ltext2); max-width: 52ch; margin: 0 0 18px; text-wrap: pretty;" data-en="In 15 years in the profession I have gained a great deal of experience and worked in the most varied techniques and materials. Today more than 1200 of my canvases live in homes, cafés and offices, bringing comfort and inspiring their owners.">За 15 років у професії я здобула великий досвід і працювала в найрізноманітніших техніках та з різними матеріалами. Сьогодні понад 1200 моїх полотен живуть у домівках, кафе та офісах, створюючи затишок і надихаючи своїх власників.</p>
-        <p style="font-size: 16px; line-height: 1.75; color: var(--ltext2); max-width: 52ch; margin: 0 0 18px; text-wrap: pretty;" data-en="I am truly passionate about what I do. Every painting is special to me, because each one keeps a piece of my soul and a small story.">Я щиро горю своєю справою. Для мене кожна картина — по-справжньому особлива, адже в кожній залишається частинка моєї душі та маленька історія.</p>
-        <p class="dc-coda" style="color: var(--ltext); max-width: 52ch; margin: 26px 0 34px;" data-en="I create paintings that do more than decorate a space — they become its mood, its character and an extension of the people who live in it.">Я створюю картини, які не просто прикрашають простір, а стають його настроєм, характером і продовженням людей, які в ньому живуть.</p>
-        <div style="display: flex; flex-wrap: wrap; gap: 26px; padding-top: 26px; border-top: 1px solid var(--lnav-b); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--lmut);">
+        <div class="k-about-7" data-key="about:Про мене" data-en="About me">Про мене</div>
+        <h2 class="k-about-8" data-en="Hi, I’m Kateryna Onokalo">Привіт, я Катерина Онокало</h2>
+        <p class="k-about-9" data-en="I have been painting all my life. My path began in childhood, at art school, and it continues to this day.">Я малюю все своє життя. Мій шлях розпочався ще в дитинстві, з художньої школи, і триває досі.</p>
+        <p class="k-about-9" data-en="My calling is to bring your dreams and ideas to life on canvas and to create a special atmosphere with paintings into which I put my soul, experience and craft.">Моє покликання — втілювати ваші мрії та ідеї на полотні, створювати особливу атмосферу за допомогою картин, у які я вкладаю свою душу, досвід і майстерність.</p>
+        <p class="k-about-9" data-en="In 15 years in the profession I have gained a great deal of experience and worked in the most varied techniques and materials. Today more than 1200 of my canvases live in homes, cafés and offices, bringing comfort and inspiring their owners.">За 15 років у професії я здобула великий досвід і працювала в найрізноманітніших техніках та з різними матеріалами. Сьогодні понад 1200 моїх полотен живуть у домівках, кафе та офісах, створюючи затишок і надихаючи своїх власників.</p>
+        <p class="k-about-9" data-en="I am truly passionate about what I do. Every painting is special to me, because each one keeps a piece of my soul and a small story.">Я щиро горю своєю справою. Для мене кожна картина — по-справжньому особлива, адже в кожній залишається частинка моєї душі та маленька історія.</p>
+        <p class="dc-coda k-about-10" data-en="I create paintings that do more than decorate a space — they become its mood, its character and an extension of the people who live in it.">Я створюю картини, які не просто прикрашають простір, а стають його настроєм, характером і продовженням людей, які в ньому живуть.</p>
+        <div class="k-about-11">
           <span data-en="Oil · Acrylic · Palette knife">Олія · Акрил · Мастихін</span>
           <span data-en="Ships across Ukraine and abroad">Доставка Україною і за кордон</span>
         </div>
@@ -821,77 +1034,77 @@
     </div>
   </section>
 
-  <section id="interior" data-recede="1" style="max-width: 1680px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(18px, 4vw, 52px);">
-    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px 24px; padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 52px);">
+  <section class="k-wrap-lg" id="interior" data-recede="1">
+    <div class="k-interior-1">
       <div>
-        <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);" data-en="At home">В інтер’єрі</div>
-        <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.4vw, 46px); margin: 12px 0 0;" data-en="How it lives on a real wall">Як це живе на справжній стіні</h2>
+        <div class="k-eyebrow" data-en="At home">В інтер’єрі</div>
+        <h2 class="k-sec-title" data-en="How it lives on a real wall">Як це живе на справжній стіні</h2>
       </div>
-      <p class="dc-aside" style="max-width: 36ch;" data-en="Send me a photo of your wall — I will show the painting in scale before you decide.">Надішліть фото своєї стіни — покажу картину в масштабі, ще до рішення.</p>
+      <p class="dc-aside k-interior-2" data-en="Send me a photo of your wall — I will show the painting in scale before you decide.">Надішліть фото своєї стіни — покажу картину в масштабі, ще до рішення.</p>
     </div>
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(18px, 2.5vw, 34px);">
-      <figure class="dc-glow" style="--glow: url('{{ interiorImg1 }}'); margin: 0;">
-        <img src="{{ interiorImg1 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior" loading="lazy" decoding="async" style="display: block; width: 100%;">
-        <figcaption style="font-size: 13.5px; line-height: 1.5; letter-spacing: .01em; color: var(--ink3); margin-top: 12px;" data-en="«City on Water», 90×90 — living room">«Місто на воді», 90×90 — вітальня</figcaption>
+    <div class="k-interior-3">
+      <figure class="dc-glow k-interior-4" style="--glow: url('{{ interiorImg1 }}')">
+        <img class="k-img-block" src="{{ interiorImg1 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior" loading="lazy" decoding="async">
+        <figcaption class="k-interior-5" data-en="«City on Water», 90×90 — living room">«Місто на воді», 90×90 — вітальня</figcaption>
       </figure>
-      <figure class="dc-glow" style="--glow: url('{{ interiorImg2 }}'); margin: 0;">
-        <img src="{{ interiorImg2 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior" loading="lazy" decoding="async" style="display: block; width: 100%;">
-        <figcaption style="font-size: 13.5px; line-height: 1.5; letter-spacing: .01em; color: var(--ink3); margin-top: 12px;" data-en="Antique diptych, 2×60×80 — dining room">Диптих «Антика», 2×60×80 — їдальня</figcaption>
+      <figure class="dc-glow k-interior-4" style="--glow: url('{{ interiorImg2 }}')">
+        <img class="k-img-block" src="{{ interiorImg2 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior" loading="lazy" decoding="async">
+        <figcaption class="k-interior-5" data-en="Antique diptych, 2×60×80 — dining room">Диптих «Антика», 2×60×80 — їдальня</figcaption>
       </figure>
     </div>
   </section>
 
-  <section id="order" data-recede="1" style="background: var(--cream2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-    <div style="max-width: 1680px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(18px, 4vw, 52px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(32px, 5vw, 88px); align-items: start;">
+  <section class="k-order-1" id="order" data-recede="1">
+    <div class="k-order-2">
       <div>
-        <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta); margin-bottom: 22px;" data-en="Commission">На замовлення</div>
-        <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4vw, 54px); line-height: 1.08; margin: 0 0 26px;" data-en="A painting made for your room">Картина, яку я напишу під вашу кімнату</h2>
-        <p style="font-size: 16px; line-height: 1.75; color: var(--ink2); max-width: 44ch; margin: 0; text-wrap: pretty;" data-en="I take commissions. We start with a conversation about the mood, then I draw an individual sketch — and only after you approve it do I touch the canvas.">Беру замовлення. Починаємо з розмови про настрій, далі — індивідуальний ескіз, і тільки після вашого «так» пишу полотно.</p>
-        <div style="display: flex; flex-direction: column; gap: 0; margin-top: clamp(30px, 3.4vw, 46px);">
-          <div style="display: grid; grid-template-columns: 46px 1fr; gap: 20px; padding: 24px 0; border-top: 1px solid var(--border);">
-            <div style="font-family: var(--serif); font-size: 26px; color: var(--terracotta);">01</div>
+        <div class="k-order-3" data-en="Commission">На замовлення</div>
+        <h2 class="k-order-4" data-en="A painting made for your room">Картина, яку я напишу під вашу кімнату</h2>
+        <p class="k-order-5" data-en="I take commissions. We start with a conversation about the mood, then I draw an individual sketch — and only after you approve it do I touch the canvas.">Беру замовлення. Починаємо з розмови про настрій, далі — індивідуальний ескіз, і тільки після вашого «так» пишу полотно.</p>
+        <div class="k-order-6">
+          <div class="k-order-7">
+            <div class="k-order-8">01</div>
             <div>
-              <div style="font-family: var(--serif); font-size: 22px; margin-bottom: 8px;" data-en="A conversation">Розмова</div>
-              <p style="font-size: 14.5px; line-height: 1.65; color: var(--ink4); margin: 0;" data-en="Your room, the light, the colours you live with, and what the painting should do for you.">Ваша кімната, світло, кольори, з якими живете, і що картина має для вас робити.</p>
+              <div class="k-order-9" data-en="A conversation">Розмова</div>
+              <p class="k-order-10" data-en="Your room, the light, the colours you live with, and what the painting should do for you.">Ваша кімната, світло, кольори, з якими живете, і що картина має для вас робити.</p>
             </div>
           </div>
-          <div style="display: grid; grid-template-columns: 46px 1fr; gap: 20px; padding: 24px 0; border-top: 1px solid var(--border);">
-            <div style="font-family: var(--serif); font-size: 26px; color: var(--terracotta);">02</div>
+          <div class="k-order-7">
+            <div class="k-order-8">02</div>
             <div>
-              <div style="font-family: var(--serif); font-size: 22px; margin-bottom: 8px;" data-en="Individual sketch">Індивідуальний ескіз</div>
-              <p style="font-size: 14.5px; line-height: 1.65; color: var(--ink4); margin: 0;" data-en="I develop a sketch for the piece and show it in scale on a photo of your wall. Changes are normal at this stage.">Розробляю ескіз майбутньої роботи й показую в масштабі на фото вашої стіни. Правки на цьому етапі — норма.</p>
+              <div class="k-order-9" data-en="Individual sketch">Індивідуальний ескіз</div>
+              <p class="k-order-10" data-en="I develop a sketch for the piece and show it in scale on a photo of your wall. Changes are normal at this stage.">Розробляю ескіз майбутньої роботи й показую в масштабі на фото вашої стіни. Правки на цьому етапі — норма.</p>
             </div>
           </div>
-          <div style="display: grid; grid-template-columns: 46px 1fr; gap: 20px; padding: 24px 0; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
-            <div style="font-family: var(--serif); font-size: 26px; color: var(--terracotta);">03</div>
+          <div class="k-order-11">
+            <div class="k-order-8">03</div>
             <div>
-              <div style="font-family: var(--serif); font-size: 22px; margin-bottom: 8px;" data-en="The canvas">Полотно</div>
-              <p style="font-size: 14.5px; line-height: 1.65; color: var(--ink4); margin: 0;" data-en="Two to four weeks depending on size. I send progress photos, and the painting ships varnished and packed.">Два–чотири тижні залежно від розміру. Надсилаю фото процесу, відправляю полотно залакованим і запакованим.</p>
+              <div class="k-order-9" data-en="The canvas">Полотно</div>
+              <p class="k-order-10" data-en="Two to four weeks depending on size. I send progress photos, and the painting ships varnished and packed.">Два–чотири тижні залежно від розміру. Надсилаю фото процесу, відправляю полотно залакованим і запакованим.</p>
             </div>
           </div>
         </div>
       </div>
       <div class="dc-ordercard">
-        <div style="font-family: var(--serif); font-size: clamp(24px, 2.2vw, 30px); line-height: 1.15; margin: 0 0 6px;" data-en="Tell me about your idea">Розкажіть про вашу ідею</div>
-        <p style="font-size: 14px; line-height: 1.6; font-weight: 350; color: var(--ink4); margin: 0 0 20px;" data-en="A few words are enough — I will reply and we will work out the details.">Досить кількох слів — я відповім, і деталі обговоримо разом.</p>
-        <div style="display: flex; flex-direction: column; gap: 12px;">
-          <input ref="{{ fName }}" type="text" placeholder="{{ phName }}" aria-label="{{ phName }}" autocomplete="name" style="background: var(--bg); border: 1px solid var(--muted); padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); min-height: 48px;" style-focus="outline: none; border-color: #B4501C;">
-          <input ref="{{ fContact }}" type="text" placeholder="{{ phContact }}" aria-label="{{ phContact }}" style="background: var(--bg); border: 1px solid var(--muted); padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); min-height: 48px;" style-focus="outline: none; border-color: #B4501C;">
-          <textarea ref="{{ fIdea }}" rows="3" placeholder="{{ phIdea }}" aria-label="{{ phIdea }}" style="background: var(--bg); border: 1px solid var(--muted); padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); resize: vertical;" style-focus="outline: none; border-color: #B4501C;"></textarea>
-          <p style="font-size: 12.5px; line-height: 1.6; color: var(--ink5); margin: 0;" data-en="Have a reference or a photo of your wall? Send it in the Telegram chat after the request.">Є референс чи фото стіни? Надішліть його в Telegram-чаті після запиту.</p>
-          <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px;">
-            <button onClick="{{ sendOrderTg }}" style="background: var(--navy-bg); color: var(--cream-text); border: none; padding: 16px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 48px;" style-hover="background: var(--terracotta);">{{ lSendTg }}</button>
-            <button onClick="{{ sendOrderMail }}" style="background: none; color: var(--ink); border: 1px solid var(--border); padding: 16px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 48px;" style-hover="background: var(--navy-bg); color: var(--cream-text); border-color: var(--navy-bg);">{{ lSendMail }}</button>
+        <div class="k-order-12" data-en="Tell me about your idea">Розкажіть про вашу ідею</div>
+        <p class="k-order-13" data-en="A few words are enough — I will reply and we will work out the details.">Досить кількох слів — я відповім, і деталі обговоримо разом.</p>
+        <div class="k-order-14">
+          <input class="k-order-15" ref="{{ fName }}" type="text" placeholder="{{ phName }}" aria-label="{{ phName }}" autocomplete="name" style-focus="outline: none; border-color: #B4501C;">
+          <input class="k-order-15" ref="{{ fContact }}" type="text" placeholder="{{ phContact }}" aria-label="{{ phContact }}" style-focus="outline: none; border-color: #B4501C;">
+          <textarea class="k-order-16" ref="{{ fIdea }}" rows="3" placeholder="{{ phIdea }}" aria-label="{{ phIdea }}" style-focus="outline: none; border-color: #B4501C;"></textarea>
+          <p class="k-order-17" data-en="Have a reference or a photo of your wall? Send it in the Telegram chat after the request.">Є референс чи фото стіни? Надішліть його в Telegram-чаті після запиту.</p>
+          <div class="k-order-18">
+            <button class="k-order-19" onClick="{{ sendOrderTg }}" style-hover="background: var(--terracotta);">{{ lSendTg }}</button>
+            <button class="k-order-20" onClick="{{ sendOrderMail }}" style-hover="background: var(--navy-bg); color: var(--cream-text); border-color: var(--navy-bg);">{{ lSendMail }}</button>
           </div>
-          <p style="font-size: 12px; line-height: 1.6; color: var(--ink5); margin: 6px 0 0;" data-en="The request goes to my Telegram — I answer myself and call you back.">Запит приходить мені в Telegram — відповідаю сама й перетелефоную.</p>
-          <div style="display: flex; align-items: center; gap: 12px; margin-top: 16px;">
-            <a href="{{ tgLink }}" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram" style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink);" style-hover="border-color: var(--terracotta); color: var(--terracotta);">
+          <p class="k-order-21" data-en="The request goes to my Telegram — I answer myself and call you back.">Запит приходить мені в Telegram — відповідаю сама й перетелефоную.</p>
+          <div class="k-order-22">
+            <a class="k-order-23" href="{{ tgLink }}" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram" style-hover="border-color: var(--terracotta); color: var(--terracotta);">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0h-.056zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
             </a>
-            <a href="{{ instaUrl }}" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink);" style-hover="border-color: var(--terracotta); color: var(--terracotta);">
+            <a class="k-order-23" href="{{ instaUrl }}" target="_blank" rel="noopener" aria-label="Instagram" title="Instagram" style-hover="border-color: var(--terracotta); color: var(--terracotta);">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678a6.162 6.162 0 100 12.324 6.162 6.162 0 100-12.324zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405a1.441 1.441 0 01-2.88 0 1.44 1.44 0 012.88 0z"/></svg>
             </a>
-            <a href="{{ mailLink }}" aria-label="Email" title="Email" style="display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink);" style-hover="border-color: var(--terracotta); color: var(--terracotta);">
+            <a class="k-order-23" href="{{ mailLink }}" aria-label="Email" title="Email" style-hover="border-color: var(--terracotta); color: var(--terracotta);">
               <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
             </a>
           </div>
@@ -900,13 +1113,13 @@
     </div>
   </section>
 
-  <section id="workshops" data-recede="1" style="background: var(--navy-bg); color: var(--ltext);">
-    <div style="max-width: 1680px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(18px, 4vw, 52px);">
+  <section class="k-band-navy" id="workshops" data-recede="1">
+    <div class="k-wrap-lg">
       <!-- same layout as «Реалізовані проєкти»: title + button on the left, Kateryna's text on the right -->
       <div class="dc-projhead dc-wshead">
         <div class="t">
-          <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--lgold); margin-bottom: 12px;" data-en="Workshops">Майстер-класи</div>
-          <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4vw, 54px); line-height: 1.08; margin: 0;" data-en="On-site painting workshops">Виїзні майстер-класи з живопису</h2>
+          <div class="k-ws-1" data-en="Workshops">Майстер-класи</div>
+          <h2 class="k-ws-2" data-en="On-site painting workshops">Виїзні майстер-класи з живопису</h2>
         </div>
         <div class="x">
           <p class="dc-lead">{{ wsLead }}</p>
@@ -920,7 +1133,7 @@
           </sc-if>
         </div>
         <div class="c">
-          <button onClick="{{ askWorkshop }}" style="background: var(--bg); color: var(--navy-ink); border: none; padding: 16px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 48px;" style-hover="background: #C7A17A;">{{ lWsOrder }}</button>
+          <button class="k-ws-3" onClick="{{ askWorkshop }}" style-hover="background: #C7A17A;">{{ lWsOrder }}</button>
         </div>
       </div>
       <sc-if value="{{ hasWsPhotos }}">
@@ -932,87 +1145,87 @@
           </sc-for>
         </div>
         <div class="dc-strip-nav">
-          <button onClick="{{ wsPrev }}" aria-label="Попередні фото" data-en-label="Previous photos" style="width: 46px; height: 46px; border-radius: 999px; background: none; border: 1px solid var(--lnav-b); color: var(--ltext); font-size: 14px; cursor: pointer; line-height: 1;" style-hover="border-color: var(--ltext);">⟵</button>
-          <button onClick="{{ wsNext }}" aria-label="Наступні фото" data-en-label="Next photos" style="width: 46px; height: 46px; border-radius: 999px; background: none; border: 1px solid var(--lnav-b); color: var(--ltext); font-size: 14px; cursor: pointer; line-height: 1;" style-hover="border-color: var(--ltext);">⟶</button>
+          <button class="k-round-btn" onClick="{{ wsPrev }}" aria-label="Попередні фото" data-en-label="Previous photos" style-hover="border-color: var(--ltext);">⟵</button>
+          <button class="k-round-btn" onClick="{{ wsNext }}" aria-label="Наступні фото" data-en-label="Next photos" style-hover="border-color: var(--ltext);">⟶</button>
         </div>
       </sc-if>
     </div>
   </section>
 
-  <section id="collab" data-recede="1" style="max-width: 1680px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(18px, 4vw, 52px);">
-    <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px 48px; padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: clamp(28px, 4vw, 48px);">
+  <section class="k-wrap-lg" id="collab" data-recede="1">
+    <div class="k-collab-1">
       <div>
-        <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--terracotta);" data-en="Merch &amp; collaborations">Мерч і колаборації</div>
-        <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(28px, 3.8vw, 52px); line-height: 1.1; margin: 12px 0 0; max-width: 21ch;" data-en="The paintings can live beyond the canvas">Картини можуть жити далі за полотно</h2>
+        <div class="k-eyebrow" data-en="Merch &amp; collaborations">Мерч і колаборації</div>
+        <h2 class="k-collab-2" data-en="The paintings can live beyond the canvas">Картини можуть жити далі за полотно</h2>
       </div>
-      <p class="dc-aside" style="font-size: 16px; line-height: 1.7; max-width: 52ch;" data-en="I am open to merch and collaborations: prints, textiles, packaging, paintings for cafés, showrooms or hotels, and an individual pattern for your brand. Have an idea? Bring it — we will invent the format together.">Відкрита до мерчу й колаборацій: принти, текстиль, упаковка, картини для кафе, шоурумів чи готелів, індивідуальний патерн для вашого бренду. Є ідея — приносьте, формат придумаємо разом.</p>
+      <p class="dc-aside k-collab-3" data-en="I am open to merch and collaborations: prints, textiles, packaging, paintings for cafés, showrooms or hotels, and an individual pattern for your brand. Have an idea? Bring it — we will invent the format together.">Відкрита до мерчу й колаборацій: принти, текстиль, упаковка, картини для кафе, шоурумів чи готелів, індивідуальний патерн для вашого бренду. Є ідея — приносьте, формат придумаємо разом.</p>
     </div>
     <div class="dc-offers">
       <div class="dc-offer">
-        <span class="dc-dab" style="background: #B4501C;" aria-hidden="true"></span>
-        <div style="font-family: var(--serif); font-size: clamp(22px, 1.9vw, 26px); margin-bottom: 10px;" data-en="Prints &amp; merch">Принти й мерч</div>
-        <p style="font-size: 14.5px; line-height: 1.6; font-weight: 350; color: var(--ink3); margin: 0;" data-en="Licensing a work for a print run.">Ліцензія на роботу для тиражу.</p>
+        <span class="dc-dab k-collab-4" aria-hidden="true"></span>
+        <div class="k-collab-5" data-en="Prints &amp; merch">Принти й мерч</div>
+        <p class="k-collab-6" data-en="Licensing a work for a print run.">Ліцензія на роботу для тиражу.</p>
         </div>
         <div class="dc-offer">
-          <span class="dc-dab" style="background: #C7A17A;" aria-hidden="true"></span>
-          <div style="font-family: var(--serif); font-size: clamp(22px, 1.9vw, 26px); margin-bottom: 10px;" data-en="Spaces">Простори</div>
-          <p style="font-size: 14.5px; line-height: 1.6; font-weight: 350; color: var(--ink3); margin: 0;" data-en="Paintings on the walls of your café, hotel or showroom.">Картини на стінах вашого кафе, готелю чи шоуруму.</p>
+          <span class="dc-dab k-collab-7" aria-hidden="true"></span>
+          <div class="k-collab-5" data-en="Spaces">Простори</div>
+          <p class="k-collab-6" data-en="Paintings on the walls of your café, hotel or showroom.">Картини на стінах вашого кафе, готелю чи шоуруму.</p>
         </div>
         <div class="dc-offer">
-          <span class="dc-dab" style="background: #5F86B5;" aria-hidden="true"></span>
-          <div style="font-family: var(--serif); font-size: clamp(22px, 1.9vw, 26px); margin-bottom: 10px;" data-en="Brand pattern">Патерн для бренду</div>
-          <p style="font-size: 14.5px; line-height: 1.6; font-weight: 350; color: var(--ink3); margin: 0;" data-en="An individual painted pattern, drawn by hand.">Індивідуальний мальований патерн, від руки.</p>
+          <span class="dc-dab k-collab-8" aria-hidden="true"></span>
+          <div class="k-collab-5" data-en="Brand pattern">Патерн для бренду</div>
+          <p class="k-collab-6" data-en="An individual painted pattern, drawn by hand.">Індивідуальний мальований патерн, від руки.</p>
         </div>
     </div>
-    <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-top: clamp(26px, 3vw, 38px);">
-      <span style="font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted);" data-en="Proposals to">Пропозиції надсилайте на</span>
-      <a href="{{ tgLink }}" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 7px; border-bottom: 1px solid var(--terracotta); padding-bottom: 3px; font-size: 15px;">
+    <div class="k-collab-9">
+      <span class="k-label-muted" data-en="Proposals to">Пропозиції надсилайте на</span>
+      <a class="k-collab-10" href="{{ tgLink }}" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M11.944 0A12 12 0 000 12a12 12 0 0012 12 12 12 0 0012-12A12 12 0 0012 0h-.056zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 01.171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
         {{ tgHandle }}
       </a>
-      <a href="{{ mailLink }}" style="display: inline-flex; align-items: center; gap: 7px; border-bottom: 1px solid var(--terracotta); padding-bottom: 3px; font-size: 15px;">
+      <a class="k-collab-10" href="{{ mailLink }}">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
         {{ email }}
       </a>
     </div>
   </section>
 
-  <section id="contact" style="background: var(--navy-bg); color: var(--ltext);">
-    <div style="max-width: 1680px; margin: 0 auto; padding: clamp(56px, 8vw, 120px) clamp(18px, 4vw, 52px);">
-      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(32px, 5vw, 70px); align-items: start;">
+  <section class="k-band-navy" id="contact">
+    <div class="k-wrap-lg">
+      <div class="k-contact-1">
         <div>
-          <div style="font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--lgold); margin-bottom: 22px;" data-en="Contact">Контакти</div>
-          <h2 style="font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 4.2vw, 58px); line-height: 1.05; margin: 0 0 22px;" data-en="Write to me">Напишіть мені</h2>
-          <p style="font-size: 15.5px; line-height: 1.7; color: var(--ltext2); max-width: 40ch; margin: 0;" data-en="Telegram is fastest. Tell me the work you like or the size you need, and I will send everything available.">Найшвидше — у Telegram. Скажіть, яка робота сподобалась або який розмір потрібен, і я надішлю все, що є.</p>
+          <div class="k-contact-2" data-en="Contact">Контакти</div>
+          <h2 class="k-contact-3" data-en="Write to me">Напишіть мені</h2>
+          <p class="k-contact-4" data-en="Telegram is fastest. Tell me the work you like or the size you need, and I will send everything available.">Найшвидше — у Telegram. Скажіть, яка робота сподобалась або який розмір потрібен, і я надішлю все, що є.</p>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 2px;">
-          <a href="{{ tgLink }}" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-top: 1px solid var(--lnav-b); font-size: 15px;" style-hover="color: #C7A17A;">
-            <span style="font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--lmut);">Telegram</span>
+        <div class="k-contact-5">
+          <a class="k-contact-6" href="{{ tgLink }}" target="_blank" rel="noopener" style-hover="color: #C7A17A;">
+            <span class="k-contact-7">Telegram</span>
             <span>{{ tgHandle }}</span>
           </a>
-          <a href="{{ instaUrl }}" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-top: 1px solid var(--lnav-b); font-size: 15px;" style-hover="color: #C7A17A;">
-            <span style="font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--lmut);">Instagram</span>
+          <a class="k-contact-6" href="{{ instaUrl }}" target="_blank" rel="noopener" style-hover="color: #C7A17A;">
+            <span class="k-contact-7">Instagram</span>
             <span>{{ instaHandle }}</span>
           </a>
           <sc-if value="{{ hasEtsy }}">
-            <a href="{{ etsyUrl }}" target="_blank" rel="noopener" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 0; border-top: 1px solid var(--lnav-b); font-size: 15px;" style-hover="color: #C7A17A;">
-              <span style="font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--lmut);">Etsy</span>
-              <span style="text-align: right;" data-en="orders from abroad ↗">замовлення з-за кордону ↗</span>
+            <a class="k-contact-8" href="{{ etsyUrl }}" target="_blank" rel="noopener" style-hover="color: #C7A17A;">
+              <span class="k-contact-7">Etsy</span>
+              <span class="k-ta-r" data-en="orders from abroad ↗">замовлення з-за кордону ↗</span>
             </a>
           </sc-if>
-          <a href="{{ mailLink }}" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-top: 1px solid var(--lnav-b); border-bottom: 1px solid var(--lnav-b); font-size: 15px;" style-hover="color: #C7A17A;">
-            <span style="font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--lmut);">Email</span>
+          <a class="k-contact-9" href="{{ mailLink }}" style-hover="color: #C7A17A;">
+            <span class="k-contact-7">Email</span>
             <span>{{ email }}</span>
           </a>
-          <a href="#order" style="display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--lnav-b); font-size: 15px;" style-hover="color: #C7A17A;">
-            <span style="font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--lmut);" data-en="Commission">Картина на замовлення</span>
-            <span style="color: var(--laccent);" data-en="request a sketch ⟶">залишити запит ⟶</span>
+          <a class="k-contact-10" href="#order" style-hover="color: #C7A17A;">
+            <span class="k-contact-7" data-en="Commission">Картина на замовлення</span>
+            <span class="k-contact-11" data-en="request a sketch ⟶">залишити запит ⟶</span>
           </a>
         </div>
       </div>
       <!-- «Усі роботи»: every work linked to its page, written by .github/scripts/work-previews.mjs (readable without JS). -->
       <!-- ko:catalog --><details class="dc-catalog"><summary><span data-en="All works">Усі роботи</span><span>18</span></summary><p><b>Сучасні абстракції</b> <a href="w/c5bae920-a47f-4098-a5f6-6cd170601ba2.html">Чисте небо</a>, <a href="w/59d36b02-2bf9-44a8-86f0-4f81676abf1e.html">Зігріті сонцем</a>, <a href="w/b06ea7e8-a1a2-462a-88a2-0aec2b3ed222.html">Ніжний дотик природи</a>, <a href="w/48ad2a24-84cd-4446-b1b7-fd67a741dd08.html">Грайливі барви</a>, <a href="w/d5fc9b81-1263-45ae-acf6-82850c7f0b22.html">Теплий подих вітру</a>, <a href="w/98218ea7-edec-44a1-883d-60f14a6bb546.html">За мить до осені</a>, <a href="w/0b71cf51-7918-4b65-96bd-2eca2f3b3a20.html">Під спекотним сонцем</a>, <a href="w/a884b5c9-9575-41c8-ad1f-41713d534ed4.html">Відтінок дощу</a></p><p><b>Київські пейзажі в сучасному живописі</b> <a href="w/60d5c7f9-9d45-45ed-9784-95cb5aa11ebc.html">Мініатюра Київський пейзаж «Поділ»</a>, <a href="w/24c69565-f7fa-45ad-8928-00803438964b.html">Мініатюра Київський пейзаж «Храм»</a>, <a href="w/7ae3a40b-8799-4628-bcd3-4a336ec3a03d.html">Мініатюра Київський пейзаж «Софіївська площа»</a>, <a href="w/553cc161-b589-47e7-b27e-c166096a9d1f.html">Мініатюра Київський пейзаж «Хрещатик»</a>, <a href="w/d11ab338-4c6e-4be6-bb5d-ebcc31896a29.html">Мініатюра Київський пейзаж «Батьківщина мати»</a>, <a href="w/593c8fa2-034d-4681-8e40-6a859abfb29c.html">Kyiv in the Glow of Sunset</a>, <a href="w/afd50100-ae7a-4835-9005-77d6bbc908e7.html">Mother Ukraine — Guardian of Kyiv</a>, <a href="w/b583141f-3d2b-444c-be6f-ba6318cf1cb6.html">Kyiv in the Gentle Embrace of Dawn</a></p><p><b>Pop-Street Art</b> <a href="w/68c4b0f5-d0d8-4ae4-a3ee-3b147f9f5ec4.html">Route 66</a>, <a href="w/ab0cf2ed-31ed-49eb-9375-6c7d63493e0f.html">Bugs Bunny Love</a></p></details><!-- /ko:catalog -->
-      <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: clamp(40px, 6vw, 80px); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--ldim);">
+      <div class="k-contact-12">
         <span>© 2026 Kateryna Onokalo</span>
         <a href="{{ deliveryHref }}" data-en="Payment &amp; delivery">Оплата і доставка</a>
         <a href="{{ privacyHref }}" data-en="Privacy">Конфіденційність</a>
@@ -1022,126 +1235,126 @@
   </section>
 
   <sc-if value="{{ active }}" hint-placeholder-val="{{ false }}">
-    <div class="dc-modal" ref="{{ sheetRef }}" data-sheet="work" role="dialog" aria-modal="true" aria-label="{{ aTitle }}" onClick="{{ closeWork }}" style="position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: clamp(14px, 3vw, 44px); animation: floatIn .35s ease-out both; overflow-y: auto;">
+    <div class="dc-modal k-contact-13" ref="{{ sheetRef }}" data-sheet="work" role="dialog" aria-modal="true" aria-label="{{ aTitle }}" onClick="{{ closeWork }}">
       <div class="dc-amb" aria-hidden="true" style="--glow: url('{{ aThumb }}')"></div>
-      <div onClick="{{ stop }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(24px, 4vw, 60px); align-items: center; max-width: 1400px; width: 100%; margin: auto 0; color: var(--ltext);">
-        <div style="display: flex; justify-content: center; min-width: 0;">
+      <div class="k-modal-1" onClick="{{ stop }}">
+        <div class="k-modal-2">
           <div class="dc-sheen dc-fit" style="--r: {{ aRatio }};" onPointerMove="{{ sheenMove }}" onPointerLeave="{{ sheenLeave }}">
             <img src="{{ aThumb }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
             <img src="{{ aImg }}" alt="{{ aTitle }}" loading="lazy" decoding="async">
           </div>
         </div>
-        <div style="max-width: 460px;">
-          <div style="font-size: 13.5px; color: var(--lgold); margin-bottom: 18px;">{{ aHall }}<sc-if value="{{ aNew }}"><span class="dc-newtag">{{ lNew }}</span></sc-if></div>
-          <h3 style="font-family: var(--serif); font-weight: 300; font-style: italic; font-size: clamp(32px, 4vw, 54px); line-height: 1.05; margin: 0 0 22px;">{{ aTitle }}</h3>
+        <div class="k-modal-3">
+          <div class="k-modal-4">{{ aHall }}<sc-if value="{{ aNew }}"><span class="dc-newtag">{{ lNew }}</span></sc-if></div>
+          <h3 class="k-modal-5">{{ aTitle }}</h3>
           <sc-if value="{{ aDesc }}">
-            <p style="font-size: 15.5px; line-height: 1.7; color: var(--ltext2); margin: 0 0 28px; text-wrap: pretty;">{{ aDesc }}</p>
+            <p class="k-modal-6">{{ aDesc }}</p>
           </sc-if>
           <sc-if value="{{ aHasMeta }}">
-          <div style="display: flex; flex-direction: column; gap: 0; margin-bottom: 30px; border-bottom: 1px solid var(--lnav-b);">
+          <div class="k-modal-7">
             <sc-if value="{{ aSize }}">
-              <div style="display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-top: 1px solid var(--lnav-b); font-size: 13.5px;">
-                <span style="color: var(--lmut); font-size: 11px; letter-spacing: .16em; text-transform: uppercase;">{{ lSize }}</span><span style="text-align: right;">{{ aSize }}</span>
+              <div class="k-modal-8">
+                <span class="k-modal-9">{{ lSize }}</span><span class="k-ta-r">{{ aSize }}</span>
               </div>
             </sc-if>
             <sc-if value="{{ aTech }}">
-              <div style="display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-top: 1px solid var(--lnav-b); font-size: 13.5px;">
-                <span style="color: var(--lmut); font-size: 11px; letter-spacing: .16em; text-transform: uppercase;">{{ lTech }}</span><span style="text-align: right;">{{ aTech }}</span>
+              <div class="k-modal-8">
+                <span class="k-modal-9">{{ lTech }}</span><span class="k-ta-r">{{ aTech }}</span>
               </div>
             </sc-if>
             <sc-if value="{{ aYear }}">
-              <div style="display: flex; justify-content: space-between; gap: 20px; padding: 13px 0; border-top: 1px solid var(--lnav-b); font-size: 13.5px;">
-                <span style="color: var(--lmut); font-size: 11px; letter-spacing: .16em; text-transform: uppercase;">{{ lYear }}</span><span style="text-align: right;">{{ aYear }}</span>
+              <div class="k-modal-8">
+                <span class="k-modal-9">{{ lYear }}</span><span class="k-ta-r">{{ aYear }}</span>
               </div>
             </sc-if>
           </div>
           </sc-if>
           <!-- price + buttons; on phones a bar pinned to the bottom of the card (one button: В кошик / Запитати) -->
           <div class="dc-buy">
-            <div class="dc-buy-p" style="display: flex; align-items: baseline; justify-content: space-between; gap: 20px; margin-bottom: 24px;">
-              <div class="dc-buy-price dc-st" data-st="{{ aSt }}" style="font-family: var(--serif); font-size: clamp(28px, 3vw, 38px);">{{ aPrice }}</div>
-              <div style="font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--ldim);">{{ aNote }}</div>
+            <div class="dc-buy-p k-modal-10">
+              <div class="dc-buy-price dc-st k-modal-11" data-st="{{ aSt }}">{{ aPrice }}</div>
+              <div class="k-modal-12">{{ aNote }}</div>
             </div>
-            <div class="dc-buy-b" style="display: flex; flex-wrap: wrap; gap: 12px;">
+            <div class="dc-buy-b k-row-12">
               <sc-if value="{{ aCanBuy }}">
-                <button onClick="{{ addToCart }}" style="background: var(--bg); color: var(--navy-ink); border: none; padding: 15px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 46px;" style-hover="background: #C7A17A;"><span class="dc-lg">{{ aAddL }}</span><span class="dc-sm">{{ aAddS }}</span></button>
+                <button class="k-modal-13" onClick="{{ addToCart }}" style-hover="background: #C7A17A;"><span class="dc-lg">{{ aAddL }}</span><span class="dc-sm">{{ aAddS }}</span></button>
               </sc-if>
-              <button class="{{ aAskCls }}" onClick="{{ askTg }}" style="background: none; color: var(--ltext); border: 1px solid var(--lnav-b); padding: 15px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 46px;" style-hover="border-color: #E4DED4;"><span class="dc-lg">{{ aAskL }}</span><span class="dc-sm">{{ aAskS }}</span></button>
+              <button class="{{ aAskCls }} k-modal-14" onClick="{{ askTg }}" style-hover="border-color: #E4DED4;"><span class="dc-lg">{{ aAskL }}</span><span class="dc-sm">{{ aAskS }}</span></button>
             </div>
           </div>
           <sc-if value="{{ aCanBuy }}">
-            <button class="dc-ask-m" onClick="{{ askTg }}" style="background: none; color: var(--ltext); border: 1px solid var(--lnav-b); padding: 15px 30px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 46px;" style-hover="border-color: #E4DED4;">{{ lAsk }}</button>
+            <button class="dc-ask-m k-modal-14" onClick="{{ askTg }}" style-hover="border-color: #E4DED4;">{{ lAsk }}</button>
           </sc-if>
-          <div style="display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 18px; color: var(--lgold);">
+          <div class="k-modal-15">
             <sc-if value="{{ aCanShare }}"><button class="dc-linkbtn" onClick="{{ shareWork }}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 13v6.5h14V13"/></svg>{{ lShare }}</button></sc-if>
           </div>
-          <div style="display: flex; gap: 22px; margin-top: 34px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--lmut);">
-            <button onClick="{{ prevWork }}" style="background: none; border: none; color: inherit; font: inherit; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; padding: 8px 0;" style-hover="color: #E4DED4;">⟵ {{ lPrev }}</button>
-            <button onClick="{{ nextWork }}" style="background: none; border: none; color: inherit; font: inherit; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; padding: 8px 0;" style-hover="color: #E4DED4;">{{ lNext }} ⟶</button>
+          <div class="k-modal-16">
+            <button class="k-modal-17" onClick="{{ prevWork }}" style-hover="color: #E4DED4;">⟵ {{ lPrev }}</button>
+            <button class="k-modal-17" onClick="{{ nextWork }}" style-hover="color: #E4DED4;">{{ lNext }} ⟶</button>
           </div>
         </div>
       </div>
-      <button onClick="{{ closeWork }}" aria-label="Закрити" style="position: fixed; top: 22px; right: 24px; width: 46px; height: 46px; border-radius: 999px; background: rgba(233,228,220,.1); border: 1px solid var(--lnav-b); color: var(--ltext); font-size: 17px; cursor: pointer; line-height: 1;" style-hover="background: rgba(233,228,220,.2);">✕</button>
+      <button class="k-close-btn" onClick="{{ closeWork }}" aria-label="Закрити" style-hover="background: rgba(233,228,220,.2);">✕</button>
     </div>
   </sc-if>
 
   <sc-if value="{{ projOpen }}" hint-placeholder-val="{{ false }}">
-    <div class="dc-modal" ref="{{ sheetRef }}" data-sheet="proj" role="dialog" aria-modal="true" aria-label="{{ pAlt }}" onClick="{{ closeProj }}" style="position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 76px clamp(14px, 3vw, 44px) 26px; animation: floatIn .35s ease-out both;">
+    <div class="dc-modal k-modal-18" ref="{{ sheetRef }}" data-sheet="proj" role="dialog" aria-modal="true" aria-label="{{ pAlt }}" onClick="{{ closeProj }}">
       <div class="dc-lbfit" style="--r: {{ pRatio }};" onClick="{{ stop }}">
         <img src="{{ pThumb }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
         <img src="{{ pImg }}" alt="{{ pAlt }}" loading="lazy" decoding="async">
       </div>
-      <div onClick="{{ stop }}" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; color: var(--ltext);">
-        <button onClick="{{ projPrev }}" aria-label="Попереднє фото" style="width: 46px; height: 46px; border-radius: 999px; background: none; border: 1px solid var(--lnav-b); color: var(--ltext); font-size: 14px; cursor: pointer; line-height: 1;" style-hover="border-color: #E4DED4;">⟵</button>
-        <span style="min-width: 64px; text-align: center; font-size: 11px; letter-spacing: .22em; color: var(--lmut);">{{ pCounter }}</span>
-        <button onClick="{{ projNext }}" aria-label="Наступне фото" style="width: 46px; height: 46px; border-radius: 999px; background: none; border: 1px solid var(--lnav-b); color: var(--ltext); font-size: 14px; cursor: pointer; line-height: 1;" style-hover="border-color: #E4DED4;">⟶</button>
-        <button onClick="{{ askProj }}" style="background: var(--bg); color: var(--navy-ink); border: none; padding: 15px 28px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 46px;" style-hover="background: #C7A17A;">{{ lbAction }}</button>
+      <div class="k-lb-1" onClick="{{ stop }}">
+        <button class="k-round-btn" onClick="{{ projPrev }}" aria-label="Попереднє фото" style-hover="border-color: #E4DED4;">⟵</button>
+        <span class="k-lb-2">{{ pCounter }}</span>
+        <button class="k-round-btn" onClick="{{ projNext }}" aria-label="Наступне фото" style-hover="border-color: #E4DED4;">⟶</button>
+        <button class="k-lb-3" onClick="{{ askProj }}" style-hover="background: #C7A17A;">{{ lbAction }}</button>
       </div>
-      <button onClick="{{ closeProj }}" aria-label="Закрити" style="position: fixed; top: 22px; right: 24px; width: 46px; height: 46px; border-radius: 999px; background: rgba(233,228,220,.1); border: 1px solid var(--lnav-b); color: var(--ltext); font-size: 17px; cursor: pointer; line-height: 1;" style-hover="background: rgba(233,228,220,.2);">✕</button>
+      <button class="k-close-btn" onClick="{{ closeProj }}" aria-label="Закрити" style-hover="background: rgba(233,228,220,.2);">✕</button>
     </div>
   </sc-if>
 
   <sc-if value="{{ drawer }}" hint-placeholder-val="{{ false }}">
-    <div ref="{{ sheetRef }}" data-sheet="cart" role="dialog" aria-modal="true" aria-label="{{ lCart }}" onClick="{{ closeCart }}" style="position: fixed; inset: 0; z-index: 95; background: rgba(10,28,59,.6); display: flex; justify-content: flex-end; overscroll-behavior: contain;">
-      <aside onClick="{{ stop }}" style="width: min(440px, 100%); background: var(--bg); height: 100%; display: flex; flex-direction: column; box-shadow: -30px 0 60px rgba(0,0,0,.35); animation: floatIn .3s ease-out both;">
-        <div style="display: flex; justify-content: space-between; align-items: center; padding: 24px clamp(20px, 3vw, 32px); border-bottom: 1px solid var(--border);">
-          <div style="font-size: 11px; letter-spacing: .24em; text-transform: uppercase;">{{ lCart }}</div>
-          <button onClick="{{ closeCart }}" aria-label="Закрити" style="background: none; border: none; font-size: 17px; cursor: pointer; color: var(--ink); width: 44px; height: 44px;">✕</button>
+    <div class="k-lb-4" ref="{{ sheetRef }}" data-sheet="cart" role="dialog" aria-modal="true" aria-label="{{ lCart }}" onClick="{{ closeCart }}">
+      <aside class="k-cart-1" onClick="{{ stop }}">
+        <div class="k-cart-2">
+          <div class="k-cart-3">{{ lCart }}</div>
+          <button class="k-cart-4" onClick="{{ closeCart }}" aria-label="Закрити">✕</button>
         </div>
-        <div style="flex: 1; overflow-y: auto; padding: clamp(16px, 2.4vw, 26px) clamp(20px, 3vw, 32px);">
+        <div class="k-cart-5">
           <sc-if value="{{ empty }}" hint-placeholder-val="{{ false }}">
-            <p style="font-size: 14.5px; line-height: 1.7; color: var(--ink5);">{{ lEmpty }}</p>
+            <p class="k-cart-6">{{ lEmpty }}</p>
           </sc-if>
           <sc-for list="{{ cart }}" as="it" hint-placeholder-count="2">
-            <div style="display: grid; grid-template-columns: 68px 1fr auto; gap: 16px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--border);">
+            <div class="k-cart-7">
               <sc-if value="{{ it.hasThumb }}" hint-placeholder-val="{{ true }}">
-                <img src="{{ it.thumb }}" alt="{{ it.title }}" loading="lazy" decoding="async" style="display: block; width: 68px; height: 68px; object-fit: cover;">
+                <img class="k-cart-8" src="{{ it.thumb }}" alt="{{ it.title }}" loading="lazy" decoding="async">
               </sc-if>
               <sc-if value="{{ it.noThumb }}" hint-placeholder-val="{{ false }}">
-                <div style="width: 68px; height: 68px; background: var(--cream3); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 20px; color: var(--terracotta);">◦</div>
+                <div class="k-cart-9">◦</div>
               </sc-if>
               <div>
-                <div style="font-family: var(--serif); font-style: italic; font-size: 19px;">{{ it.title }}</div>
-                <div style="font-size: 13px; color: var(--muted); margin-top: 5px;">{{ it.size }}</div>
-                <div style="font-size: 13.5px; margin-top: 6px;">{{ it.priceText }}</div>
+                <div class="k-cart-10">{{ it.title }}</div>
+                <div class="k-cart-11">{{ it.size }}</div>
+                <div class="k-cart-12">{{ it.priceText }}</div>
               </div>
-              <button class="dc-hit" data-sku="{{ it.sku }}" onClick="{{ removeItem }}" aria-label="Прибрати" style="background: none; border: 1px solid var(--border); width: 34px; height: 34px; border-radius: 999px; cursor: pointer; color: var(--ink5); font-size: 13px;" style-hover="border-color: var(--terracotta); color: var(--terracotta);">✕</button>
+              <button class="dc-hit k-cart-13" data-sku="{{ it.sku }}" onClick="{{ removeItem }}" aria-label="Прибрати" style-hover="border-color: var(--terracotta); color: var(--terracotta);">✕</button>
             </div>
           </sc-for>
         </div>
-        <div style="padding: clamp(18px, 2.6vw, 28px) clamp(20px, 3vw, 32px); border-top: 1px solid var(--border);">
-          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px;">
-            <span style="font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted);">{{ lTotal }}</span>
-            <span style="font-family: var(--serif); font-size: 30px;">{{ totalText }}</span>
+        <div class="k-cart-14">
+          <div class="k-cart-15">
+            <span class="k-label-muted">{{ lTotal }}</span>
+            <span class="k-cart-16">{{ totalText }}</span>
           </div>
-          <button onClick="{{ checkout }}" style="width: 100%; background: var(--navy-bg); color: var(--cream-text); border: none; padding: 17px; font: inherit; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; min-height: 50px;" style-hover="background: var(--terracotta);">{{ lCheckout }}</button>
-          <p style="font-size: 12px; line-height: 1.6; color: var(--muted); margin: 14px 0 0;">{{ lCheckoutNote }}</p>
+          <button class="k-cart-17" onClick="{{ checkout }}" style-hover="background: var(--terracotta);">{{ lCheckout }}</button>
+          <p class="k-cart-18">{{ lCheckoutNote }}</p>
           <sc-if value="{{ notEmpty }}">
-            <a href="{{ cartMail }}" style="display: block; width: fit-content; font-size: 12px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border);">{{ lNoTg }}</a>
+            <a class="k-cart-19" href="{{ cartMail }}">{{ lNoTg }}</a>
           </sc-if>
-          <a href="{{ deliveryHref }}" target="_blank" rel="noopener" data-en="How payment and delivery work" style="display: block; width: fit-content; font-size: 12px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border);">Як проходить оплата і доставка</a>
+          <a class="k-cart-19" href="{{ deliveryHref }}" target="_blank" rel="noopener" data-en="How payment and delivery work">Як проходить оплата і доставка</a>
           <sc-if value="{{ hasEtsy }}">
-            <a href="{{ etsyUrl }}" target="_blank" rel="noopener" style="display: inline-block; font-size: 12px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border);">{{ lEtsy }}</a>
+            <a class="k-cart-20" href="{{ etsyUrl }}" target="_blank" rel="noopener">{{ lEtsy }}</a>
           </sc-if>
         </div>
       </aside>
@@ -1149,7 +1362,7 @@
   </sc-if>
 
   <sc-if value="{{ toast }}" hint-placeholder-val="{{ false }}">
-    <div class="dc-toast" style="position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 120; background: var(--navy-bg); color: var(--cream-text); padding: 14px 26px; font-size: 12.5px; letter-spacing: .04em; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); animation: floatIn .3s ease-out both; max-width: 90vw; text-align: center;">{{ toast }}</div>
+    <div class="dc-toast k-cart-21">{{ toast }}</div>
   </sc-if>
 
   <button class="dc-top" onClick="{{ scrollTop }}" aria-label="Вгору" title="Вгору" data-en-label="Back to top" data-en-title="Back to top" style="opacity: {{ topOpacity }}; transform: {{ topTransform }}; pointer-events: {{ topPointer }};">
