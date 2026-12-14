@@ -2047,27 +2047,39 @@ class Component extends DCLogic {
     };
     this._reload = load;
     load();
-    // Realtime is a nicety (updates an open page while Kateryna edits) — load the SDK after the content.
+    // Realtime is a nicety (updates an open page while Kateryna edits) — connect after the content.
     this._rtTimer = setTimeout(() => this.subscribeLive(cfg), 3000);
   }
 
   subscribeLive(cfg) {
-    const boot = () => {
-      try {
-        if (!window.supabase || this._chan) return;
-        this._sb = window.supabase.createClient(cfg.url, cfg.anonKey);
-        this._chan = this._sb.channel('items-live')
-          .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, () => this._reload && this._reload())
-          .subscribe();
-      } catch (e) { console.warn('Supabase realtime:', e); }
+    // Realtime without the SDK (55 KB gz): one Phoenix websocket, one channel on `items`; any change → reload.
+    if (this._dead || this._ws || !window.WebSocket) return;
+    let ws;
+    try { ws = new WebSocket(cfg.url.replace(/^http/, 'ws').replace(/\/+$/, '') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(cfg.anonKey) + '&vsn=1.0.0'); }
+    catch (e) { console.warn('Supabase realtime:', e); return; }
+    this._ws = ws;
+    let ref = 0, hb = 0;
+    const send = (topic, event, payload) => { try { ws.send(JSON.stringify({ topic, event, payload, ref: String(++ref) })); } catch (e) {} };
+    ws.onopen = () => {
+      this._rtTry = 0;
+      send('realtime:items-live', 'phx_join', {
+        config: { broadcast: { ack: false, self: false }, presence: { key: '', enabled: false }, postgres_changes: [{ event: '*', schema: 'public', table: 'items' }], private: false },
+        access_token: cfg.anonKey,
+      });
+      hb = setInterval(() => send('phoenix', 'heartbeat', {}), 25000);
     };
-    if (window.supabase) { boot(); return; }
-    const s = document.createElement('script');
-    s.src = 'vendor/supabase.js';
-    s.async = true;
-    s.onload = boot;
-    s.onerror = () => console.warn('Supabase SDK load failed');
-    document.head.appendChild(s);
+    ws.onmessage = (m) => {
+      let d; try { d = JSON.parse(m.data); } catch (e) { return; }
+      if (d && d.event === 'postgres_changes' && this._reload) this._reload();
+    };
+    ws.onclose = () => {
+      clearInterval(hb);
+      if (this._ws === ws) this._ws = null;
+      if (this._dead) return;
+      const n = this._rtTry = (this._rtTry || 0) + 1;
+      if (n <= 8) this._rtTimer = setTimeout(() => this.subscribeLive(cfg), Math.min(60000, 2000 * 2 ** n));
+    };
+    ws.onerror = () => {};
   }
 
   applyRows(rows) {
@@ -2467,8 +2479,8 @@ class Component extends DCLogic {
     if (this.onScrollFx) { window.removeEventListener('scroll', this.onScrollFx); window.removeEventListener('resize', this.onScrollFx); }
     if (this._headIO) this._headIO.disconnect();
     window.removeEventListener('beforeprint', this.onPrint);
-    if (this._chan && this._sb) { this._sb.removeChannel(this._chan); this._chan = null; }
     this._dead = true;
+    if (this._ws) { try { this._ws.close(); } catch (e) {} this._ws = null; }
     document.body.style.overflow = '';
   }
 
