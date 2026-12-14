@@ -29,15 +29,15 @@ Declared on `:root` (light) and `[data-theme="dark"]` (default) in `index.html`'
 }
 ```
 - `#order` (form) and `.dc-modal` keep a light palette inside the dark theme (re-declared tokens).
-- Fonts: `--` none yet — faces are written inline: display **Cormorant Garamond** 300/400 (+ italic), body **Commissioner** 300 (350 for small text on navy). Self-hosted in `fonts/`.
-- Type scale in use: h1 clamp(46–108px); section h2 clamp(28–46px) / clamp(30–54px); item titles 18–30px serif italic; body 15–16px; labels 10.5–11px uppercase, tracked .16–.3em.
+- Fonts: `--` none yet — faces are written inline: display **Cormorant Garamond** 400/500, upright only (no italic since 2026-12-14), body **Commissioner** 400, lining figures. Self-hosted in `fonts/`.
+- Type scale in use: h1 clamp(46–108px); section h2 clamp(28–46px) / clamp(30–54px); item titles 21–24px serif 500 upright (modal 400); body 15–16px, line-height 1.5–1.6; meta 14px; labels/buttons 13.5px sentence case, weight 450, .01em. Caps only in the logo wordmark.
 - Container: max-width 1680px, side padding clamp(18px, 4vw, 52px); section padding clamp(48–56px … 100–120px).
 
 ## Components
-- Primary button: filled `--navy-bg` (cream in dark), `--cream-text`, square corners, 11px uppercase tracked .2em, padding 15×30, min-height 46–48px; hover → terracotta.
+- Primary button: filled `--navy-bg` (cream in dark), `--cream-text`, square corners, 13.5px sentence case weight 450, padding 15×30, min-height 46–48px; hover → terracotta.
 - Secondary: 1px `--border` outline, same type and height; hover fills navy.
 - Chips & round icon buttons: radius 999px (the only radius on the site), 1px border.
-- Section header: eyebrow (13.5px sentence case, untracked, terracotta / gold on navy) → serif h2 (one scale: clamp(34–60px), 400) → optional side text `.dc-aside` (15px, weight 350, `--ink3`), hairline rule under.
+- Section header: eyebrow (13.5px sentence case, untracked, terracotta / gold on navy) → serif h2 (one scale: clamp(34–60px), 400) → optional side text `.dc-aside` (16px, weight 400, `--ink3`), hairline rule under.
 - Dark theme (default): all bands navy (`#0A1C3B` / `#0F2340`); only the commission card is light.
 - Picture frame `.dc-frame`: fixed 4:5 box, the painting bottom-aligned, never cropped; soft drop shadow.
 - Hall card: caption «Зала I · 8 картин», the cover with two works stacked behind, «Відкрити залу ⟶».
