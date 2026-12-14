@@ -182,6 +182,15 @@
   [data-theme="dark"] .dc-glowbox::before { opacity: .66; }
   .dc-frame:hover::before, .dc-hallcard:hover .dc-frame::before, .dc-frame:focus-visible::before { opacity: .72; }
   [data-theme="dark"] .dc-frame::after { content: ''; position: absolute; z-index: -2; inset: -34% -30% 20%; pointer-events: none; background: radial-gradient(closest-side at 50% 50%, rgba(255, 238, 210, .07), transparent); }
+  /* Photos glow too: same idea, px-sized (photos have any proportions); the image fills the element's width from the top. */
+  .dc-glow { position: relative; isolation: isolate; }
+  .dc-glow::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -70px; padding: 70px; background: var(--glow, none) 50% 0 / 100% auto no-repeat content-box; filter: blur(38px) saturate(1.7); opacity: .3; transition: opacity .9s ease;
+    -webkit-mask: radial-gradient(closest-side, #000 62%, transparent); mask: radial-gradient(closest-side, #000 62%, transparent); }
+  .dc-glow-cover::before { background-size: cover; background-position: 50% 50%; }
+  [data-theme="dark"] .dc-glow::before, #about .dc-glow::before, #workshops .dc-glow::before { opacity: .45; }
+  .dc-glow:hover::before, .dc-glow:focus-visible::before { opacity: .7; }
+  .dc-glow-cover:hover::before { opacity: .45; }
+  @media print { .dc-glow::before { display: none; } }
   .dc-amb { position: fixed; inset: -12%; z-index: -1; pointer-events: none; background: var(--glow, none) center / cover no-repeat; filter: blur(80px) saturate(1.4); opacity: .38; }
   @media print { .dc-frame::before, .dc-frame::after, .dc-glowbox::before, .dc-amb { display: none; } }
   .dc-frame-empty { width: 100%; height: 100%; background: var(--cream3); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 26px; color: var(--terracotta); }
@@ -299,16 +308,14 @@
   .dc-dabs-sm .dc-dab { width: 9px; height: 8px; }
   @keyframes dabIn { from { opacity: 0; transform: scale(.2); } to { opacity: 1; transform: none; } }
   .dc-proj { columns: 300px 3; column-gap: clamp(10px, 1.6vw, 22px); }
-  .dc-proj figure { break-inside: avoid; margin: 0 0 clamp(10px, 1.6vw, 22px); cursor: zoom-in; overflow: hidden; background: var(--cream2); }
+  .dc-proj figure { break-inside: avoid; margin: 0 0 clamp(10px, 1.6vw, 22px); cursor: zoom-in; }
   .dc-proj img { display: block; width: 100%; height: auto; transition: transform .9s cubic-bezier(.2,.7,.2,1); }
-  .dc-proj figure:hover img { transform: scale(1.03); }
   /* Master-class photos: a swipeable strip, each photo at its own proportions. No .dc-reveal inside —
      the strip is a scroll container, so a view() timeline would stick. */
-  .dc-strip { display: flex; gap: clamp(10px, 1.4vw, 18px); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior-x: contain; }
+  .dc-strip { display: flex; gap: clamp(10px, 1.4vw, 18px); padding: 72px; margin: -72px; scroll-padding-inline: 72px; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; -ms-overflow-style: none; overscroll-behavior-x: contain; }
   .dc-strip::-webkit-scrollbar { display: none; }
-  .dc-strip figure { flex: none; margin: 0; height: clamp(250px, 36vw, 520px); scroll-snap-align: start; cursor: zoom-in; overflow: hidden; background: rgba(233,228,220,.06); }
+  .dc-strip figure { flex: none; margin: 0; height: clamp(250px, 36vw, 520px); scroll-snap-align: start; cursor: zoom-in; background: rgba(233,228,220,.06); }
   .dc-strip img { display: block; height: 100%; width: auto; max-width: none; transition: transform .9s cubic-bezier(.2,.7,.2,1); }
-  .dc-strip figure:hover img { transform: scale(1.03); }
   .dc-strip-nav { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; }
   @media (hover: none) { .dc-strip-nav { display: none; } }
   .dc-fit { position: relative; width: min(100%, calc(74vh * var(--r, 1))); aspect-ratio: var(--r, 1); box-shadow: 0 50px 90px -30px rgba(0,0,0,.7); }
@@ -775,7 +782,7 @@
         </div>
         <div class="dc-proj" data-all="{{ projAll }}">
           <sc-for list="{{ projects }}" as="p">
-            <figure class="dc-reveal" data-proj="{{ p.i }}" onClick="{{ openProj }}" tabindex="0" role="button" aria-label="{{ p.alt }}">
+            <figure class="dc-reveal dc-glow" style="--glow: url('{{ p.thumb }}')" data-proj="{{ p.i }}" onClick="{{ openProj }}" tabindex="0" role="button" aria-label="{{ p.alt }}">
               <img src="{{ p.thumb }}" alt="{{ p.alt }}" width="{{ p.w }}" height="{{ p.h }}" loading="lazy" decoding="async">
             </figure>
           </sc-for>
@@ -787,7 +794,7 @@
 
   <section id="about" data-recede="1" style="background: var(--navy-bg); color: var(--ltext);">
     <div style="max-width: 1680px; margin: 0 auto; padding: clamp(56px, 9vw, 130px) clamp(18px, 4vw, 52px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(32px, 5vw, 80px); align-items: center;">
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+      <div class="dc-glow dc-glow-cover" style="--glow: url('{{ aboutImg1 }}'); display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
         <img src="{{ aboutImg1 }}" alt="Катерина у студії" data-en-alt="Kateryna in her studio" loading="lazy" decoding="async" style="display: block; width: 100%; grid-row: span 2; object-fit: cover; height: 100%;">
         <img src="{{ aboutImg2 }}" alt="Катерина Онокало" data-en-alt="Kateryna Onokalo" loading="lazy" decoding="async" style="display: block; width: 100%;">
         <div style="border: 1px solid var(--lnav-b); padding: 18px; display: flex; flex-direction: column; justify-content: flex-end;">
@@ -820,11 +827,11 @@
       <p class="dc-aside" style="max-width: 36ch;" data-en="Send me a photo of your wall — I will show the painting in scale before you decide.">Надішліть фото своєї стіни — покажу картину в масштабі, ще до рішення.</p>
     </div>
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(18px, 2.5vw, 34px);">
-      <figure style="margin: 0;">
+      <figure class="dc-glow" style="--glow: url('{{ interiorImg1 }}'); margin: 0;">
         <img src="{{ interiorImg1 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior" loading="lazy" decoding="async" style="display: block; width: 100%;">
         <figcaption style="font-size: 13.5px; line-height: 1.5; letter-spacing: .01em; color: var(--ink3); margin-top: 12px;" data-en="«City on Water», 90×90 — living room">«Місто на воді», 90×90 — вітальня</figcaption>
       </figure>
-      <figure style="margin: 0;">
+      <figure class="dc-glow" style="--glow: url('{{ interiorImg2 }}'); margin: 0;">
         <img src="{{ interiorImg2 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior" loading="lazy" decoding="async" style="display: block; width: 100%;">
         <figcaption style="font-size: 13.5px; line-height: 1.5; letter-spacing: .01em; color: var(--ink3); margin-top: 12px;" data-en="Antique diptych, 2×60×80 — dining room">Диптих «Антика», 2×60×80 — їдальня</figcaption>
       </figure>
@@ -916,7 +923,7 @@
       <sc-if value="{{ hasWsPhotos }}">
         <div class="dc-strip" ref="{{ wsStripRef }}">
           <sc-for list="{{ wsPhotos }}" as="p">
-            <figure data-ws="{{ p.i }}" onClick="{{ openWs }}" tabindex="0" role="button" aria-label="{{ p.alt }}">
+            <figure class="dc-glow" style="--glow: url('{{ p.thumb }}')" data-ws="{{ p.i }}" onClick="{{ openWs }}" tabindex="0" role="button" aria-label="{{ p.alt }}">
               <img src="{{ p.thumb }}" alt="{{ p.alt }}" width="{{ p.w }}" height="{{ p.h }}" loading="lazy" decoding="async">
             </figure>
           </sc-for>
