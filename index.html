@@ -173,13 +173,15 @@
   .dc-frame:hover img, .dc-hallcard:hover .dc-frame img { transform: scale(1.025); }
   /* Gallery light: each painting spills a soft glow of its own colours onto the wall; the open card tints its backdrop. */
   .dc-frame { position: relative; isolation: isolate; }
-  .dc-frame::before, .dc-glowbox::before { content: ''; position: absolute; z-index: -1; pointer-events: none; background: var(--glow, none) 50% 100% / contain no-repeat; filter: blur(46px) saturate(1.8); opacity: .3; transition: opacity .9s ease; }
-  .dc-frame::before { inset: 8% -6% -7%; }
-  .dc-glowbox::before { inset: 4%; background-size: cover; filter: blur(48px) saturate(1.5); }
-  [data-theme="dark"] .dc-frame::before { opacity: .42; }
-  [data-theme="dark"] .dc-glowbox::before { opacity: .62; }
-  .dc-frame:hover::before, .dc-hallcard:hover .dc-frame::before, .dc-frame:focus-visible::before { opacity: .7; }
-  [data-theme="dark"] .dc-frame::after { content: ''; position: absolute; z-index: -2; inset: -16% -18% 35%; pointer-events: none; background: radial-gradient(ellipse 46% 58% at 50% 0%, rgba(255, 238, 210, .075), transparent 72%); }
+  /* Each layer fades to zero inside its own box (mask / closest-side), so nothing can ever show an edge:
+     the glow box is ~30% larger than the painting on every side, the image sits in its content box. */
+  .dc-frame::before, .dc-glowbox::before { content: ''; position: absolute; z-index: -1; pointer-events: none; inset: -24% -30%; padding: 30%; background: var(--glow, none) 50% 100% / contain no-repeat content-box; filter: blur(40px) saturate(1.8); opacity: .34; transition: opacity .9s ease;
+    -webkit-mask: radial-gradient(closest-side, #000 55%, transparent); mask: radial-gradient(closest-side, #000 55%, transparent); }
+  .dc-glowbox::before { inset: -30%; background-position: 50% 50%; filter: blur(52px) saturate(1.5); }
+  [data-theme="dark"] .dc-frame::before { opacity: .48; }
+  [data-theme="dark"] .dc-glowbox::before { opacity: .66; }
+  .dc-frame:hover::before, .dc-hallcard:hover .dc-frame::before, .dc-frame:focus-visible::before { opacity: .72; }
+  [data-theme="dark"] .dc-frame::after { content: ''; position: absolute; z-index: -2; inset: -34% -30% 20%; pointer-events: none; background: radial-gradient(closest-side at 50% 50%, rgba(255, 238, 210, .07), transparent); }
   .dc-amb { position: fixed; inset: -12%; z-index: -1; pointer-events: none; background: var(--glow, none) center / cover no-repeat; filter: blur(80px) saturate(1.4); opacity: .38; }
   @media print { .dc-frame::before, .dc-frame::after, .dc-glowbox::before, .dc-amb { display: none; } }
   .dc-frame-empty { width: 100%; height: 100%; background: var(--cream3); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 26px; color: var(--terracotta); }
