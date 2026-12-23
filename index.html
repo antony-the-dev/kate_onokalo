@@ -251,7 +251,8 @@
   /* CSS backgrounds are never lazy: the glow switches on only once the element's own <img> has loaded (data-lit, set in
      componentDidMount), otherwise every thumb on the page would download at once. */
   .dc-frame:has(img[data-lit])::before, .dc-glow:has(img[data-lit])::before { background-image: var(--glow); }
-  .dc-amb { position: fixed; inset: -12%; z-index: -1; pointer-events: none; background: var(--glow, none) center / cover no-repeat; filter: blur(80px) saturate(1.4); opacity: .38; }
+  /* ends at the bottom of the screen: a box that reaches past it would make a short card scroll into nothing (the blur fades the edge) */
+  .dc-amb { position: fixed; inset: -12% -12% 0; z-index: -1; pointer-events: none; background: var(--glow, none) center / cover no-repeat; filter: blur(80px) saturate(1.4); opacity: .38; }
   @media print { .dc-frame::before, .dc-amb { display: none; } }
   .dc-frame-empty { width: 100%; height: 100%; background: var(--cream3); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 26px; color: var(--terracotta); }
   .dc-hallcard:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; }
@@ -574,7 +575,7 @@
   .dc-root .k-contact-10 { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--lnav-b); font-size: 15px; }
   .dc-root .k-contact-11 { color: var(--laccent); }
   .dc-root .k-contact-12 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: clamp(40px, 6vw, 80px); font-size: 13.5px; letter-spacing: .01em; text-transform: none; color: var(--ldim); font-weight: 450; }
-  .dc-root .k-contact-13 { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: clamp(14px, 3vw, 44px); animation: floatIn .35s ease-out both; overflow-y: auto; }
+  .dc-root .k-contact-13 { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: clamp(14px, 3vw, 44px); animation: floatIn .35s ease-out both; overflow-x: hidden; overflow-y: auto; }
   /* Work card (modal) */
   .dc-root .k-modal-1 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(24px, 4vw, 60px); align-items: center; max-width: 1400px; width: 100%; margin: auto 0; color: var(--ltext); }
   .dc-root .k-modal-2 { display: flex; justify-content: center; min-width: 0; }
