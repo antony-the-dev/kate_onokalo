@@ -579,7 +579,7 @@
   /* Work card (modal) */
   .dc-root .k-modal-1 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(24px, 4vw, 60px); align-items: center; max-width: 1400px; width: 100%; margin: auto 0; color: var(--ltext); }
   .dc-root .k-modal-2 { display: flex; justify-content: center; min-width: 0; }
-  .dc-root .k-modal-3 { max-width: 460px; }
+  .dc-root .k-modal-3 { position: relative; max-width: 460px; } /* above the shadow of the photo, as .k-lb-1 */
   .dc-root .k-modal-4 { font-size: 13.5px; color: var(--lgold); margin-bottom: 18px; }
   .dc-root .k-modal-5 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4vw, 54px); line-height: 1.05; margin: 0 0 22px; }
   .dc-root .k-modal-6 { font-size: 16px; line-height: 1.55; color: var(--ltext2); margin: 0 0 28px; text-wrap: pretty; }
@@ -596,7 +596,7 @@
   .dc-root .k-modal-17 { background: none; border: none; color: inherit; font: inherit; letter-spacing: .01em; cursor: pointer; padding: 8px 0; font-weight: 450; }
   .dc-root .k-modal-18 { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 76px clamp(14px, 3vw, 44px) 26px; animation: floatIn .35s ease-out both; }
   /* Project lightbox */
-  .dc-root .k-lb-1 { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; color: var(--ltext); }
+  .dc-root .k-lb-1 { position: relative; /* above the shadow of the photo */ display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; color: var(--ltext); }
   .dc-root .k-lb-2 { min-width: 64px; text-align: center; font-size: 13px; letter-spacing: .04em; color: var(--lmut); }
   .dc-root .k-lb-3 { background: var(--bg); color: var(--navy-ink); border: none; padding: 15px 28px; font: inherit; font-size: 13.5px; letter-spacing: .01em; cursor: pointer; min-height: 46px; font-weight: 450; }
   .dc-root .k-lb-4 { position: fixed; inset: 0; z-index: 95; background: rgba(10,28,59,.6); display: flex; justify-content: flex-end; overscroll-behavior: contain; }
