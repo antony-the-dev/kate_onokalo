@@ -197,6 +197,7 @@
   a, button {
     transition: background-color .3s ease .05s, color .3s ease .05s, border-color .3s ease .05s;
   }
+  button { font-family: inherit; }
   .dc-no-transition, .dc-no-transition * { transition: none !important; }
   .dc-top {
     position: fixed; bottom: 26px; right: 26px; z-index: 50;
@@ -250,8 +251,11 @@
   /* CSS backgrounds are never lazy: the glow waits until the element's own <img> has loaded (data-lit), otherwise every
      thumb on the page would download at once. */
   .dc-frame:has(img[data-lit])::before, .dc-glow:has(img[data-lit])::before { background-image: var(--glow); }
-  /* ends at the bottom of the screen: past it a short card would scroll into nothing */
+  /* The light a painting throws into its card. Ends at the bottom of the screen: past it a short card would scroll into nothing.
+     Beside the painting it is full, under the text half as strong: small text has to stay readable next to a bright one. */
   .dc-amb { position: fixed; inset: -12% -12% 0; z-index: -1; pointer-events: none; background: var(--glow, none) center / cover no-repeat; filter: blur(80px) saturate(1.4); opacity: .38; }
+  @media (min-width: 640px) { .dc-amb { -webkit-mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); } }
+  [data-sheet="work"] { --ltext2: #D4CDC2; --lmut: #C4BDB2; --ldim: #C4BDB2; --lgold: #DDBA92; }
   @media print { .dc-frame::before, .dc-amb { display: none; } }
   .dc-frame-empty { width: 100%; height: 100%; background: var(--cream3); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 26px; color: var(--terracotta); }
   .dc-hallcard:focus-visible { outline: 2px solid var(--focus); outline-offset: 6px; }
@@ -310,7 +314,6 @@
   .dc-chip[data-active="true"] { background: var(--navy-bg); border-color: var(--navy-bg); color: var(--cream-text); }
   .dc-catalog { margin-top: clamp(40px, 6vw, 72px); padding-top: 18px; border-top: 1px solid var(--lnav-b); font-size: 13px; line-height: 1.8; color: var(--lmut); }
   .dc-catalog summary { cursor: pointer; list-style: none; font-size: 13.5px; letter-spacing: .01em; color: var(--lmut); min-height: 44px; display: flex; align-items: center; gap: 10px; font-weight: 450; }
-  .dc-catalog summary span + span { opacity: .6; }
   .dc-catalog summary::-webkit-details-marker { display: none; }
   .dc-catalog summary::after { content: "▾"; font-size: 9px; letter-spacing: 0; opacity: .7; }
   .dc-catalog[open] summary::after { content: "▴"; }
@@ -419,6 +422,12 @@
   /* small buttons get a ~44px touch target without changing how they look */
   .dc-hit { position: relative; }
   .dc-hit::after { content: ''; position: absolute; inset: -8px -5px; }
+  @media (pointer: coarse) {
+    .dc-logo { --hit: -7px 0; } .k-order-23 { --hit: -4px; } .dc-linkbtn, .k-modal-17 { --hit: -5px -4px; } .dc-work .dc-add { --hit: 0 -10px; }
+    .dc-buyhow a, .k-contact-12 a { --hit: -13px -6px; } .k-collab-10 { --hit: -11px -4px; } .k-cart-19, .k-cart-20 { --hit: -5px 0; }
+    :is(.dc-logo, .k-order-23, .dc-linkbtn, .k-modal-17, .dc-work .dc-add, .dc-buyhow a, .k-contact-12 a, .k-collab-10, .k-cart-19, .k-cart-20) { position: relative; }
+    :is(.dc-logo, .k-order-23, .dc-linkbtn, .k-modal-17, .dc-work .dc-add, .dc-buyhow a, .k-contact-12 a, .k-collab-10, .k-cart-19, .k-cart-20)::after { content: ''; position: absolute; inset: var(--hit); }
+  }
   @media (max-width: 374px) {
     /* 320px phones: the header row has to fit */
     .dc-logo > span:first-child { font-size: 16px !important; letter-spacing: .1em !important; }
@@ -456,7 +465,7 @@
   .dc-root .k-round-btn { width: 46px; height: 46px; border-radius: 999px; background: none; border: 1px solid var(--lnav-b); color: var(--ltext); font-size: 14px; cursor: pointer; line-height: 1; }
   .dc-root .k-label-muted { font-size: 13.5px; letter-spacing: .01em; color: var(--muted); font-weight: 450; }
   .dc-root .k-ta-r { text-align: right; }
-  .dc-root .k-close-btn { position: fixed; top: 22px; right: 24px; width: 46px; height: 46px; border-radius: 999px; background: rgba(233,228,220,.1); border: 1px solid var(--lnav-b); color: var(--ltext); font-size: 17px; cursor: pointer; line-height: 1; }
+  .dc-root .k-close-btn { position: fixed; top: 22px; right: 24px; width: 46px; height: 46px; border-radius: 999px; background: rgba(10,28,59,.72); border: 1px solid rgba(228,222,212,.4); color: var(--ltext); font-size: 17px; cursor: pointer; line-height: 1; } /* lies on photos, light ones too */
   /* Header */
   .dc-root .k-ribbon-2 { position: sticky; top: 0; z-index: 40; color: var(--ink); background: var(--header-bg); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
   .dc-root .k-ribbon-3 { max-width: 1680px; margin: 0 auto; padding: 0 clamp(18px, 4vw, 52px); height: 68px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
@@ -503,7 +512,7 @@
   .dc-root .k-about-1 { max-width: 1680px; margin: 0 auto; padding: clamp(56px, 9vw, 130px) clamp(18px, 4vw, 52px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: clamp(32px, 5vw, 80px); align-items: center; }
   .dc-root .k-about-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .dc-root .k-about-3 { display: block; width: 100%; grid-row: span 2; object-fit: cover; height: 100%; }
-  .dc-root .k-about-4 { border: 1px solid var(--lnav-b); padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; }
+  .dc-root .k-about-4 { position: relative; background: var(--bg); border: 1px solid var(--lnav-b); padding: 18px; display: flex; flex-direction: column; justify-content: flex-end; }
   .dc-root .k-about-5 { font-family: var(--serif); font-size: 26px; font-weight: 500; line-height: 1; color: var(--laccent); }
   .dc-root .k-about-6 { font-size: 13.5px; color: var(--lmut); margin-top: 8px; }
   .dc-root .k-about-7 { font-size: 13.5px; letter-spacing: .01em; font-weight: 400; color: var(--lgold); margin-bottom: 24px; }
@@ -531,11 +540,11 @@
   .dc-root .k-order-14 { display: flex; flex-direction: column; gap: 12px; }
   .dc-root .k-order-15 { background: var(--bg); border: 1px solid var(--muted); padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); min-height: 48px; }
   .dc-root .k-order-16 { background: var(--bg); border: 1px solid var(--muted); padding: 14px 16px; font: inherit; font-size: 16px; color: var(--ink); resize: vertical; }
-  .dc-root .k-order-17 { font-size: 12.5px; line-height: 1.6; color: var(--ink5); margin: 0; }
+  .dc-root .k-order-17 { font-size: 13px; line-height: 1.6; color: var(--ink5); margin: 0; }
   .dc-root .k-order-18 { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
   .dc-root .k-order-19 { background: var(--navy-bg); color: var(--cream-text); border: none; padding: 16px 30px; font: inherit; font-size: 13.5px; letter-spacing: .01em; cursor: pointer; min-height: 48px; font-weight: 450; }
   .dc-root .k-order-20 { background: none; color: var(--ink); border: 1px solid var(--border); padding: 16px 30px; font: inherit; font-size: 13.5px; letter-spacing: .01em; cursor: pointer; min-height: 48px; font-weight: 450; }
-  .dc-root .k-order-21 { font-size: 12px; line-height: 1.6; color: var(--ink5); margin: 6px 0 0; }
+  .dc-root .k-order-21 { font-size: 13px; line-height: 1.6; color: var(--ink5); margin: 6px 0 0; }
   .dc-root .k-order-22 { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
   .dc-root .k-order-23 { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border: 1px solid var(--border); border-radius: 999px; color: var(--ink); }
   /* Workshops (#workshops) */
@@ -588,7 +597,7 @@
   .dc-root .k-modal-18 { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.96); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 76px clamp(14px, 3vw, 44px) 26px; animation: floatIn .35s ease-out both; }
   /* Project lightbox */
   .dc-root .k-lb-1 { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 18px; color: var(--ltext); }
-  .dc-root .k-lb-2 { min-width: 64px; text-align: center; font-size: 11px; letter-spacing: .22em; color: var(--lmut); }
+  .dc-root .k-lb-2 { min-width: 64px; text-align: center; font-size: 13px; letter-spacing: .04em; color: var(--lmut); }
   .dc-root .k-lb-3 { background: var(--bg); color: var(--navy-ink); border: none; padding: 15px 28px; font: inherit; font-size: 13.5px; letter-spacing: .01em; cursor: pointer; min-height: 46px; font-weight: 450; }
   .dc-root .k-lb-4 { position: fixed; inset: 0; z-index: 95; background: rgba(10,28,59,.6); display: flex; justify-content: flex-end; overscroll-behavior: contain; }
   /* Cart drawer */
@@ -609,9 +618,9 @@
   .dc-root .k-cart-15 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
   .dc-root .k-cart-16 { font-family: var(--serif); font-size: 30px; }
   .dc-root .k-cart-17 { width: 100%; background: var(--navy-bg); color: var(--cream-text); border: none; padding: 17px; font: inherit; font-size: 13.5px; letter-spacing: .01em; cursor: pointer; min-height: 50px; font-weight: 450; }
-  .dc-root .k-cart-18 { font-size: 12px; line-height: 1.6; color: var(--muted); margin: 14px 0 0; }
-  .dc-root .k-cart-19 { display: block; width: fit-content; font-size: 12px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border); }
-  .dc-root .k-cart-20 { display: inline-block; font-size: 12px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border); }
+  .dc-root .k-cart-18 { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 14px 0 0; }
+  .dc-root .k-cart-19 { display: block; width: fit-content; font-size: 13px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border); }
+  .dc-root .k-cart-20 { display: inline-block; font-size: 13px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border); }
   .dc-root .k-cart-21 { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 120; background: var(--navy-bg); color: var(--cream-text); padding: 14px 26px; font-size: 12.5px; letter-spacing: .04em; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); animation: floatIn .3s ease-out both; max-width: 90vw; text-align: center; }
 
   /* ===== What moves (scene.js, stage.js). Every piece also stands still: no WebGL, reduced motion. ===== */
@@ -652,7 +661,7 @@
   .s-halls { position: relative; background: var(--wall2, #1E3F3C); }
   [data-wall="0"] { --wall: #2F5A55; --wall2: #1E3F3C; --floor: #142A28; }
   [data-wall="1"] { --wall: #8A3A2B; --wall2: #61261C; --floor: #3B1711; }
-  [data-wall="2"] { --wall: #946827; --wall2: #6B4A1A; --floor: #3E2B10; }
+  [data-wall="2"] { --wall: #8C6124; --wall2: #6B4A1A; --floor: #3E2B10; }
   [data-wall="3"] { --wall: #45406B; --wall2: #2E2A4C; --floor: #1C1930; }
   .s-pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; overflow: clip; }
   .s-walk { position: relative; min-height: 300vh; }

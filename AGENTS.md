@@ -39,6 +39,7 @@ Static files on GitHub Pages (branch `main`, domain in `CNAME`), no build step. 
 | `w/`, `en/w/` | generated: a page per visible painting, `w/<id>.jpg` (link preview), `w/previews.json` (manifest), `w/products.xml` (Google Merchant Center feed) |
 | `.github/scripts/work-previews.mjs` | the generator of the above; `work-previews.yml` runs it every 30 min, by hand, and on a push of `index.html` or of the generator. The pages are static because Supabase cannot serve HTML on its default domain |
 | `.github/scripts/fetch-fonts.mjs`, `fetch-vendor.mjs` | download `fonts/` and `vendor/` again |
+| `.github/scripts/signs-font.py` | draws `fonts/signs.woff2`: arrows, cross, tick, sun and moon as glyphs of the Commissioner family. In the texts they are plain characters; without the file each device shows its own (an iPhone: coloured emoji) |
 | `fonts/`, `vendor/` | self-hosted fonts and libraries with their licences: the site makes no request to a CDN. React must match the hashes in `support.js`; `supabase.js` is for the admin only |
 | `img/live/` | the first screen (painting, the same canvas without its plants, mask of the plants), the flag, colour samples `pal-*`, `stroke.webp` (a drawn stroke for browsers without WebGL) |
 | `img/film/` | frontal photos of four works for the wall (`CLEAN`), the commission film, the living room |
@@ -95,7 +96,8 @@ Supabase answers HEAD with `no-cache` whatever the file's header is: check cachi
 - One class per element (`k-<section>-<n>`, shared `k-eyebrow`, `k-sec-title`, …) in the last block of the `<style>`, which wins over the generic rules: keep it last. Classes of the movers are `s-*`. Only dynamic values are inline.
 - Glow: `.dc-frame` and `.dc-glow` paint their own picture blurred behind them, once the `<img>` has loaded (`data-lit`, `initGlow()`): CSS backgrounds are never lazy.
 - `.dc-root` uses `overflow-x: clip`; `hidden` breaks the sticky header.
-- Small text keeps 4.5:1 on its ground, form fields are 16 px (iOS zooms into smaller ones), small buttons get a 44 px touch area (`.dc-hit`).
+- `.dc-amb` is the light of a painting in its card: full beside the painting, half under the text.
+- Small text keeps 4.5:1 on its ground; over a picture or a glow measure the pixels, not the CSS colour. Form fields are 16 px (iOS zooms into smaller ones). Small buttons and links get a touch area of about 44 px: `.dc-hit`, or `--hit` on touch screens.
 
 ## Checks
 

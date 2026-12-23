@@ -29,5 +29,8 @@ for (const [slug, f] of Object.entries(faces)) {
   await fs.writeFile(`fonts/${slug}.woff2`, Buffer.from(await r.arrayBuffer()));
   out += `@font-face { font-family: '${f.fam}'; font-style: normal; font-weight: ${f.weight}; font-display: swap; src: url(${slug}.woff2) format('woff2'); unicode-range: ${f.range}; }\n`;
 }
+out += `/* Arrows, cross, sun and moon, drawn by .github/scripts/signs-font.py: otherwise they come from the device (coloured emoji on an iPhone). */
+@font-face { font-family: 'Commissioner'; font-style: normal; font-weight: 200 500; font-display: block; src: url(signs.woff2) format('woff2'); unicode-range: U+2190-2193, U+2197, U+25B4, U+25BE, U+2600, U+2630, U+263E, U+2713, U+2715, U+27F5-27F6; }
+`;
 await fs.writeFile('fonts/fonts.css', out);
 console.log(Object.keys(faces).length + ' font files written to fonts/');
