@@ -114,21 +114,35 @@
   const fresh = (cv) => { const n = cv.cloneNode(false); cv.replaceWith(n); return n; };
 
   /* ------------------------------------------------------------------ wind */
-  // One wind for the whole page: a light breeze and a gust every few seconds; scrolling stirs it too.
+  // One wind for the whole page, uneven as a real one: it blows in phrases, and between them the air is almost still.
+  // A phrase is a list of [pause before the gust, its force]; a force below zero comes from the other side. The first
+  // round goes in this order (a puff, two more, a strong one and a very strong one, back and forth), then at random.
   const PACE = 0.75; // the tempo of the wind and of the plants: 1 = as fast as the springs would go
-  const wind = { t: 0, at: 0, gusts: [], next: 0.2, strength: 0, stir: 0 };
-  const bump = (u) => Math.exp(-u * u * (u > 0 ? 2.6 : 0.9)); // steep front, long tail
+  const PHRASES = [
+    [[0.25, 0.6]],
+    [[2.5, 0.56], [2, 0.54]],
+    [[2.7, 0.9], [1.9, 1.12]],
+    [[3.4, 0.64], [1.1, -0.6], [1.15, 0.6]]
+  ];
+  const wind = { t: 0, at: 0, air: 1, gusts: [], plan: [], round: 0, last: 0, strength: 0, stir: 0 };
+  const bump = (u) => Math.exp(-u * u * (u > 0 ? 2.6 : 1.5)); // a steep front, a longer tail
+  const press = (g, x) => g.a * bump((x - g.x) / g.w * Math.sign(g.v));
   function blow(now) {
     const dt = clamp((now - wind.at) / 1000, 0, 0.06) * PACE; if (!dt) return; wind.at = now;
-    wind.t += dt; wind.next -= dt; wind.stir *= Math.exp(-dt * 2.2);
-    if (wind.next <= 0) { wind.gusts.push({ x: -0.35, a: 0.95 + Math.random() * 0.45, v: 0.55 + Math.random() * 0.2, w: 0.34 + Math.random() * 0.12 }); wind.next = 3.4 + Math.random() * 2.4; }
+    wind.t += dt; wind.stir *= Math.exp(-dt * 2.2);
+    if (!wind.plan.length) {
+      const n = PHRASES.length, i = wind.round < n ? wind.round : (wind.last + 1 + Math.floor(Math.random() * (n - 1))) % n; // never the same twice in a row
+      wind.plan = PHRASES[i].map(([pause, f]) => [pause * (0.9 + Math.random() * 0.35), f * (0.92 + Math.random() * 0.16)]); wind.last = i; wind.round++;
+    }
+    if ((wind.plan[0][0] -= dt) <= 0) { const f = wind.plan.shift()[1], side = Math.sign(f); wind.gusts.push({ x: 0.5 - side * 0.85, a: f, v: side * (0.38 + Math.abs(f) * 0.42 + Math.random() * 0.1), w: 0.34 + Math.random() * 0.12 }); }
     let s = 0;
-    wind.gusts = wind.gusts.filter((g) => { g.x += g.v * dt; s = Math.max(s, g.a * bump((0.5 - g.x) / g.w)); return g.x < 2.2; });
+    wind.gusts = wind.gusts.filter((g) => { g.x += g.v * dt; s = Math.max(s, Math.abs(press(g, 0.5))); return Math.abs(g.x - 0.5) < 1.7; });
+    wind.air += ((s > 0.12 ? 1 : 0.3) - wind.air) * Math.min(1, dt * 1.4); // the breeze dies down with the gusts
     wind.strength += (clamp(s + Math.abs(wind.stir), 0, 1.4) - wind.strength) * Math.min(1, dt * 3);
   }
   const windAt = (x) => {
-    const t = wind.t; let b = 0.2 + 0.13 * Math.sin(x * 5.1 - t * 1.15) + 0.09 * Math.sin(x * 11.7 - t * 2.1 + 1.3);
-    wind.gusts.forEach((g) => { b += g.a * bump((x - g.x) / g.w); });
+    const t = wind.t; let b = (0.2 + 0.13 * Math.sin(x * 5.1 - t * 1.15) + 0.09 * Math.sin(x * 11.7 - t * 2.1 + 1.3)) * wind.air;
+    wind.gusts.forEach((g) => { b += press(g, x); });
     return (b + wind.stir) * Math.min(1, t / 1.8); // it rises from a calm: the first frame is the painting as it is
   };
   let sy = W.scrollY, st = 0;
@@ -161,19 +175,23 @@
     'float sun=.86+.3*smoothstep(.25,.78,fbm(q*vec2(1.5,1.9)+vec2(-uT*.13,uT*.02)));sun*=1.+.05*clamp(a-.2,-.5,1.2);' +
     'o=vec4(mix(sky,c,m)*mix(1.,sun,uIn),1.);}';
 
+  const lean = (x) => (x > 1.25 ? 1.25 + 0.45 * Math.tanh((x - 1.25) / 0.45) : x < -0.45 ? -0.45 + 0.28 * Math.tanh((x + 0.45) / 0.28) : x); // the further a stem leans, the more it resists
   function Grass() {
     const a = new Float32Array(N), v = new Float32Array(N), k = new Float32Array(N), c = new Float32Array(N), o = new Float32Array(N);
-    for (let i = 0; i < N; i++) { const f = 0.62 + 0.3 * (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1); k[i] = Math.pow(6.2832 * f, 2); c[i] = 0.34 * 6.2832 * f; }
+    for (let i = 0; i < N; i++) { const f = 0.62 + 0.3 * (Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1); k[i] = Math.pow(6.2832 * f, 2); c[i] = 0.24 * 6.2832 * f; }
     return {
       out: o,
       step: (dt) => {
-        const n = Math.max(1, Math.ceil(dt / 0.0065)), h = dt / n; // the same step on a 60, 90 or 120 Hz screen: a longer one makes the stems tremble
-        for (let s = 0; s < n; s++) for (let i = 0; i < N; i++) {
-          const link = (a[i ? i - 1 : 0] + a[i < N - 1 ? i + 1 : i] - 2 * a[i]) * 620; // neighbours lean together: no petal is torn between two stems
-          v[i] += (k[i] * (windAt(i / (N - 1)) - a[i]) + link - c[i] * v[i]) * h; a[i] = clamp(a[i] + v[i] * h, -0.7, 1.7);
+        const n = Math.max(1, Math.ceil(dt / 0.0065)), h = dt / n; // short steps: the stems move the same on a 30, 60 or 120 Hz screen
+        for (let s = 0; s < n; s++) {
+          for (let i = 0; i < N; i++) {
+            const link = (a[i ? i - 1 : 0] + a[i < N - 1 ? i + 1 : i] - 2 * a[i]) * 620; // neighbours lean together: no petal is torn between two stems
+            v[i] += (k[i] * (windAt(i / (N - 1)) - a[i]) + link - c[i] * v[i]) * h;
+          }
+          for (let i = 0; i < N; i++) a[i] = clamp(a[i] + v[i] * h, -1.2, 2.4); // after all the pushes, never in one pass: a neighbour that has already moved feeds the swing, and the stems never calm down
         }
         // the shader gets the same bend with a limited slope: any steeper and the picture would fold over itself
-        o.set(a);
+        for (let i = 0; i < N; i++) o[i] = lean(a[i]);
         for (let j = 1; j < N; j++) o[j] = clamp(o[j], o[j - 1] - 0.1, o[j - 1] + 0.1);
         for (let j = N - 2; j >= 0; j--) o[j] = clamp(o[j], o[j + 1] - 0.1, o[j + 1] + 0.1);
       },

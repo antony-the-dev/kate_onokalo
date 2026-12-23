@@ -82,7 +82,7 @@ Supabase answers HEAD with `no-cache` whatever the file's header is: check cachi
 
 - At most three WebGL contexts are alive: the first screen, the commission film, one shared by the strokes and the flag. `near(false)` frees a context. Without WebGL2 the picture stays and moves by CSS.
 - Everything but the first screen waits for `KoScene.whenCalm`.
-- **Meadow** (first screen): CSS moves the picture from the first paint, the canvas lies in the same box and starts from the same still picture. `PACE` in `scene.js` is the tempo. Keep the springs' substep ≤ 0.0065 s: a longer one makes the stems tremble. Another painting = `HERO_WORK` + new files in `img/live/`.
+- **Meadow** (first screen): CSS moves the picture from the first paint, the canvas lies in the same box and starts from the same still picture. The wind is uneven: `PHRASES` in `scene.js` are its gusts and pauses (the first round in order, then at random), `PACE` is the tempo. Between the gusts the stems must come to rest: count all pushes of the springs first, then move the stems. Another painting = `HERO_WORK` + new files in `img/live/`.
 - **Band**: a stroke laid by the scroll across the border of two sections; below its line it paints the lower section's background. Settings in `bands()`, 3–4 per page.
 - **Walk**, **Dolly** (from the painting back to the whole room, `ROOM_WORK`), **Knife** (a camera over thick paint, way-points in `KNIFE`), **Drift** (two strips of projects), **Flag** (contacts).
 - **Header** writes the tone of what lies under the header to `html[data-head]`. A new section needs a `data-tone`.

@@ -44,7 +44,7 @@ Declared in the `<helmet>` style of `index.html`; the generator has its own copy
 - Work card, photos and cart are dialogs; on phones a swipe closes them.
 
 ## Motion
-- Calm but plainly visible: two frames a second apart must differ. One wind for the whole site, slow gusts, no loop one can catch.
+- Calm but plainly visible: two frames a second apart must differ. One wind for the whole site, uneven as a real one: weak and strong gusts, a calm between them, no loop one can catch.
 - Only Kateryna's paintings and photos of her work: no stock footage, no particles, no paint that is not hers.
 - Between the scenes there is stillness, so texts can be read.
 - A scene melts into its ground or ends with a stroke; a cut line is a defect.
