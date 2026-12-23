@@ -428,7 +428,8 @@ void main() {
     if (!pin || !img || still) { el.setAttribute('data-flat', ''); return null; }
     let cur = -1;
     return S.add(el, {
-      view: '20% 0px',
+      view: '20% 0px', margin: '150% 0px',
+      near: (v) => { if (v) img.querySelector('img').loading = 'eager'; }, // it fills the screen at once: Safari would start it too late
       tick: (now, dt) => {
         const len = Math.max(1, el.offsetHeight - pin.offsetHeight), goal = clamp((window.scrollY - docTop(el)) / len, 0, 1);
         cur = cur < 0 ? goal : cur + (goal - cur) * (1 - Math.exp(-dt * 7)); if (Math.abs(goal - cur) < 0.0006) cur = goal;

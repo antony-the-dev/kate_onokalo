@@ -26,6 +26,7 @@ Static files on GitHub Pages (branch `main`, domain in `CNAME`), no build step. 
 
 - The first screen (`<section id="top">`) is plain HTML at the top of `<body>`, its critical CSS is in `<head>`: it is painted and moving before any script has run (about 0.6 s on a slow phone, the wind at about 3 s). Don't put anything heavy before it.
 - Everything else is the `<x-dc>` template and `class Component extends DCLogic` in `<script type="text/x-dc" data-dc-script>`; `renderVals()` returns the `{{ binding }}` values. Tags: `<helmet>` (styles, hoisted into `<head>`), `<sc-if value="{{ x }}">`, `<sc-for list="{{ arr }}" as="it">`, the `style-hover` attribute.
+- In every `<img>` of the template `loading="lazy"` comes first and `src` last (after `sizes` and `srcset`): React sets the attributes as they are written and Safari starts the download at `src`. The other way round an iPhone loads every photo of the page before the first scroll.
 - Scripts are `defer`, in this order: supabase-config, react, react-dom, stage, support. `scene.js` runs right after the first screen.
 
 | File | What it is |
@@ -49,7 +50,7 @@ Static files on GitHub Pages (branch `main`, domain in `CNAME`), no build step. 
 - **`items`**: `id` (uuid, made in the browser), `cat` (paintings, postcards, boxes, projects, workshops; anything else counts as a painting), `title`, `price` (UAH, 0 = on request), `size`, `tech`, `hall`, `description`, each text with an `_en` twin, `year`, `img` (public URL), `sort_order`, `hidden`, `created_at`. `projects` and `workshops` are photo-only: `title` is the photo's alt text. An `_en` value equal to the Ukrainian one means "not translated".
 - **`halls`**: `num` (label), `name` (items refer to a hall by this string; the admin carries a rename over), `name_en`, `note`, `note_en`, `sort_order`.
 - **`settings`** (`key`, `value`): `projects_intro`, `workshops_intro` (+ `_en`), `etsy_url`, `boxes_on` (`'1'` = the branded goods section is shown), `about_img1|2`, `interior_img1|2` (photos of the page, default from `img/`), `status` (JSON `{"<id>": "sold" | "reserved"}`), `texts` (JSON `{"<key>": {ua, en}}`, edits of the page's own texts).
-- **Storage** bucket `items`: `<id>/<stamp>-<w>x<h>-full.<webp|jpg>` + `-thumb` (800 px); photos of the page are under `page/`. A new name per upload, cached for a year, the old files are removed. The site takes the thumbnail and the dimensions from the name.
+- **Storage** bucket `items`: `<id>/<stamp>-<w>x<h>-full.<webp|jpg>` + `-thumb` (800 px); photos of the page are under `page/`. A new name per upload, cached for a year, the old files are removed. The site takes the thumbnail and the dimensions from the name. The photos of the page have a `srcset` (`srcSet()`): phones take the small copy.
 - **Access**: everyone reads, only `authenticated` writes. Deleting files also needs the storage policies of SQL №3 in `ДОКУМЕНТАЦІЯ.md`; without them `remove()` silently deletes nothing. `admin.html?tools` finds and removes orphan files.
 
 Supabase answers HEAD with `no-cache` whatever the file's header is: check caching with GET.
@@ -96,7 +97,7 @@ Supabase answers HEAD with `no-cache` whatever the file's header is: check cachi
 - One class per element (`k-<section>-<n>`, shared `k-eyebrow`, `k-sec-title`, …) in the last block of the `<style>`, which wins over the generic rules: keep it last. Classes of the movers are `s-*`. Only dynamic values are inline.
 - Glow: `.dc-frame` and `.dc-glow` paint their own picture blurred behind them, once the `<img>` has loaded (`data-lit`, `initGlow()`): CSS backgrounds are never lazy.
 - `.dc-root` uses `overflow-x: clip`; `hidden` breaks the sticky header.
-- `.dc-amb` is the light of a painting in its card: full beside the painting, half under the text.
+- `.dc-amb` is the light of a painting in its card: full beside the painting, half under the text. A blur under something that changes needs a layer of its own (`will-change: transform`): Safari repaints a piece of it and leaves its edges.
 - Small text keeps 4.5:1 on its ground; over a picture or a glow measure the pixels, not the CSS colour. Form fields are 16 px (iOS zooms into smaller ones). Small buttons and links get a touch area of about 44 px: `.dc-hit`, or `--hit` on touch screens.
 
 ## Checks
@@ -113,5 +114,7 @@ python3 -m http.server 8123   # local preview
 ```
 
 Python's HTTPS fails on the owner's Mac: use node or curl for requests.
+
+The engine of Safari (every browser of an iPhone) can be checked on Linux too: `apt-get install webkit2gtk-driver`, then `WebKitWebDriver` with `MiniBrowser --automation` under `xvfb-run`.
 
 Look at a phone (375 px) and a desktop (1440 px), both themes, both languages: open a hall and a painting, close it with Back, cart → order, menu.

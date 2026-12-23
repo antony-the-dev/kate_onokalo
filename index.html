@@ -253,7 +253,7 @@
   .dc-frame:has(img[data-lit])::before, .dc-glow:has(img[data-lit])::before { background-image: var(--glow); }
   /* The light a painting throws into its card. Ends at the bottom of the screen: past it a short card would scroll into nothing.
      Beside the painting it is full, under the text half as strong: small text has to stay readable next to a bright one. */
-  .dc-amb { position: fixed; inset: -12% -12% 0; z-index: -1; pointer-events: none; background: var(--glow, none) center / cover no-repeat; filter: blur(80px) saturate(1.4); opacity: .38; }
+  .dc-amb { position: fixed; inset: -12% -12% 0; z-index: -1; pointer-events: none; background: var(--glow, none) center / cover no-repeat; filter: blur(80px) saturate(1.4); opacity: .38; will-change: transform; } /* a layer of its own: Safari would repaint a piece of the blur and leave its edges */
   @media (min-width: 640px) { .dc-amb { -webkit-mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); } }
   [data-sheet="work"] { --ltext2: #D4CDC2; --lmut: #C4BDB2; --ldim: #C4BDB2; --lgold: #DDBA92; }
   @media print { .dc-frame::before, .dc-amb { display: none; } }
@@ -979,7 +979,7 @@
                 </div>
                 <sc-for list="{{ h.walk }}" as="w">
                   <div class="s-work" data-k="{{ w.k }}">
-                    <div class="s-cut" data-ratio="{{ w.ratio }}" data-art="{{ w.id }}" onClick="{{ openWork }}" tabindex="0" role="button" aria-label="{{ w.title }}"><img src="{{ w.img }}" alt="{{ w.title }}" decoding="async" loading="lazy"></div>
+                    <div class="s-cut" data-ratio="{{ w.ratio }}" data-art="{{ w.id }}" onClick="{{ openWork }}" tabindex="0" role="button" aria-label="{{ w.title }}"><img loading="lazy" decoding="async" src="{{ w.img }}" alt="{{ w.title }}"></div>
                     <div class="s-label">
                       <div class="s-label-t">{{ w.title }}</div>
                       <div class="s-label-m">{{ w.meta }}</div>
@@ -1031,7 +1031,7 @@
         <sc-for list="{{ hallWorks }}" as="it">
           <div class="dc-reveal dc-work k-card">
             <div class="dc-frame s-hangf" data-art="{{ it.id }}" onClick="{{ openWork }}" tabindex="0" role="button" aria-label="{{ it.title }}">
-              <div class="s-cut" data-ratio="{{ it.ratio }}"><img src="{{ it.wallImg }}" alt="{{ it.title }}" loading="lazy" decoding="async"></div>
+              <div class="s-cut" data-ratio="{{ it.ratio }}"><img loading="lazy" decoding="async" src="{{ it.wallImg }}" alt="{{ it.title }}"></div>
             </div>
             <div class="k-card-title">{{ it.title }}<sc-if value="{{ it.isNew }}"><span class="dc-newtag">{{ it.newLabel }}</span></sc-if></div>
             <div class="k-card-meta">{{ it.meta }}</div>
@@ -1065,7 +1065,7 @@
     <div class="s-dolly" ref="{{ dollyRef }}" data-tone="scene" data-wall="{{ roomWall }}" data-from="{{ roomFrom }}">
       <div class="s-pin">
         <div class="s-dolly-cam">
-          <picture><source type="image/avif" srcset="img/film/room.avif"><img src="img/paint-06-w1100.webp" alt="Картина над диваном у вітальні" data-en-alt="The painting above a sofa in a living room" width="1100" height="1375" loading="lazy" decoding="async"></picture>
+          <picture><source type="image/avif" srcset="img/film/room.avif"><img loading="lazy" decoding="async" src="img/paint-06-w1100.webp" alt="Картина над диваном у вітальні" data-en-alt="The painting above a sofa in a living room" width="1100" height="1375"></picture>
         </div>
         <div class="s-dolly-shade"></div>
         <div class="s-dolly-txt">
@@ -1081,11 +1081,11 @@
     <div class="k-wrap-lg s-home-more">
     <div class="k-interior-3">
       <figure class="dc-glow k-interior-4" style="--glow: url('{{ interiorImg1 }}')">
-        <img class="k-img-block" width="{{ interior1W }}" height="{{ interior1H }}" src="{{ interiorImg1 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior" loading="lazy" decoding="async">
+        <img loading="lazy" decoding="async" class="k-img-block" width="{{ interior1W }}" height="{{ interior1H }}" sizes="50vw" srcset="{{ interiorSet1 }}" src="{{ interiorImg1 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior">
         <figcaption class="k-interior-5" data-en="«City on Water», 90×90 — living room">«Місто на воді», 90×90 — вітальня</figcaption>
       </figure>
       <figure class="dc-glow k-interior-4" style="--glow: url('{{ interiorImg2 }}')">
-        <img class="k-img-block" width="{{ interior2W }}" height="{{ interior2H }}" src="{{ interiorImg2 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior" loading="lazy" decoding="async">
+        <img loading="lazy" decoding="async" class="k-img-block" width="{{ interior2W }}" height="{{ interior2H }}" sizes="50vw" srcset="{{ interiorSet2 }}" src="{{ interiorImg2 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior">
         <figcaption class="k-interior-5" data-en="Antique diptych, 2×60×80 — dining room">Диптих «Антика», 2×60×80 — їдальня</figcaption>
       </figure>
     </div>
@@ -1095,7 +1095,7 @@
   <section class="on-base" id="order" data-tone="base">
     <div class="s-knife on-night" data-tone="scene">
       <div class="s-knife-pic">
-        <picture><source type="image/avif" srcset="img/film/flower.avif"><img src="img/paint-02-w1100.webp" alt="Густі мазки мастихіна зблизька" data-en-alt="Thick palette-knife strokes up close" width="1100" height="1102" loading="lazy" decoding="async"></picture>
+        <picture><source type="image/avif" srcset="img/film/flower.avif"><img loading="lazy" decoding="async" src="img/paint-02-w1100.webp" alt="Густі мазки мастихіна зблизька" data-en-alt="Thick palette-knife strokes up close" width="1100" height="1102"></picture>
         <canvas aria-hidden="true"></canvas>
       </div>
       <div class="s-knife-shade"></div>
@@ -1140,7 +1140,7 @@
         <div class="s-pal">
           <div class="s-pal-l" data-en="Which colours feel like yours?">Які кольори вам ближчі?</div>
           <div class="s-pal-row">
-            <sc-for list="{{ pals }}" as="c"><button class="s-dab" type="button" data-pal="{{ c.k }}" aria-pressed="{{ c.on }}" aria-label="{{ c.t }}" title="{{ c.t }}" onClick="{{ pickPal }}"><img src="{{ c.src }}" alt="" loading="lazy" decoding="async"></button></sc-for>
+            <sc-for list="{{ pals }}" as="c"><button class="s-dab" type="button" data-pal="{{ c.k }}" aria-pressed="{{ c.on }}" aria-label="{{ c.t }}" title="{{ c.t }}" onClick="{{ pickPal }}"><img loading="lazy" decoding="async" src="{{ c.src }}" alt=""></button></sc-for>
           </div>
           <div class="s-pal-n" aria-live="polite">{{ palName }}</div>
         </div>
@@ -1199,7 +1199,7 @@
         <sc-if value="{{ projAll }}"><div class="dc-proj">
           <sc-for list="{{ projects }}" as="p">
             <figure class="dc-reveal dc-glow" style="--glow: url('{{ p.thumb }}')" data-proj="{{ p.i }}" onClick="{{ openProj }}" tabindex="0" role="button" aria-label="{{ p.alt }}">
-              <img src="{{ p.thumb }}" alt="{{ p.alt }}" width="{{ p.w }}" height="{{ p.h }}" loading="lazy" decoding="async">
+              <img loading="lazy" decoding="async" src="{{ p.thumb }}" alt="{{ p.alt }}" width="{{ p.w }}" height="{{ p.h }}">
             </figure>
           </sc-for>
         </div></sc-if>
@@ -1208,7 +1208,7 @@
         <sc-for list="{{ projRows }}" as="r">
           <div class="s-drift" data-drift data-dir="{{ r.dir }}">
             <div class="s-drift-row">
-              <sc-for list="{{ r.items }}" as="p"><figure data-proj="{{ p.i }}" onClick="{{ openProj }}" tabindex="{{ p.tab }}" role="button" aria-label="{{ p.alt }}" aria-hidden="{{ p.dup }}"><img src="{{ p.thumb }}" alt="" width="{{ p.w }}" height="{{ p.h }}" loading="lazy" decoding="async" draggable="false"></figure></sc-for>
+              <sc-for list="{{ r.items }}" as="p"><figure data-proj="{{ p.i }}" onClick="{{ openProj }}" tabindex="{{ p.tab }}" role="button" aria-label="{{ p.alt }}" aria-hidden="{{ p.dup }}"><img loading="lazy" decoding="async" src="{{ p.thumb }}" alt="" width="{{ p.w }}" height="{{ p.h }}" draggable="false"></figure></sc-for>
             </div>
           </div>
         </sc-for>
@@ -1221,8 +1221,8 @@
     <canvas class="s-band s-band-dark" data-band="about" aria-hidden="true"></canvas>
     <div class="k-about-1">
       <div class="dc-glow dc-glow-cover k-about-2" style="--glow: url('{{ aboutImg1 }}')">
-        <img class="k-about-3" src="{{ aboutImg1 }}" alt="Катерина у студії" data-en-alt="Kateryna in her studio" loading="lazy" decoding="async">
-        <img class="k-img-block" width="{{ about2W }}" height="{{ about2H }}" src="{{ aboutImg2 }}" alt="Катерина Онокало" data-en-alt="Kateryna Onokalo" loading="lazy" decoding="async">
+        <img loading="lazy" decoding="async" class="k-about-3" sizes="41vw" srcset="{{ aboutSet1 }}" src="{{ aboutImg1 }}" alt="Катерина у студії" data-en-alt="Kateryna in her studio">
+        <img loading="lazy" decoding="async" class="k-img-block" width="{{ about2W }}" height="{{ about2H }}" sizes="41vw" srcset="{{ aboutSet2 }}" src="{{ aboutImg2 }}" alt="Катерина Онокало" data-en-alt="Kateryna Onokalo">
         <div class="k-about-4">
           <div class="k-about-5">2011</div>
           <div class="k-about-6" data-en="first canvas">перше полотно</div>
@@ -1257,7 +1257,7 @@
             <div class="dc-reveal dc-work k-card">
               <div class="dc-frame" data-art="{{ it.aid }}" style="--glow: url('{{ it.img }}')" onClick="{{ openWork }}" tabindex="0" role="button" aria-label="{{ it.title }}">
                 <sc-if value="{{ it.hasImg }}">
-                  <img src="{{ it.img }}" alt="{{ it.title }}" width="{{ it.w }}" height="{{ it.h }}" loading="lazy" decoding="async">
+                  <img loading="lazy" decoding="async" src="{{ it.img }}" alt="{{ it.title }}" width="{{ it.w }}" height="{{ it.h }}">
                 </sc-if>
                 <sc-if value="{{ it.noImg }}">
                   <div class="dc-frame-empty">◦</div>
@@ -1294,7 +1294,7 @@
             <div class="dc-reveal dc-work k-card">
               <div class="dc-frame" data-art="{{ it.aid }}" style="--glow: url('{{ it.img }}')" onClick="{{ openWork }}" tabindex="0" role="button" aria-label="{{ it.title }}">
                 <sc-if value="{{ it.hasImg }}">
-                  <img src="{{ it.img }}" alt="{{ it.title }}" width="{{ it.w }}" height="{{ it.h }}" loading="lazy" decoding="async">
+                  <img loading="lazy" decoding="async" src="{{ it.img }}" alt="{{ it.title }}" width="{{ it.w }}" height="{{ it.h }}">
                 </sc-if>
                 <sc-if value="{{ it.noImg }}">
                   <div class="dc-frame-empty">◦</div>
@@ -1345,7 +1345,7 @@
         <div class="dc-strip" ref="{{ wsStripRef }}">
           <sc-for list="{{ wsPhotos }}" as="p">
             <figure class="dc-glow" style="--glow: url('{{ p.thumb }}')" data-ws="{{ p.i }}" onClick="{{ openWs }}" tabindex="0" role="button" aria-label="{{ p.alt }}">
-              <img src="{{ p.thumb }}" alt="{{ p.alt }}" width="{{ p.w }}" height="{{ p.h }}" loading="lazy" decoding="async">
+              <img loading="lazy" decoding="async" src="{{ p.thumb }}" alt="{{ p.alt }}" width="{{ p.w }}" height="{{ p.h }}">
             </figure>
           </sc-for>
         </div>
@@ -1399,7 +1399,7 @@
 
   <section class="on-night s-contact" id="contact" data-tone="night">
     <div class="s-flag">
-      <picture><source type="image/avif" srcset="img/live/flag.avif"><img src="img/paint-05-w1100.webp" alt="Картина: Батьківщина-мати з прапором над Києвом" data-en-alt="A painting: the Motherland monument with the flag over Kyiv" width="1100" height="1097" loading="lazy" decoding="async"></picture>
+      <picture><source type="image/avif" srcset="img/live/flag.avif"><img loading="lazy" decoding="async" src="img/paint-05-w1100.webp" alt="Картина: Батьківщина-мати з прапором над Києвом" data-en-alt="A painting: the Motherland monument with the flag over Kyiv" width="1100" height="1097"></picture>
       <canvas aria-hidden="true"></canvas>
     </div>
     <div class="k-wrap-lg">
@@ -1451,8 +1451,8 @@
       <div class="k-modal-1" onClick="{{ stop }}">
         <div class="k-modal-2">
           <div class="dc-sheen dc-fit" style="--r: {{ aRatio }};" onPointerMove="{{ sheenMove }}" onPointerLeave="{{ sheenLeave }}">
-            <img src="{{ aThumb }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
-            <img src="{{ aImg }}" alt="{{ aTitle }}" loading="lazy" decoding="async">
+            <img loading="lazy" decoding="async" src="{{ aThumb }}" alt="" aria-hidden="true">
+            <img loading="lazy" decoding="async" src="{{ aImg }}" alt="{{ aTitle }}">
           </div>
         </div>
         <div class="k-modal-3">
@@ -1511,8 +1511,8 @@
   <sc-if value="{{ projOpen }}" hint-placeholder-val="{{ false }}">
     <div class="dc-modal k-modal-18" ref="{{ sheetRef }}" data-sheet="proj" role="dialog" aria-modal="true" aria-label="{{ pAlt }}" onClick="{{ closeProj }}">
       <div class="dc-lbfit" style="--r: {{ pRatio }};" onClick="{{ stop }}">
-        <img src="{{ pThumb }}" alt="" aria-hidden="true" loading="lazy" decoding="async">
-        <img src="{{ pImg }}" alt="{{ pAlt }}" loading="lazy" decoding="async">
+        <img loading="lazy" decoding="async" src="{{ pThumb }}" alt="" aria-hidden="true">
+        <img loading="lazy" decoding="async" src="{{ pImg }}" alt="{{ pAlt }}">
       </div>
       <div class="k-lb-1" onClick="{{ stop }}">
         <button class="k-round-btn" onClick="{{ projPrev }}" aria-label="Попереднє фото" style-hover="border-color: #E4DED4;">⟵</button>
@@ -1538,7 +1538,7 @@
           <sc-for list="{{ cart }}" as="it" hint-placeholder-count="2">
             <div class="k-cart-7">
               <sc-if value="{{ it.hasThumb }}" hint-placeholder-val="{{ true }}">
-                <img class="k-cart-8" src="{{ it.thumb }}" alt="{{ it.title }}" loading="lazy" decoding="async">
+                <img loading="lazy" decoding="async" class="k-cart-8" src="{{ it.thumb }}" alt="{{ it.title }}">
               </sc-if>
               <sc-if value="{{ it.noThumb }}" hint-placeholder-val="{{ false }}">
                 <div class="k-cart-9">◦</div>
@@ -1709,6 +1709,11 @@ class Component extends DCLogic {
     const m = String(url || '').match(/-(\d{2,5})x(\d{2,5})-(?:full|thumb)\./);
     return m ? { w: Number(m[1]), h: Number(m[2]) } : { w: undefined, h: undefined };
   }
+  // A photo of the page itself: phones take the small copy (800 px on the long side), screens that need more the full one.
+  srcSet(url) {
+    const { w, h } = this.dims(url), t = this.thumbOf(url);
+    return w && t !== url ? `${t} ${Math.round(w * Math.min(1, 800 / Math.max(w, h)))}w, ${url} ${w}w` : undefined;
+  }
 
   plural(n, forms) {
     if (this.state.lang === 'en') return n === 1 ? forms[0] : forms[2];
@@ -1860,6 +1865,7 @@ class Component extends DCLogic {
       if (!im || im.tagName !== 'IMG' || !im.naturalWidth) return;
       const box = im.closest('.dc-frame, .dc-glow');
       if (!box) return;
+      if (im.srcset && im === box.querySelector('img')) box.style.setProperty('--glow', `url('${im.currentSrc}')`); // the copy the browser took, not a second download
       im.setAttribute('data-lit', '');
     };
     document.addEventListener('load', (e) => lit(e.target), true);
@@ -2725,12 +2731,13 @@ class Component extends DCLogic {
     const paper = this.visible(this.posts()).map(g => this.card(g, 'p', l));
     const boxes = this.visible(this.boxes()).map(g => this.card(g, 'b', l));
     const in1 = this.setting('interior_img1') || 'img/paint-06-w1100.webp', in2 = this.setting('interior_img2') || 'img/paint-03-w1100.webp';
-    const ab2 = this.setting('about_img2') || 'img/kate-02.webp', in1D = this.dims(in1), in2D = this.dims(in2), ab2D = this.dims(ab2); // known sizes: the page does not jump when they load
+    const ab1 = this.setting('about_img1') || 'img/kate-01.webp', ab2 = this.setting('about_img2') || 'img/kate-02.webp', in1D = this.dims(in1), in2D = this.dims(in2), ab2D = this.dims(ab2); // known sizes: the page does not jump when they load
     const customIntro = l === 'en' ? this.setting('projects_intro_en') : this.setting('projects_intro');
     return {
       rootRef: this.rootRef,
-      aboutImg1: this.setting('about_img1') || 'img/kate-01.webp',
+      aboutImg1: ab1, aboutSet1: this.srcSet(ab1), aboutSet2: this.srcSet(ab2),
       aboutImg2: ab2, about2W: ab2D.w || 900, about2H: ab2D.h || 900,
+      interiorSet1: this.srcSet(in1), interiorSet2: this.srcSet(in2),
       interiorImg1: in1, interior1W: in1D.w || 1100, interior1H: in1D.h || 1375,
       interiorImg2: in2, interior2W: in2D.w || 1100, interior2H: in2D.h || 1375,
       walkRef: this.walkRef, dollyRef: this.dollyRef,
