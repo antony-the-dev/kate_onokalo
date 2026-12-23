@@ -115,10 +115,11 @@
 
   /* ------------------------------------------------------------------ wind */
   // One wind for the whole page: a light breeze and a gust every few seconds; scrolling stirs it too.
+  const PACE = 0.75; // the tempo of the wind and of the plants: 1 = as fast as the springs would go
   const wind = { t: 0, at: 0, gusts: [], next: 0.2, strength: 0, stir: 0 };
   const bump = (u) => Math.exp(-u * u * (u > 0 ? 2.6 : 0.9)); // steep front, long tail
   function blow(now) {
-    const dt = clamp((now - wind.at) / 1000, 0, 0.06); if (!dt) return; wind.at = now;
+    const dt = clamp((now - wind.at) / 1000, 0, 0.06) * PACE; if (!dt) return; wind.at = now;
     wind.t += dt; wind.next -= dt; wind.stir *= Math.exp(-dt * 2.2);
     if (wind.next <= 0) { wind.gusts.push({ x: -0.35, a: 0.95 + Math.random() * 0.45, v: 0.55 + Math.random() * 0.2, w: 0.34 + Math.random() * 0.12 }); wind.next = 3.4 + Math.random() * 2.4; }
     let s = 0;
@@ -128,7 +129,7 @@
   const windAt = (x) => {
     const t = wind.t; let b = 0.2 + 0.13 * Math.sin(x * 5.1 - t * 1.15) + 0.09 * Math.sin(x * 11.7 - t * 2.1 + 1.3);
     wind.gusts.forEach((g) => { b += g.a * bump((x - g.x) / g.w); });
-    return (b + wind.stir) * Math.min(1, t / 1.1); // it rises from a calm: the first frame is the painting as it is
+    return (b + wind.stir) * Math.min(1, t / 1.8); // it rises from a calm: the first frame is the painting as it is
   };
   let sy = W.scrollY, st = 0;
   W.addEventListener('scroll', () => {
@@ -166,7 +167,7 @@
     return {
       out: o,
       step: (dt) => {
-        const n = Math.max(1, Math.ceil(dt / 0.012)), h = dt / n;
+        const n = Math.max(1, Math.ceil(dt / 0.0065)), h = dt / n; // the same step on a 60, 90 or 120 Hz screen: a longer one makes the stems tremble
         for (let s = 0; s < n; s++) for (let i = 0; i < N; i++) {
           const link = (a[i ? i - 1 : 0] + a[i < N - 1 ? i + 1 : i] - 2 * a[i]) * 620; // neighbours lean together: no petal is torn between two stems
           v[i] += (k[i] * (windAt(i / (N - 1)) - a[i]) + link - c[i] * v[i]) * h; a[i] = clamp(a[i] + v[i] * h, -0.7, 1.7);
@@ -209,7 +210,7 @@
       tick: (now, dt) => {
         if (!tx || !g || g.dead) return false;
         if (!wind.at) wind.at = now;
-        blow(now); t += dt; grass.step(dt);
+        blow(now); t += dt * PACE; grass.step(dt * PACE);
         if (!view || view.w !== move.clientWidth || view.h !== move.clientHeight) frame();
         size(cv, view.w, view.h, view.w < 700 ? 1.75 : 1.5, 2.2e6);
         const gl = g.gl, u = P.u;

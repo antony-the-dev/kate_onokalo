@@ -89,12 +89,12 @@
   #top .art canvas { opacity: 0; transition: opacity .7s ease; pointer-events: none; }
   #top[data-live="on"] .art canvas { opacity: 1; }
   /* the camera settles from the very first paint (no script needed); the wind takes over inside the same moving box */
-  #top .art { animation: skyIn 11s cubic-bezier(.3,.36,.4,1) both; }
+  #top .art { animation: skyIn 14s cubic-bezier(.3,.36,.4,1) both; }
   @keyframes skyIn { to { transform: none; } }
   #top[data-live="css"] .art img { animation: skySway 15s ease-in-out infinite alternate; }
   @keyframes skySway { to { scale: 1.1; translate: -1.6% -1.2%; } }
   #top .sun { background: radial-gradient(38% 46% at 50% 56%, rgba(255,251,214,.5), rgba(255,251,214,.2) 52%, transparent); transform: translateX(-90%); pointer-events: none; }
-  #top .sun { animation: skySun 5.5s 1s cubic-bezier(.35,.1,.5,1) both; }
+  #top .sun { animation: skySun 7s 1s cubic-bezier(.35,.1,.5,1) both; }
   @keyframes skySun { to { transform: translateX(95%); } }
   #top .veil { pointer-events: none; background: radial-gradient(46% 40% at 22% 27%, rgba(244,244,226,.78), rgba(244,244,226,.46) 45%, transparent), linear-gradient(rgba(243,243,228,.9), rgba(243,243,228,.5) 60px, transparent 150px); }
   #top .txt { position: relative; box-sizing: border-box; height: 100%; max-width: 1680px; margin: 0 auto; padding: clamp(104px, 15vh, 170px) clamp(18px, 4vw, 52px) clamp(52px, 8.4vh, 88px); display: flex; flex-direction: column; justify-content: space-between; pointer-events: none; }
