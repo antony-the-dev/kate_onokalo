@@ -209,14 +209,6 @@ const NEW_TITLE = { paintings: "Нова картина", postcards: "Нова �
 const PHOTO_ONLY = ["projects", "workshops"];
 const photoOnly = (c) => PHOTO_ONLY.includes(c);
 
-// English names of the original built-in halls (used when a hall has no English name in the «Зали» tab).
-const HALLS = {
-  "Зала I · Абстракція": "Hall I · Abstraction",
-  "Зала II · Квіти й поля": "Hall II · Flowers & Fields",
-  "Зала III · Україна": "Hall III · Ukraine",
-  "Зала IV · Поп-образи": "Hall IV · Pop & Characters"
-};
-
 let sb = null;
 let cat = "paintings";
 let editingId = null;
@@ -252,11 +244,10 @@ function ofCat(c) { return rows.filter(x => (x.cat || "paintings") === c).sort(b
 function nextOrder(c) { return ofCat(c).reduce((m, d) => Math.max(m, d.sort_order || 0), 0) + 1; }
 
 // ---------- Photos ----------
-// Every upload is stored as "<id>/<stamp>-<w>x<h>-full.<ext>" plus a "-thumb" copy (800px) for grids.
-// A fresh name per upload means no overwrite conflicts and no stale caches; the site reads the size from the name.
+// Every upload is stored as "<id>/<stamp>-<w>x<h>-full.<ext>" plus a "-thumb" copy (800px): a fresh name each time, so
+// caches never go stale, and the site reads the size from the name.
 
 function thumbOf(url) { return String(url || "").replace(/-full\.(webp|jpe?g)(?=$|\?)/i, "-thumb.$1"); }
-function isOptimized(url) { return /-\d+x\d+-full\.(webp|jpe?g)(?=$|\?)/i.test(String(url || "")); }
 
 function loadImage(blob) {
   return new Promise((resolve, reject) => {
@@ -272,7 +263,7 @@ function canvasBlob(canvas, type, quality) {
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
-// Safari cannot encode WebP (toBlob silently returns PNG), so fall back to JPEG there.
+// Safari cannot encode WebP (toBlob silently returns PNG): JPEG there.
 async function encodeImage(img, max) {
   const iw = img.naturalWidth, ih = img.naturalHeight;
   const scale = Math.min(1, max / Math.max(iw, ih));
@@ -323,11 +314,7 @@ function urlPaths(url) {
   return /-full\.(webp|jpe?g)$/i.test(p) ? [p, p.replace(/-full\.(webp|jpe?g)$/i, "-thumb.$1")] : [p];
 }
 
-function storagePaths(id, url) {
-  return [...new Set([id + "/full.webp", ...urlPaths(url)])];
-}
-
-// One-off maintenance (admin.html?tools): delete bucket files no item points to any more.
+// admin.html?tools: delete files no item points to any more.
 async function cleanupStorage() {
   if (busy) return;
   if (!(await requireAuth())) return;
@@ -418,7 +405,7 @@ async function saveItem() {
       sort_order: sort, price: isNaN(price) ? 0 : price,
       year: $("#edYear").value.trim(), img, hidden: $("#edHidden").checked,
       title: titleUa, title_en: titleEn,
-      hall: hallUa, hall_en: hallUa ? ((hallRow && hallRow.name_en) || HALLS[hallUa] || hallUa) : "",
+      hall: hallUa, hall_en: hallUa ? ((hallRow && hallRow.name_en) || hallUa) : "",
       size: sizeUa, size_en: sizeUa, tech: techUa, tech_en: techEn || techUa,
       description: descUa, description_en: descEn || descUa
     });
@@ -427,7 +414,7 @@ async function saveItem() {
       const alive = await sessionAlive();
       throw new Error("Збереження в базу: " + error.message + (alive ? "" : " — ви не увійшли"));
     }
-    if (file && oldImg && oldImg !== img) await removeFiles(storagePaths(id, oldImg));
+    if (file && oldImg && oldImg !== img) await removeFiles(urlPaths(oldImg));
     toast(prev && (prev.cat || "paintings") !== icat ? "Збережено й перенесено в інший розділ" : "Збережено");
     closeEditor();
     await load();
@@ -439,7 +426,7 @@ async function saveItem() {
 }
 
 async function deleteItem(d) {
-  const err = await removeFiles(storagePaths(d.id, d.img));
+  const err = await removeFiles(urlPaths(d.img));
   const { error } = await sb.from("items").delete().eq("id", d.id);
   if (error) throw error;
   toast("Видалено" + (err ? " (фото не стерлося: " + (err.message || "помилка") + ")" : ""));
@@ -458,7 +445,7 @@ async function addPhotos(files, c) {
     try {
       const img = await uploadPhoto(id, f);
       const { error } = await sb.from("items").upsert(Object.assign(blankRow(id, c), { img, sort_order: order++ }), { onConflict: "id" });
-      if (error) { await removeFiles(storagePaths(id, img)); throw error; }
+      if (error) { await removeFiles(urlPaths(img)); throw error; }
       done++;
     } catch (e) {
       console.error(e);
@@ -471,12 +458,12 @@ async function addPhotos(files, c) {
   await load();
 }
 
-// «Продано» / «Резерв» for paintings live in settings.status = {"<item id>": "sold" | "reserved"} (no table change needed).
+// «Продано» / «Резерв»: settings.status = {"<item id>": "sold" | "reserved"}.
 const STATUSES = [["", "В наявності"], ["reserved", "Резерв"], ["sold", "Продано"]];
 function statusMap() {
   try { const m = JSON.parse(settings.status || "{}"); return m && typeof m === "object" ? m : {}; } catch (e) { return {}; }
 }
-// The site shows «Нове» for 14 days after a painting is added (counted from 2026-10-04, when the badge appeared).
+// The site shows «Нове» for 14 days; the first catalogue (before 2026-10-04) never counts as new.
 function isNewWork(d) {
   const t = Date.parse(d.created_at || "");
   return t >= Date.parse("2026-10-04T17:00:00Z") && Date.now() - t < 14 * 864e5 && !statusMap()[d.id];
@@ -641,7 +628,6 @@ function render() {
 
 const SETTINGS_NOTE = '<p class="note">Це поле запрацює після разового налаштування бази — напишіть Антону, він увімкне.</p>';
 
-// Re-rendering the tab (token refresh, reload after saving an item) must not wipe text being typed.
 // ---------- «Інструкція»: ІНСТРУКЦІЯ-ДЛЯ-КАТЕРИНИ.md (one text for the repo and the admin) as an accordion ----------
 
 let helpHtml = "";
@@ -710,6 +696,7 @@ function fillHelp(el) {
     .catch(() => { const l = $("#helpList"); if (l) l.innerHTML = '<p class="note">Не вдалося завантажити інструкцію — онови сторінку.</p>'; });
 }
 
+// Re-rendering the tab (token refresh, reload after saving an item) must not wipe text being typed.
 function renderExtra() {
   const el = $("#extra");
   const typed = {};
@@ -758,9 +745,8 @@ function fillPage(el) {
   loadTexts();
 }
 
-// The list of texts is read from the live index.html (every element with data-en), so it never goes stale.
-// Texts are grouped by where they stand on the page and labelled by what they are (menu item, title, small
-// label, text), so a paragraph doesn't end up in a menu item or a small label.
+// The texts are read from the live index.html (every element with data-en), grouped by place and labelled by what they
+// are, so that a paragraph does not end up in a menu item or a small label.
 const TEXT_PLACES = {
   top: "Головний екран", say: "Фраза під головним екраном", halls: "Зали", paper: "Листівки", boxes: "Брендована продукція", projects: "Реалізовані проєкти",
   about: "Про мене", interior: "В інтер'єрі", order: "На замовлення", workshops: "Майстер-класи",
@@ -768,14 +754,13 @@ const TEXT_PLACES = {
 };
 let textItems = [];
 
-// Same rule as index.html → textKey().
+// The same rule as textKey() in index.html.
 function textKey(n, ua) {
   return n.getAttribute("data-key") || ((n.closest(".dc-nav, .dc-mmenu") ? "menu:" : "") + ua);
 }
 
 function textPlace(n) {
   if (n.closest(".dc-nav, .dc-mmenu")) return "Меню";
-  if (n.closest(".dc-ribbon")) return "Стрічка над меню";
   if (n.closest("header")) return "Шапка";
   const sec = n.closest("section[id]");
   if (sec) return TEXT_PLACES[sec.id] || sec.id;
@@ -783,10 +768,9 @@ function textPlace(n) {
 }
 
 function textRole(n) {
-  const tag = n.tagName.toLowerCase(), st = n.getAttribute("style") || "";
+  const tag = n.tagName.toLowerCase();
   if (n.closest(".dc-nav, .dc-mmenu")) return "пункт меню";
   if (tag === "h1" || tag === "h2") return "заголовок";
-  if (/uppercase/.test(st)) return "дрібний підпис великими літерами";
   if (tag === "p") return "текст";
   if (tag === "a" || tag === "button") return "кнопка / посилання";
   return "підзаголовок";
@@ -832,7 +816,7 @@ async function loadTexts() {
   box.querySelectorAll("[data-save]").forEach((b) => b.addEventListener("click", () => {
     const row = b.closest(".txt"), it = items[Number(b.dataset.save)];
     const ua = row.querySelector("[data-ua]").value.trim(), en = row.querySelector("[data-en]").value.trim();
-    // a whole paragraph pasted into a menu item or a small label breaks the page — ask first
+    // a whole paragraph in a menu item or a small label breaks the page: ask first
     const long = (v) => v.length > Math.max(60, it.ua.length * 3);
     if (it.ua.length <= 40 && (long(ua) || long(en)) && !confirm("Це поле — «" + it.ua + "» (" + it.place + ", " + it.role + "). Новий текст значно довший — точно сюди?\n\nДовгий текст пишіть у поле «текст» потрібного розділу.")) return;
     saveText(it.key, ua, en);
@@ -859,7 +843,7 @@ async function saveText(key, newUa, newEn) {
   if (!(await requireAuth())) return;
   const edits = textEdits();
   if (newUa || newEn) edits[key] = { ua: newUa, en: newEn }; else delete edits[key];
-  // drop edits of texts that are no longer on the page (they never show anywhere)
+  // drop edits of texts that are no longer on the page
   if (textItems.length) { const live = new Set(textItems.map(t => t.key)); Object.keys(edits).forEach((k) => { if (!live.has(k)) delete edits[k]; }); }
   const value = JSON.stringify(edits);
   const { error } = await sb.from("settings").upsert([{ key: "texts", value }], { onConflict: "key" });
@@ -922,7 +906,7 @@ function fillExtra(el) {
     </div>`;
     $("#stWsSave").addEventListener("click", () => saveSettings({ workshops_intro: $("#stWs").value.trim(), workshops_intro_en: $("#stWsEn").value.trim() }));
   } else if (cat === "boxes") {
-    // the site shows this section only when settings.boxes_on === "1" (hidden by default since 2026-10-04)
+    // the site shows this section only when settings.boxes_on === "1"
     const on = settings.boxes_on === "1";
     el.innerHTML = `<div class="card">
       <h2>Розділ на сайті</h2>
@@ -934,7 +918,6 @@ function fillExtra(el) {
     </div>`;
     $("#boxesToggle").addEventListener("click", () => saveSettings({ boxes_on: on ? "0" : "1" }));
   } else if (cat === "settings") {
-    const legacy = rows.filter(r => r.img && !isOptimized(r.img));
     el.innerHTML = `<div class="card">
       <h2>Магазин на Etsy</h2>
       <p class="muted" style="margin-bottom:14px;">Посилання з'явиться в «Контактах» і в кошику з підписом «замовлення з-за кордону». Порожнє поле — Etsy не показується.</p>
@@ -942,7 +925,6 @@ function fillExtra(el) {
       <label style="margin-top:12px;">Посилання<input id="stEtsy" type="url" placeholder="https://www.etsy.com/shop/…" value="${esc(settings.etsy_url)}"></label>
       <button class="btn btn-dark" id="stEtsySave" ${settingsOk ? "" : "disabled"}>Зберегти</button>
     </div>
-    <div id="enImport"></div>
     <div class="card">
       <h2>Пароль до адмінки</h2>
       <p class="muted" style="margin-bottom:14px;">Придумайте свій пароль (мінімум 8 символів). Після зміни входьте вже з новим.</p>
@@ -952,12 +934,6 @@ function fillExtra(el) {
       </div>
       <button class="btn btn-dark" id="pwSave">Змінити пароль</button>
     </div>
-    ${legacy.length ? `<div class="card">
-      <h2>Оптимізація фото</h2>
-      <p class="muted" style="margin-bottom:14px;">Фото, завантажені раніше, важать по 1–3 МБ і гальмують сайт на телефонах. Кнопка перестисне їх (${legacy.length} шт.) — займе кілька хвилин, сторінку не закривайте. Краще робити з комп'ютера.</p>
-      <button class="btn btn-dark" id="optBtn">Перестиснути ${legacy.length} фото</button>
-      <p class="muted" id="optLog" style="margin-top:10px;"></p>
-    </div>` : ""}
     ${TOOLS ? `<div class="card">
       <h2>Сховище фото</h2>
       <p class="muted" style="margin-bottom:14px;">Шукає у сховищі файли, на які вже не посилається жодна робота (старі версії фото, видалені роботи), і прибирає їх.</p>
@@ -970,9 +946,7 @@ function fillExtra(el) {
       saveSettings({ etsy_url: v });
     });
     $("#pwSave").addEventListener("click", changePassword);
-    if ($("#optBtn")) $("#optBtn").addEventListener("click", optimizeLegacy);
     if ($("#cleanBtn")) $("#cleanBtn").addEventListener("click", cleanupStorage);
-    fillEnImport();
   } else {
     el.innerHTML = "";
   }
@@ -989,79 +963,6 @@ async function changePassword() {
   toast("Пароль змінено");
 }
 
-// ---------- One-off: English translations prepared in en-import.json (items / halls / settings / page texts) ----------
-// The card shows only while something in the file differs from the database, so it disappears once applied.
-
-let enImport = null;
-const diffOf = (cur, want) => Object.fromEntries(Object.entries(want).filter(([k, v]) => String(cur[k] || "") !== v));
-
-function enPending(data) {
-  let n = 0;
-  Object.entries(data.items || {}).forEach(([id, f]) => { const r = rows.find((x) => x.id === id); if (r && Object.keys(diffOf(r, f)).length) n++; });
-  Object.entries(data.halls || {}).forEach(([name, f]) => { const h = halls.find((x) => x.name === name); if (h && Object.keys(diffOf(h, f)).length) n++; });
-  Object.entries(data.settings || {}).forEach(([k, v]) => { if ((settings[k] || "") !== v) n++; });
-  let texts = {};
-  try { texts = JSON.parse(settings.texts || "{}") || {}; } catch (e) {}
-  Object.entries(data.texts || {}).forEach(([k, en]) => { if (((texts[k] || {}).en || "") !== en) n++; });
-  return n;
-}
-
-async function fillEnImport() {
-  const box = $("#enImport");
-  if (!box) return;
-  if (!enImport) {
-    try { const r = await fetch("en-import.json?v=" + Date.now()); enImport = r.ok ? await r.json() : {}; } catch (e) { enImport = {}; }
-  }
-  const n = settingsOk ? enPending(enImport) : 0;
-  if (!n || !$("#enImport")) { box.innerHTML = ""; return; }
-  box.innerHTML = `<div class="card">
-      <h2>Англійська версія сайту</h2>
-      <p class="muted" style="margin-bottom:14px;">Готові переклади англійською: назви, техніка й описи робіт, описи зал, тексти «Реалізованих проєктів», «Майстер-класів» і змінені тексти сторінки (${n} шт.). Один клік — і англійська версія сайту стане повністю англійською. Далі все редагується як звичайно.</p>
-      <button class="btn btn-dark" id="enImportBtn">Додати англійські переклади</button>
-    </div>`;
-  $("#enImportBtn").addEventListener("click", applyEnImport);
-}
-
-async function applyEnImport() {
-  if (busy || !enImport) return;
-  if (!(await requireAuth())) return;
-  busy = true;
-  const btn = $("#enImportBtn");
-  if (btn) btn.disabled = true;
-  try {
-    for (const [id, f] of Object.entries(enImport.items || {})) {
-      const r = rows.find((x) => x.id === id), upd = r ? diffOf(r, f) : {};
-      if (!Object.keys(upd).length) continue;
-      const { error } = await sb.from("items").update(upd).eq("id", id);
-      if (error) throw error;
-    }
-    for (const [name, f] of Object.entries(enImport.halls || {})) {
-      const h = halls.find((x) => x.name === name), upd = h ? diffOf(h, f) : {};
-      if (!Object.keys(upd).length) continue;
-      const { error } = await sb.from("halls").update(upd).eq("id", h.id);
-      if (error) throw error;
-      if (upd.name_en) await sb.from("items").update({ hall_en: upd.name_en }).eq("hall", name);
-    }
-    const s = {};
-    Object.entries(enImport.settings || {}).forEach(([k, v]) => { if ((settings[k] || "") !== v) s[k] = v; });
-    let texts = {};
-    try { texts = JSON.parse(settings.texts || "{}") || {}; } catch (e) {}
-    let changed = false;
-    Object.entries(enImport.texts || {}).forEach(([k, en]) => {
-      const cur = texts[k] || {};
-      if ((cur.en || "") !== en) { texts[k] = { ua: cur.ua || "", en }; changed = true; }
-    });
-    if (changed) s.texts = JSON.stringify(texts);
-    busy = false;
-    if (Object.keys(s).length) await saveSettings(s);
-    else { toast("Збережено"); await load(); }
-  } catch (e) {
-    busy = false;
-    if (btn) btn.disabled = false;
-    toast("Помилка: " + (e.message || e));
-  }
-}
-
 async function saveSettings(obj) {
   if (!(await requireAuth())) return;
   const payload = Object.keys(obj).map((k) => ({ key: k, value: obj[k] }));
@@ -1069,36 +970,6 @@ async function saveSettings(obj) {
   if (error) { toast("Помилка: " + error.message); return; }
   $("#extra").dataset.saved = "1";
   toast("Збережено");
-  await load();
-}
-
-async function optimizeLegacy() {
-  if (busy) return;
-  if (!(await requireAuth())) return;
-  const legacy = rows.filter(r => r.img && !isOptimized(r.img));
-  if (!legacy.length) return;
-  busy = true;
-  $("#optBtn").disabled = true;
-  const log = $("#optLog");
-  let done = 0, failed = 0;
-  for (const r of legacy) {
-    log.textContent = "Обробляю " + (done + failed + 1) + " з " + legacy.length + ": " + (r.title || "фото") + "…";
-    try {
-      const res = await fetch(r.img, { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      const img = await uploadPhoto(r.id, await res.blob());
-      const { error } = await sb.from("items").update({ img }).eq("id", r.id);
-      if (error) { await removeFiles(storagePaths(r.id, img)); throw error; }
-      await removeFiles(storagePaths(r.id, r.img));
-      done++;
-    } catch (e) {
-      console.error(r.id, e);
-      failed++;
-    }
-  }
-  busy = false;
-  log.textContent = "Готово: " + done + (failed ? " · не вдалося: " + failed + " (спробуйте ще раз)" : "");
-  toast("Фото оптимізовано: " + done);
   await load();
 }
 

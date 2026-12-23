@@ -5,5 +5,4 @@ exclude:
   - DESIGN.md
   - ПЛАН.md
   - ДОКУМЕНТАЦІЯ.md
-  - en-import.json
   - _config.yml

@@ -1,8 +1,7 @@
-// Re-downloads the self-hosted JS libraries into vendor/ from npm, so the site loads nothing from public CDNs
-// (visitor IPs stay off unpkg/jsdelivr, and a CDN outage can't take the site down):
+// Re-downloads the self-hosted JS libraries into vendor/ from npm (the site loads nothing from public CDNs):
 //   · React 18.3.1 UMD — must be byte-identical to what support.js expects (checked against its SRI hashes);
 //     support.js skips its own unpkg download when window.React / window.ReactDOM already exist;
-//   · @supabase/supabase-js UMD (window.supabase) — realtime on the site, everything in the admin.
+//   · @supabase/supabase-js UMD (window.supabase) — the admin only; the site talks to Supabase with fetch and a WebSocket.
 // Run from the repo root:  node .github/scripts/fetch-vendor.mjs [supabase-js version]
 import fs from 'node:fs/promises';
 import os from 'node:os';

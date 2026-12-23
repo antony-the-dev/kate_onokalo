@@ -1,20 +1,13 @@
-// Pages and data for search engines and link previews. Crawlers (Google, Telegram, Viber, Facebook…) get plain
-// HTML — GitHub Pages serves only static files and the site itself is drawn by JS — so this script writes:
-//  · w/<id>.html — a real page for every visible painting: photo, title, hall, technique · size · year,
-//    description, price, «Замовити в Telegram», more works; canonical + JSON-LD (Product/VisualArtwork + Offer,
-//    breadcrumbs) + Open Graph with a 1200×630 w/<id>.jpg of the painting on the cream wall (link previews).
-//    Pages of hidden/deleted works are removed (404.html sends old links to the site).
-//  · index.html, between <!-- ko:snapshot --> markers: a JSON snapshot of the catalogue — the site shows it at once
-//    and then refreshes from Supabase; between <!-- ko:catalog --> markers: «Усі роботи», a plain list of every
-//    work linking to its page (in the contact section) — readable without JS.
-//  · en/w/<id>.html — the same page in English (title_en / tech_en / description_en, hall name_en), hreflang pairs.
-//  · sitemap.xml — the site (UA + ?lang=en), info pages and every work page in both languages (with its image).
-//  · w/products.xml — Google Merchant Center feed (free «Shopping» listings): every visible painting with a price
-//    and a photo, linked to its w/<id>.html page. Sold works drop out, reserved ones become out of stock.
-// Nothing is rewritten when nothing changed. Run by .github/workflows/work-previews.yml (needs `sharp`).
-// Local test without Supabase (in a copy of the repo — it rewrites index.html and sitemap.xml in place):
+// Pages and data for search engines and link previews: crawlers get plain HTML, while the site itself is drawn by JS.
+// Run by .github/workflows/work-previews.yml (needs `sharp`); nothing is rewritten when nothing changed. Writes:
+//  · w/<id>.html, en/w/<id>.html — a page for every visible painting (JSON-LD, Open Graph, hreflang pairs) and
+//    w/<id>.jpg, its 1200×630 link preview; pages of hidden and deleted works are removed (404.html takes old links);
+//  · index.html — the catalogue as JSON between the <!-- ko:snapshot --> markers (the site shows it at once, then
+//    refreshes from Supabase) and «Усі роботи», a plain list of links, between the <!-- ko:catalog --> markers;
+//  · sitemap.xml and w/products.xml, the Google Merchant Center feed.
+// Local test without Supabase, in a copy of the repo (files are rewritten in place):
 //   PREVIEW_ITEMS=data.json node .github/scripts/work-previews.mjs
-//   (data.json: {items, halls, settings} or just the items array; img may be a path relative to the repo root)
+//   data.json: {items, halls, settings} or just the items array; img may be a path relative to the repo root.
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -49,7 +42,6 @@ const translit = (s) => String(s || '').toLowerCase().split('').map(c => (TR[c] 
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);
 const thumbOf = (url) => String(url || '').replace(/-full\.(webp|jpe?g)(?=$|\?)/i, '-thumb.$1');
 const dims = (url) => { const m = String(url || '').match(/-(\d{2,5})x(\d{2,5})-(?:full|thumb)\./); return m ? { w: +m[1], h: +m[2] } : null; };
-const rel = (src) => (/^https?:\/\//.test(src) ? src : '../' + src); // local test images live next to the site
 
 // The public address comes from index.html's og:url (a custom domain only needs changing there); Telegram from its JSON-LD.
 const index = await read('index.html');
@@ -217,7 +209,7 @@ function page(it, v, group, more, moreTitle, lang = 'uk') {
   const L = T[lang];
   const up = lang === 'en' ? '../../' : '../';          // en/w/<id>.html sits one level deeper than w/<id>.html
   const home = lang === 'en' ? up + '?lang=en' : up;    // the gallery in the same language
-  const relL = (src) => (/^https?:\/\//.test(src) ? src : up + src);
+  const relL = (src) => (/^https?:\/\//.test(src) ? src : up + src); // a local test image has a path from the root
   const id = String(it.id);
   const title = loc(it, 'title', lang) || titleOf(it);
   const titleUa = titleOf(it);
@@ -350,7 +342,7 @@ await fs.mkdir(OUT, { recursive: true });
 await fs.mkdir(OUT_EN, { recursive: true });
 let manifest = {};
 try { manifest = JSON.parse(await fs.readFile(MANIFEST, 'utf8')); } catch (e) {}
-const old = manifest.works || Object.fromEntries(Object.entries(manifest).map(([k, v]) => [k, typeof v === 'string' ? { v } : v]));
+const old = manifest.works || {};
 const next = {};
 let rendered = 0, pages = 0, failed = 0;
 for (const it of works) {

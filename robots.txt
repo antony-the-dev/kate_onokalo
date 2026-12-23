@@ -1,4 +1,3 @@
-# Crawlers read robots.txt only at a domain root — this file takes effect once the site has its own domain.
 User-agent: *
 Allow: /
 
