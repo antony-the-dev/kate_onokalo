@@ -38,7 +38,7 @@ const fmtSize = (s) => {
   if (/^\d+(?:[.,]\d+)?(?: × \d+(?:[.,]\d+)?)+$/.test(t)) t += ' см';
   return t;
 };
-const money = (n) => n.toLocaleString('uk-UA').replace(/,/g, ' ') + ' ₴';
+const money = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + ' ₴';
 const TR = { а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 'ie', ж: 'zh', з: 'z', и: 'y', і: 'i', ї: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ь: '', ю: 'iu', я: 'ia', ы: 'y', э: 'e', ё: 'io', ъ: '' };
 const translit = (s) => String(s || '').toLowerCase().split('').map(c => (TR[c] !== undefined ? TR[c] : c)).join('')
   .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48);

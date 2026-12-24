@@ -28,6 +28,8 @@ Static files on GitHub Pages (branch `main`, domain in `CNAME`), no build step. 
 - Everything else is the `<x-dc>` template and `class Component extends DCLogic` in `<script type="text/x-dc" data-dc-script>`; `renderVals()` returns the `{{ binding }}` values. Tags: `<helmet>` (styles, hoisted into `<head>`), `<sc-if value="{{ x }}">`, `<sc-for list="{{ arr }}" as="it">`, the `style-hover` attribute.
 - In every `<img>` of the template `loading="lazy"` comes first and `src` last (after `sizes` and `srcset`): React sets the attributes as they are written and Safari starts the download at `src`. The other way round an iPhone loads every photo of the page before the first scroll.
 - Scripts are `defer`, in this order: supabase-config, react, react-dom, stage, support. `scene.js` runs right after the first screen.
+- `window.__resources = {}` stands before `support.js`: without this table the runtime downloads the page again and builds all of it a second time. So the template is what the browser's parser made of it: an `<sc-for>` straight inside a `<table>` or a `<select>` would be thrown out of it.
+- `componentDidUpdate` runs at every tap: write to `<html>` there only what has changed, any writing restyles the whole page.
 
 | File | What it is |
 |---|---|

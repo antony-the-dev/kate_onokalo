@@ -127,6 +127,8 @@
 <script src="vendor/react.production.min.js" defer></script>
 <script src="vendor/react-dom.production.min.js" defer></script>
 <script src="stage.js" defer></script>
+<!-- Without this empty table the runtime downloads the page a second time and builds all of it again. -->
+<script>window.__resources = {};</script>
 <script src="support.js" defer></script>
 </head>
 <body>
@@ -1892,8 +1894,8 @@ class Component extends DCLogic {
     document.querySelectorAll('.dc-frame img, .dc-glow img').forEach((im) => { if (im.complete) lit(im); });
   }
 
-  // one cached formatter: toLocaleString() per price costs a slow phone ~50 ms per render
-  money(n) { return (this._nf || (this._nf = new Intl.NumberFormat('uk-UA'))).format(n).replace(/,/g, ' ') + ' ₴'; }
+  // by hand: Intl costs a slow phone 50 ms at the start
+  money(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + ' ₴'; }
   priceText(n) { return n > 0 ? this.money(n) : this.L.onRequest; }
 
   // A painting's page w/<id>.html (404.html covers works added since the last build). Local previews have no such pages
@@ -2438,11 +2440,13 @@ class Component extends DCLogic {
     return el.getAttribute('data-key') || ((el.closest('.dc-nav, .dc-mmenu') ? 'menu:' : '') + ua);
   }
 
-  // <head> in the visitor's language (?lang=en is its own page for search engines).
+  // <html lang> and <head> in the visitor's language (?lang=en is its own page for search engines). Only when it changes:
+  // writing `lang`, even the same one, restyles the whole page.
   applyHead(en) {
     if (this._headLang === en) return;
     this._headLang = en;
     const d = document, meta = (sel) => d.querySelector(sel);
+    d.documentElement.lang = en ? 'en' : 'uk';
     if (!this._headUa) this._headUa = { title: d.title, desc: (meta('meta[name="description"]') || {}).content || '', canon: (meta('link[rel="canonical"]') || {}).href || '' };
     const ua = this._headUa;
     d.title = en ? 'Kateryna Onokalo — abstract paintings, original art and commissions' : ua.title;
@@ -2478,7 +2482,6 @@ class Component extends DCLogic {
       say(x.parentElement.querySelector('b'), this.hallText(g, this.state.lang).t);
     });
     const edits = this.textEdits();
-    document.documentElement.lang = en ? 'en' : 'uk';
     document.querySelectorAll('[data-en]').forEach(el => { // the first screen stands outside the component
       if (!el.hasAttribute('data-ua')) el.setAttribute('data-ua', el.textContent);
       const ua = el.getAttribute('data-ua'), o = edits[this.textKey(el, ua)] || {};

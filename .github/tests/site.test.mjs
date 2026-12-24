@@ -324,6 +324,21 @@ run('the menu of a phone opens a hall and a section, Back closes it', async (bas
   assert.equal(page.url(), base.url, 'Back stays on the site');
 });
 
+// ---------- no work done twice ----------
+run('the page is downloaded once, a tap does not restyle all of it', async (base) => {
+  const page = await base.visit('', PHONE), times = [];
+  page.on('request', (r) => { if (r.url() === base.url) times.push(r.resourceType()); });
+  await page.reload(); await page.waitForSelector('#halls .s-plate, #halls .dc-hang', { state: 'attached' }); await page.waitForTimeout(500);
+  assert.deepEqual(times, ['document']);
+  // every writing of <html lang> restyles the page, that of the same value too
+  await page.evaluate(() => { window.written = 0; new MutationObserver((l) => { window.written += l.length; }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); });
+  const written = () => page.evaluate(() => window.written);
+  await goHall(page, 'Море'); await hallCard(page, 'Ранок').locator('[data-art]').click(); await card(page).waitFor(); await page.goBack(); await until('the card closed', async () => !(await card(page).count()));
+  assert.equal(await written(), 0);
+  await page.locator('.dc-hright button').first().click(); await until('English', () => page.evaluate(() => document.documentElement.lang === 'en'));
+  assert.equal(await written(), 1);
+});
+
 run('a visitor who asked for less motion gets still pictures', async (base) => {
   const page = await base.visit('', { ...DESK, reducedMotion: 'reduce' });
   await page.waitForTimeout(500);
