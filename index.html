@@ -908,25 +908,25 @@
         <button class="dc-burger k-menu-2" onClick="{{ closeMenu }}" aria-label="Закрити меню">✕</button>
       </div>
       <nav class="k-menu-3" aria-label="Меню" data-en-label="Menu">
-        <a class="k-menu-4" href="#about" onClick="{{ closeMenu }}" data-en="About" style-hover="color: #B4501C;">Про мене</a>
-        <a class="k-menu-5" href="#halls" onClick="{{ closeMenu }}" data-en="Halls" style-hover="color: #B4501C;">Зали</a>
+        <a class="k-menu-4" href="#about" data-en="About" style-hover="color: #B4501C;">Про мене</a>
+        <a class="k-menu-5" href="#halls" data-en="Halls" style-hover="color: #B4501C;">Зали</a>
         <div class="k-menu-6">
           <sc-for list="{{ hallNav }}" as="h">
-            <a class="k-menu-7" href="{{ h.href }}" onClick="{{ closeMenu }}" style-hover="color: #B4501C;"><span class="k-menu-8">{{ h.num }}</span><span>{{ h.title }}</span></a>
+            <a class="k-menu-7" href="{{ h.href }}" style-hover="color: #B4501C;"><span class="k-menu-8">{{ h.num }}</span><span>{{ h.title }}</span></a>
           </sc-for>
         </div>
-        <a class="k-menu-4" href="#order" onClick="{{ closeMenu }}" data-en="Commission" style-hover="color: #B4501C;">На замовлення</a>
+        <a class="k-menu-4" href="#order" data-en="Commission" style-hover="color: #B4501C;">На замовлення</a>
         <sc-if value="{{ hasPaper }}">
-          <a class="k-menu-4" href="#paper" onClick="{{ closeMenu }}" data-en="Postcards &amp; posters" style-hover="color: #B4501C;">Листівки та постери</a>
+          <a class="k-menu-4" href="#paper" data-en="Postcards &amp; posters" style-hover="color: #B4501C;">Листівки та постери</a>
         </sc-if>
         <sc-if value="{{ hasBoxes }}">
-          <a class="k-menu-4" href="#boxes" onClick="{{ closeMenu }}" data-en="Branded goods" style-hover="color: #B4501C;">Брендована продукція</a>
+          <a class="k-menu-4" href="#boxes" data-en="Branded goods" style-hover="color: #B4501C;">Брендована продукція</a>
         </sc-if>
-        <a class="k-menu-4" href="#workshops" onClick="{{ closeMenu }}" data-en="Workshops" style-hover="color: #B4501C;">Майстер-класи</a>
+        <a class="k-menu-4" href="#workshops" data-en="Workshops" style-hover="color: #B4501C;">Майстер-класи</a>
         <sc-if value="{{ hasProjects }}">
-          <a class="k-menu-4" href="#projects" onClick="{{ closeMenu }}" data-en="Completed projects" style-hover="color: #B4501C;">Реалізовані проєкти</a>
+          <a class="k-menu-4" href="#projects" data-en="Completed projects" style-hover="color: #B4501C;">Реалізовані проєкти</a>
         </sc-if>
-        <a class="k-menu-9" href="#contact" onClick="{{ closeMenu }}" data-en="Contact" style-hover="color: #B4501C;">Контакти</a>
+        <a class="k-menu-9" href="#contact" data-en="Contact" style-hover="color: #B4501C;">Контакти</a>
         <a href="{{ tgLink }}" target="_blank" rel="noopener" class="dc-mtg" data-en="Write in Telegram">Написати в Telegram</a>
       </nav>
     </div>
@@ -1669,7 +1669,7 @@ class Component extends DCLogic {
   get instaUrl() { return 'https://www.instagram.com/' + this.insta.replace('@', ''); }
   get L() { return this.dict[this.state.lang]; }
 
-  byOrder(a, b) { return (a.order || 0) - (b.order || 0); }
+  byOrder(a, b) { return (a.order || 0) - (b.order || 0) || String(a.id).localeCompare(String(b.id)); }
 
   paints() { return this.state.paints || []; }
   posts() { return this.state.postcards || []; }
@@ -1921,7 +1921,7 @@ class Component extends DCLogic {
           this.rest('settings?select=*').catch(() => null)
         ]);
         this.applyRows(items || []);
-        this.setState({ halls: (halls && halls.length) ? halls : null, settings: settings ? this.applySettings(settings) : this.state.settings, dataMode: 'live' }, () => this.flushHash());
+        this.setState({ halls: (halls && halls.length) ? halls : null, settings: settings ? this.applySettings(settings) : this.state.settings, dataMode: 'live' }, () => this.flushHash(true));
       } catch (e) {
         console.warn('Supabase items:', e);
         if (this.state.dataMode !== 'live') this.setState({ dataMode: 'error' });
@@ -1996,7 +1996,7 @@ class Component extends DCLogic {
       if (!groups.has(key)) groups.set(key, Object.assign({ key, works: [] }, meta));
       return groups.get(key);
     };
-    (this.state.halls || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)).forEach((h) => add(h.name || '', {
+    (this.state.halls || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0) || String(a.id).localeCompare(String(b.id))).forEach((h) => add(h.name || '', {
       num: h.num || '',
       ua: { t: strip(h.name, /^Зала\s+\S+\s*·\s*/) || h.name || '', n: h.note || '' },
       en: { t: strip(h.name_en, /^Hall\s+\S+\s*·\s*/), n: h.note_en || '' }
@@ -2176,11 +2176,12 @@ class Component extends DCLogic {
     else history.pushState(null, '', url);
   }
 
-  flushHash() {
-    const id = this._pendingHash;
+  // The address the page was opened with. A painting newer than the snapshot waits for the live data.
+  flushHash(live) {
+    const id = this._pendingHash, work = !!id && id.indexOf('work-') === 0;
+    if (!id || (work && !live && !this.find(id.slice(5)))) return;
     this._pendingHash = null;
-    if (!id) return;
-    if (id.indexOf('work-') === 0) { this.openWorkHash(id.slice(5)); return; }
+    if (work) { if (location.hash === '#' + id && !this.ovState()) this.openWorkHash(id.slice(5)); return; }
     const target = (id === 'halls' || id.indexOf('hall-') === 0) ? 'halls' : id;
     setTimeout(() => { if (document.getElementById(target)) this.scrollToId(target); }, 60);
   }
@@ -2229,10 +2230,9 @@ class Component extends DCLogic {
       if (q) localStorage.setItem('ko_lang', want);
       if (want === 'en') this.setState({ lang: 'en' });
     } catch (e) {}
-    try {
-      const c = JSON.parse(localStorage.getItem('ko_cart') || '[]');
-      if (Array.isArray(c) && c.length) { this._savedCart = JSON.stringify(c); this.setState({ cart: c.filter(x => typeof x === 'string').slice(0, 60) }); }
-    } catch (e) {}
+    this.syncCart();
+    this.onStorage = () => this.syncCart();
+    window.addEventListener('storage', this.onStorage);
     this.applyLang();
     this.onKey = (e) => {
       if (e.key === 'Escape') { this.setState({ activeId: null, projIdx: null, drawer: false, menuOpen: false }); return; }
@@ -2300,7 +2300,7 @@ class Component extends DCLogic {
     };
     window.addEventListener('popstate', this.onPop);
     this._pendingHash = location.hash ? location.hash.slice(1) : null;
-    this.onVis = () => { if (document.visibilityState === 'visible' && this._reload) this._reload(); };
+    this.onVis = () => { if (document.visibilityState !== 'visible') return; this.syncCart(); if (this._reload) this._reload(); };
     document.addEventListener('visibilitychange', this.onVis);
     this.onWinScroll = () => {
       const s = window.scrollY > 480;
@@ -2325,6 +2325,7 @@ class Component extends DCLogic {
     window.removeEventListener('popstate', this.onPop);
     document.removeEventListener('click', this.onNav);
     if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
+    window.removeEventListener('storage', this.onStorage);
     if (this.onWinScroll) window.removeEventListener('scroll', this.onWinScroll);
     clearTimeout(this._rtTimer);
     window.removeEventListener('resize', this.onResize);
@@ -2336,6 +2337,13 @@ class Component extends DCLogic {
     document.body.style.overflow = '';
   }
 
+  // Open tabs share one cart: each takes over what another has saved.
+  syncCart() {
+    try {
+      const cart = JSON.parse(localStorage.getItem('ko_cart') || '[]').filter(x => typeof x === 'string').slice(0, 60), c = JSON.stringify(cart);
+      if (c !== (this._savedCart || '[]')) { this._savedCart = c; this.setState({ cart }); }
+    } catch (e) {}
+  }
   componentDidUpdate() {
     this.applyLang();
     this.observeHeads();
@@ -2369,7 +2377,7 @@ class Component extends DCLogic {
       this.focusOverlay(ov, prevKey ? JSON.parse(prevKey) : null);
     }
     const c = JSON.stringify(this.state.cart);
-    if (c !== this._savedCart) { this._savedCart = c; try { localStorage.setItem('ko_cart', c); } catch (e) {} }
+    if (c !== (this._savedCart || '[]')) { this._savedCart = c; try { localStorage.setItem('ko_cart', c); } catch (e) {} }
   }
 
   // Kateryna's intro text: the first paragraph as a serif lead, the rest in columns, a short last one as a closing line.
@@ -2439,10 +2447,15 @@ class Component extends DCLogic {
         if (x.getAttribute(attr) !== v) x.setAttribute(attr, v);
       });
     });
-    // «Усі роботи» → the work pages in the visitor's language
+    // «Усі роботи»: names and pages in the visitor's language
+    const say = (x, t) => { if (t && x.textContent !== t) x.textContent = t; }, groups = this.hallGroups();
     r.querySelectorAll('.dc-catalog a[href]').forEach((x) => {
       const hr = x.getAttribute('href'), want = en ? hr.replace(/^w\//, 'en/w/') : hr.replace(/^en\/w\//, 'w/');
       if (want !== hr) x.setAttribute('href', want);
+      const id = hr.replace(/^.*\/|\.html$/g, ''), g = this.groupOf(id, groups);
+      if (!g) return;
+      say(x, this.loc(this.find(id), this.state.lang).t);
+      say(x.parentElement.querySelector('b'), this.hallText(g, this.state.lang).t);
     });
     const edits = this.textEdits();
     document.documentElement.lang = en ? 'en' : 'uk';
@@ -2797,7 +2810,8 @@ class Component extends DCLogic {
       closeCart: () => this.setState({ drawer: false }),
       menuOpen: this.state.menuOpen,
       toggleMenu: () => this.setState({ menuOpen: !this.state.menuOpen }),
-      closeMenu: () => this.setState({ menuOpen: false }),
+      // a link inside the menu closes it in onNav, where its address takes the place of the menu's history step
+      closeMenu: (e) => { if (!e.target.closest('a[href^="#"]')) this.setState({ menuOpen: false }); },
       menuIco: this.state.menuOpen ? '✕' : '☰',
       drawer: this.state.drawer,
       stop: (e) => e.stopPropagation(),
