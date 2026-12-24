@@ -2478,15 +2478,15 @@ class Component extends DCLogic {
         if (x.getAttribute(attr) !== v) x.setAttribute(attr, v);
       });
     });
-    // «Усі роботи»: names and pages in the visitor's language
+    // «Усі роботи»: names and pages (w/ of the works, z/ of the halls) in the visitor's language
     const say = (x, t) => { if (t && x.textContent !== t) x.textContent = t; }, groups = this.hallGroups();
     r.querySelectorAll('.dc-catalog a[href]').forEach((x) => {
-      const hr = x.getAttribute('href'), want = en ? hr.replace(/^w\//, 'en/w/') : hr.replace(/^en\/w\//, 'w/');
+      const hr = x.getAttribute('href'), want = en ? hr.replace(/^(?=[wz]\/)/, 'en/') : hr.replace(/^en\/(?=[wz]\/)/, '');
       if (want !== hr) x.setAttribute('href', want);
       const id = hr.replace(/^.*\/|\.html$/g, ''), g = this.groupOf(id, groups);
       if (!g) return;
       say(x, this.loc(this.find(id), this.state.lang).t);
-      say(x.parentElement.querySelector('b'), this.hallText(g, this.state.lang).t);
+      say(x.parentElement.querySelector('b a') || x.parentElement.querySelector('b'), this.hallText(g, this.state.lang).t);
     });
     const edits = this.textEdits();
     document.querySelectorAll('[data-en]').forEach(el => { // the first screen stands outside the component

@@ -63,7 +63,7 @@ export function catalogue(files, address) {
 // ---------- the servers ----------
 export async function start({ robot = true } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'ko-site-'));
-  fs.cpSync(REPO, dir, { recursive: true, filter: (f) => !/^(\.git|node_modules|w|en\/w|\.github\/(workflows|tests))$/.test(path.relative(REPO, f)) });
+  fs.cpSync(REPO, dir, { recursive: true, filter: (f) => !/^(\.git|node_modules|w|en\/w|z|en\/z|\.github\/(workflows|tests))$/.test(path.relative(REPO, f)) });
   // link previews are not what is checked here: a stand-in for sharp copies one ready picture
   fs.mkdirSync(path.join(dir, 'node_modules/sharp'), { recursive: true });
   fs.writeFileSync(path.join(dir, 'node_modules/sharp/package.json'), '{"name":"sharp","version":"0.0.0","type":"module","main":"index.js"}');

@@ -98,6 +98,18 @@ run('a link to a painting opens its card, also when the robot has not seen the p
   }
 });
 
+run('a link to the page of a hall opens the hall on the site while the robot has not made the page', async (base) => {
+  addNew(base, 'Нова зала');
+  for (const [path, lang] of [['z/nova-zala.html', 'uk'], ['en/z/nova-zala.html', 'en']]) {
+    const page = await base.visit(path);
+    await hallCard(page, lang === 'en' ? 'Just added' : 'Щойно додана').waitFor();
+    assert.deepEqual(await page.evaluate(() => [location.hash, document.documentElement.lang]), ['#hall-nova-zala', lang], path);
+  }
+  const page = await base.visit('z/nema-takoi.html'); // a hall that was renamed: the wall of all halls
+  await page.locator('#halls .s-plate').first().waitFor();
+  assert.equal(await page.locator('#halls .dc-hang').count(), 0);
+});
+
 run('a slow answer of the base does not pull a visitor back to the painting of the link', async (base) => {
   addNew(base, 'Місто');
   let answer; base.hold = new Promise((ok) => { answer = ok; });
@@ -117,7 +129,7 @@ run('an unknown address offers the way home', async (base) => {
 });
 
 // The rules of halls, order, sizes and prices are written twice: in index.html and in the generator.
-run('the page of a painting says the same as its card and leads to the hall it hangs in', async (base) => {
+run('the pages of a painting and of a hall say the same as the site and lead to each other', async (base) => {
   const db = base.db, of = (n) => db.items.find((i) => i.id === id(n));
   db.items.forEach((i) => { if (i.hall === 'Море') { i.hall = 'Зала I · Море'; i.hall_en = 'Hall I · The Sea'; } });
   Object.assign(db.halls[0], { name: 'Зала I · Море', name_en: 'Hall I · The Sea' });
@@ -128,20 +140,32 @@ run('the page of a painting says the same as its card and leads to the hall it h
   const page = await base.visit();
   for (const lang of ['uk', 'en']) {
     if (lang === 'en') { await page.goto(base.url + '?lang=en'); await page.waitForSelector('#halls .s-plate', { state: 'attached' }); }
-    const order = [];
+    const order = [], halls = [], pageOf = (h) => (lang === 'en' ? 'en/z/' : 'z/') + h.href.slice(6) + '.html';
     for (const href of await page.$$eval('#halls .s-plate', (l) => l.map((a) => a.getAttribute('href')))) {
       await page.evaluate((h) => { location.hash = h; }, href);
       await until('the hall ' + href, () => page.evaluate((h) => document.querySelector('.dc-chips [data-active="true"]')?.getAttribute('href') === h, href));
-      order.push(...await page.$$eval('#halls .s-hangf', (l) => l.map((a) => a.dataset.art)));
+      const works = await page.$$eval('#halls .s-hangf', (l) => l.map((a) => a.dataset.art));
+      order.push(...works);
+      halls.push({ href, works, ...await page.evaluate(() => { const t = (q) => (document.querySelector(q)?.textContent || '').replace(/\s+/g, ' ').trim(); return { label: t('.k-halls-15 .k-eyebrow'), title: t('.k-halls-16'), note: t('.k-halls-17'), count: t('.k-halls-18 > span:last-child') }; }) });
     }
-    const listed = await page.$$eval('.dc-catalog a', (l) => l.map((a) => a.getAttribute('href').replace(/^.*\/|\.html$/g, '')));
+    const listed = await page.$$eval('.dc-catalog p > a', (l) => l.map((a) => a.getAttribute('href').replace(/^.*\/|\.html$/g, '')));
     assert.equal(listed.length, 9);
     assert.deepEqual(order, listed, 'halls and works stand in the same order');
+    assert.deepEqual(await page.$$eval('.dc-catalog b a', (l) => l.map((a) => [a.getAttribute('href'), a.textContent])), halls.map((h) => [pageOf(h), h.title]), 'the list of all works leads to the pages of the halls');
+    for (const h of halls) {
+      const said = await page.evaluate(async (path) => {
+        const d = new DOMParser().parseFromString(await (await fetch(path)).text(), 'text/html'), t = (q) => (d.querySelector(q)?.textContent || '').replace(/\s+/g, ' ').trim();
+        return { label: t('.crumbs [aria-current]'), title: t('h1'), count: t('.meta').split(' · ')[0], note: t('.desc'), href: d.querySelector('.actions a').hash, works: [...d.querySelector('.more').querySelectorAll('.grid a')].map((a) => a.getAttribute('href').replace(/^.*\/|\.html$/g, '')) };
+      }, pageOf(h));
+      if (!h.note) said.note = ''; // without the artist's words the page has a neutral text, the site has none
+      assert.deepEqual(said, h, `${lang}: the page of the hall says what the hall says on the site`);
+    }
     for (const n of listed) {
       const said = await page.evaluate(async (path) => {
         const d = new DOMParser().parseFromString(await (await fetch(path)).text(), 'text/html'), t = (q) => (d.querySelector(q)?.textContent || '').replace(/\s+/g, ' ').trim();
-        return { title: t('h1'), hall: t('.crumbs a:last-child'), size: t('.meta').match(/\d+ × \d+ \S+/)?.[0] || '', price: t('.price b'), text: t('.desc'), slug: d.querySelector('.crumbs a:last-child').hash };
+        return { title: t('h1'), hall: t('.crumbs a:last-child'), size: t('.meta').match(/\d+ × \d+ \S+/)?.[0] || '', price: t('.price b'), text: t('.desc'), slug: d.querySelector('.back').hash, crumb: d.querySelector('.crumbs a:last-child').getAttribute('href') };
       }, (lang === 'en' ? 'en/w/' : 'w/') + n + '.html');
+      assert.equal(said.crumb, '../z/' + said.slug.slice(6) + '.html', `${lang}, ${said.title}: the page of its hall`);
       await page.evaluate((h) => { location.hash = h; }, '#work-' + n);
       await until('the card of ' + said.title, async () => await card(page).count() && (await words(card(page))).includes(said.title));
       const shown = await words(card(page));
