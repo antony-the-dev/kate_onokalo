@@ -23,8 +23,9 @@ export const shut = (browser, url) => Promise.all(browser.contexts().filter((c) 
 
 export function watch(page) {
   page.errors = [];
-  // «ResizeObserver loop»: one size changed another, the browser tells about it a frame later. Not an error.
-  page.on('pageerror', (e) => { if (!/ResizeObserver loop/.test(e.message)) page.errors.push(e.message); });
+  // Not errors. «ResizeObserver loop»: one size changed another, the browser tells about it a frame later. «due to access
+  // control checks»: WebKit about a load cut off by leaving the page; before a real refusal it writes «… is not allowed».
+  page.on('pageerror', (e) => { if (!/ResizeObserver loop|due to access control checks/.test(e.message)) page.errors.push(e.message); });
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.errors.push(m.text()); });
 }
 

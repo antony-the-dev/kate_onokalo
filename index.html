@@ -258,7 +258,7 @@
   .dc-frame:has(img[data-lit])::before, .dc-glow:has(img[data-lit])::before { background-image: var(--glow); }
   /* The light a painting throws into its card. Ends at the bottom of the screen: past it a short card would scroll into nothing.
      Beside the painting it is full, under the text half as strong: small text has to stay readable next to a bright one. */
-  .dc-amb { position: fixed; inset: -12% -12% 0; z-index: -1; pointer-events: none; background: var(--glow, none) center / cover no-repeat; filter: blur(80px) saturate(1.4) opacity(.38); will-change: transform; } /* a layer of its own: Safari would repaint a piece of the blur and leave its edges */
+  .dc-amb { position: absolute; inset: -12% -12% 0; z-index: -1; pointer-events: none; background: var(--glow, none) center / cover no-repeat; filter: blur(80px) saturate(1.4) opacity(.38); will-change: transform; } /* a layer of its own: Safari would repaint a piece of the blur and leave its edges */
   [data-sheet="work"] { --ltext2: #D4CDC2; --lmut: #C4BDB2; --ldim: #C4BDB2; --lgold: #DDBA92; }
   @media print { .dc-frame::before, .dc-amb { display: none; } }
   .dc-frame-empty { width: 100%; height: 100%; background: var(--cream3); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 26px; color: var(--terracotta); }
@@ -282,7 +282,7 @@
   .dc-buyhow a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border); white-space: nowrap; }
   .dc-mtg { margin-top: 26px; display: flex; align-items: center; justify-content: center; min-height: 52px; background: var(--navy-bg); color: var(--cream-text) !important; font-size: 13.5px; letter-spacing: .01em; font-weight: 450; }
   @media (max-width: 640px) {
-    .dc-toast { bottom: auto !important; top: 80px; white-space: nowrap; }
+    .dc-toast { bottom: auto !important; top: 80px; }
     #order :is(.k-order-7, .k-order-11) { padding: 16px 0 !important; gap: 14px !important; }
     #order :is(.k-order-7, .k-order-11) p { font-size: 14px !important; line-height: 1.55 !important; }
   }
@@ -579,7 +579,10 @@
   .dc-root .k-contact-10 { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--lnav-b); font-size: 15px; }
   .dc-root .k-contact-11 { color: var(--laccent); }
   .dc-root .k-contact-12 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: clamp(40px, 6vw, 80px); font-size: 13.5px; letter-spacing: .01em; color: var(--ldim); font-weight: 450; }
-  .dc-root .k-contact-13 { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; --pad: clamp(14px, 3vw, 44px); padding: var(--pad); animation: floatIn .35s ease-out both; overflow-x: hidden; overflow-y: auto; }
+  .dc-root .k-contact-13 { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.95); display: flex; align-items: center; justify-content: center; --pad: clamp(14px, 3vw, 44px); padding: var(--pad); animation: floatIn .35s ease-out; overflow-x: hidden; overflow-y: auto; }
+  /* The blur is a layer of its own, the entrance leaves nothing behind: a filter or a transform on the card itself would take the `fixed` cross and light along with the scrolled text. */
+  .dc-root .k-contact-13::before { content: ''; position: fixed; inset: 0; z-index: -1; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  [data-drag], .dc-root [data-drag]::before { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } /* under a finger: costly, and not seen under the 95 % navy */
   /* Work card (modal) */
   .dc-root .k-modal-1 { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); align-items: center; max-width: 1400px; width: 100%; margin: auto 0; color: var(--ltext); }
   .dc-root .k-modal-2 { display: flex; justify-content: center; min-width: 0; }
@@ -589,7 +592,7 @@
     .dc-root .k-modal-2 { position: sticky; top: 0; align-self: start; align-items: center; min-height: calc(100 * var(--vh) - 2 * var(--pad)); }
     .dc-root .k-modal-2 .dc-fit { width: min(100%, calc(min(74vh, 100 * var(--vh) - 2 * var(--pad)) * var(--r, 1))); }
     .dc-root .k-modal-3 { max-width: 460px; }
-    .dc-amb { -webkit-mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); }
+    .dc-amb { position: fixed; -webkit-mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); }
   }
   .dc-root .k-modal-4 { font-size: 13.5px; color: var(--lgold); margin-bottom: 18px; }
   .dc-root .k-modal-5 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4vw, 54px); line-height: 1.05; margin: 0 0 22px; }
@@ -634,13 +637,13 @@
   .dc-root .k-cart-19 { display: block; width: fit-content; font-size: 13px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border); }
   .dc-root .k-cart-20 { display: inline-block; font-size: 13px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border); }
   @media (max-height: 640px) { /* a low screen: the works, the sum with the button and the notes scroll as one sheet; the head and the button stay in sight */
-    .dc-root .k-cart-1 { overflow-y: auto; overscroll-behavior: contain; }
+    .dc-root .k-cart-1 { overflow-y: auto; overscroll-behavior: contain; scroll-padding: 72px 0 132px; } /* a button reached with Tab stops between the head and the sum */
     .dc-root .k-cart-2 { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-top: 10px; padding-bottom: 10px; }
     .dc-root .k-cart-5 { flex: 1 0 auto; overflow: visible; }
     .dc-root .k-cart-14 { position: sticky; bottom: 0; background: var(--bg); padding-top: 12px; padding-bottom: 14px; }
     .dc-root .k-cart-15 { margin-bottom: 10px; } .dc-root .k-cart-18 { margin-top: 0; }
   }
-  .dc-root .k-cart-21 { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 120; background: var(--navy-bg); color: var(--cream-text); padding: 14px 26px; font-size: 12.5px; letter-spacing: .04em; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); animation: floatIn .3s ease-out both; max-width: 90vw; text-align: center; }
+  .dc-root .k-cart-21 { position: fixed; bottom: 26px; left: 0; right: 0; width: fit-content; margin: 0 auto; z-index: 120; background: var(--navy-bg); color: var(--cream-text); padding: 14px 26px; font-size: 12.5px; letter-spacing: .04em; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); animation: floatIn .3s ease-out both; max-width: 90vw; text-align: center; }
 
   /* ===== What moves (scene.js, stage.js). Every piece also stands still: no WebGL, reduced motion. ===== */
   .s-say, .s-walk, .s-open, .s-dolly, .s-knife { --ink: #F3EDE2; --ink2: #EDE6D9; --ink3: #DDD5C6; --muted: #C9C0B0; --terracotta: #F0A27C; --border: rgba(243,237,226,.34); --focus: #F3EDE2; color: #F3EDE2; }
@@ -2540,7 +2543,6 @@ class Component extends DCLogic {
     el._koSheet = true;
     let g = null;
     const kind = el.getAttribute('data-sheet'), side = kind === 'cart';
-    const bf0 = el.style.backdropFilter || '', wbf0 = el.style.getPropertyValue('-webkit-backdrop-filter') || '';
     const parts = () => { const c = el.querySelector(':scope > :not([aria-hidden])'); return { c, rest: Array.from(el.children).filter((n) => n !== c) }; }; // c follows the finger; the glow and the buttons fade
     const paint = (d) => {
       const { c, rest } = parts(), p = Math.min(1, d / ((side ? window.innerWidth : window.innerHeight) * 0.55));
@@ -2551,8 +2553,7 @@ class Component extends DCLogic {
     const reset = () => {
       const { c, rest } = parts();
       [c, el].concat(rest).forEach((n) => { if (n) { n.style.transition = ''; n.style.transform = ''; n.style.opacity = ''; n.style.transformOrigin = ''; } });
-      el.style.backgroundColor = '';
-      el.style.backdropFilter = bf0; el.style.setProperty('-webkit-backdrop-filter', wbf0);
+      el.style.backgroundColor = ''; el.removeAttribute('data-drag');
     };
     const animate = (fn, ms) => {
       const { c, rest } = parts(), tr = 'transform ' + ms + 'ms cubic-bezier(.2,.8,.2,1), opacity ' + ms + 'ms ease, background-color ' + ms + 'ms ease';
@@ -2560,11 +2561,9 @@ class Component extends DCLogic {
       fn();
     };
     const begin = (t) => {
-      // no blur while dragging: costly, and invisible under the 95% navy
       const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || [10, 28, 59, 0.95];
       g.rgb = m.slice(0, 3).join(','); g.a = m[3] !== undefined ? Number(m[3]) : 1;
-      el.style.animation = 'none';
-      el.style.backdropFilter = 'none'; el.style.setProperty('-webkit-backdrop-filter', 'none');
+      el.style.animation = 'none'; el.setAttribute('data-drag', '');
       const { c } = parts();
       if (c) {
         const r = c.getBoundingClientRect();

@@ -209,6 +209,28 @@ for (const [width, height] of [[844, 390], [844, 330], [667, 375], [568, 320], [
   });
 }
 
+for (const [width, height] of [[390, 844], [844, 390], [1280, 720]]) {
+  run(`the cross of a long card stays in sight, the light stays with the painting (${width} × ${height})`, async (base) => {
+    base.db.items.forEach((x) => { x.description = STORY.repeat(3); });
+    const page = await base.visit('#work-' + id(2), { viewport: { width, height }, hasTouch: width < 1000 }); await card(page).waitFor(); await page.waitForTimeout(500);
+    const at = () => page.evaluate(() => ['.k-close-btn', '.dc-amb', '.dc-fit', '.k-modal-5'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)));
+    const [cross, light, painting, title] = await at();
+    await card(page).evaluate((e) => { e.scrollTop = 150; }); const now = await at();
+    assert.equal(now[3], title - 150, 'the text has scrolled'); assert.equal(now[0], cross); assert.equal(now[1] - now[2], light - painting);
+    await page.locator('.k-close-btn').click(); await card(page).waitFor({ state: 'detached' });
+  });
+}
+
+run('a keyboard in the cart of a low window: what is focused is not under the head or the sum', async (base) => {
+  const page = await base.visit('', { viewport: { width: 1366, height: 625 } }), works = base.db.items.filter((x) => x.cat === 'paintings' && !x.hidden && x.price && !/sold|reserved/.test(JSON.parse(base.db.settings.find((s) => s.key === 'status').value)[x.id]));
+  await page.evaluate((l) => localStorage.setItem('ko_cart', JSON.stringify(l)), works.map((x) => 'w' + x.id)); await page.reload();
+  await until('the cart is full', async () => (await count(page)) === works.length); assert.ok(works.length > 4);
+  await cartButton(page).click(); await page.waitForSelector('.k-cart-7');
+  const covered = [], look = () => page.evaluate(() => { const e = document.activeElement, r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return e === t || e.contains(t) ? '' : e.className + ' at ' + Math.round(r.top); });
+  for (const key of ['Tab', 'Shift+Tab']) for (let i = 0; i < works.length + 4; i++) { await page.keyboard.press(key); await page.waitForTimeout(20); covered.push(await look()); }
+  assert.deepEqual(covered.filter(Boolean), []);
+});
+
 run('a hall on a phone on its side: a painting fits the screen', async (base) => {
   const page = await base.visit('', { viewport: { width: 844, height: 390 }, hasTouch: true });
   await goHall(page, 'Море'); await hallCard(page, 'Ранок').waitFor();
@@ -224,6 +246,16 @@ run('an older browser, which does not know the unit svh, shows the paintings too
     assert.ok(await size('.s-work .s-cut') > 150, 'the wall'); assert.ok(await size('#top') > 300, 'the first screen');
     await page.locator('.s-work .s-cut').first().evaluate((e) => e.click()); await card(page).waitFor(); assert.ok(await size('.dc-fit') > 200, 'the card');
     await page.locator('.k-close-btn').click(); await page.locator('[data-proj]').first().evaluate((e) => e.click()); await page.waitForSelector('.dc-lbfit'); assert.ok(await size('.dc-lbfit') > 200, 'the photo');
+  }
+});
+
+run('the message about an order stands in the middle and is read whole', async (base) => {
+  for (const [width, height] of [[320, 568], [390, 844], [1280, 800]]) {
+    const page = await base.visit('', { viewport: { width, height } });
+    await page.evaluate((l) => localStorage.setItem('ko_cart', l), JSON.stringify(['w' + id(1)])); await page.reload(); await until('one work in the cart', async () => (await count(page)) === 1);
+    await page.evaluate(() => { window.open = () => null; }); await cartButton(page).click(); await page.locator('.k-cart-17').click();
+    const [left, right] = await page.locator('.dc-toast').evaluate(async (e) => { await Promise.all(e.getAnimations().map((a) => a.finished)); const r = e.getBoundingClientRect(); return [r.left, innerWidth - r.right]; });
+    assert.ok(left >= 8 && Math.abs(left - right) <= 1, `${width}: ${left} px on the left, ${right} px on the right`);
   }
 });
 
