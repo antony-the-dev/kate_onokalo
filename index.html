@@ -253,8 +253,7 @@
   .dc-frame:has(img[data-lit])::before, .dc-glow:has(img[data-lit])::before { background-image: var(--glow); }
   /* The light a painting throws into its card. Ends at the bottom of the screen: past it a short card would scroll into nothing.
      Beside the painting it is full, under the text half as strong: small text has to stay readable next to a bright one. */
-  .dc-amb { position: fixed; inset: -12% -12% 0; z-index: -1; pointer-events: none; background: var(--glow, none) center / cover no-repeat; filter: blur(80px) saturate(1.4); opacity: .38; will-change: transform; } /* a layer of its own: Safari would repaint a piece of the blur and leave its edges */
-  @media (min-width: 640px) { .dc-amb { -webkit-mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); } }
+  .dc-amb { position: fixed; inset: -12% -12% 0; z-index: -1; pointer-events: none; background: var(--glow, none) center / cover no-repeat; filter: blur(80px) saturate(1.4) opacity(.38); will-change: transform; } /* a layer of its own: Safari would repaint a piece of the blur and leave its edges */
   [data-sheet="work"] { --ltext2: #D4CDC2; --lmut: #C4BDB2; --ldim: #C4BDB2; --lgold: #DDBA92; }
   @media print { .dc-frame::before, .dc-amb { display: none; } }
   .dc-frame-empty { width: 100%; height: 100%; background: var(--cream3); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 26px; color: var(--terracotta); }
@@ -407,7 +406,7 @@
   .dc-more { align-items: center; min-height: 44px; margin-top: 10px; padding: 0; background: none; border: none; font: inherit; font-size: 13.5px; letter-spacing: .01em; color: var(--terracotta); cursor: pointer; text-decoration: underline; text-underline-offset: 5px; font-weight: 450; }
   @media (max-width: 640px) {
     /* the work card: price + one button pinned to the bottom of the screen (bottom = minus the card's padding) */
-    .dc-buy { position: sticky; bottom: calc(-1 * clamp(14px, 3vw, 44px)); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 calc(-1 * clamp(14px, 3vw, 44px)); padding: 12px clamp(14px, 3vw, 44px) calc(12px + env(safe-area-inset-bottom)); background: rgb(10,28,59); border-top: 1px solid var(--lnav-b); box-shadow: 0 -14px 28px -14px rgba(0,0,0,.6); }
+    .dc-buy { position: sticky; bottom: calc(-1 * var(--pad)); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 calc(-1 * var(--pad)); padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom)); background: rgb(10,28,59); border-top: 1px solid var(--lnav-b); box-shadow: 0 -14px 28px -14px rgba(0,0,0,.6); }
     .dc-buy-p { flex-direction: column; align-items: flex-start !important; gap: 4px !important; margin: 0 !important; min-width: 0; }
     .dc-buy-price { font-size: 25px !important; line-height: 1.05; }
     .dc-buy-b { flex: none; flex-wrap: nowrap !important; }
@@ -575,11 +574,18 @@
   .dc-root .k-contact-10 { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--lnav-b); font-size: 15px; }
   .dc-root .k-contact-11 { color: var(--laccent); }
   .dc-root .k-contact-12 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: clamp(40px, 6vw, 80px); font-size: 13.5px; letter-spacing: .01em; color: var(--ldim); font-weight: 450; }
-  .dc-root .k-contact-13 { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: clamp(14px, 3vw, 44px); animation: floatIn .35s ease-out both; overflow-x: hidden; overflow-y: auto; }
+  .dc-root .k-contact-13 { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; --pad: clamp(14px, 3vw, 44px); padding: var(--pad); animation: floatIn .35s ease-out both; overflow-x: hidden; overflow-y: auto; }
   /* Work card (modal) */
-  .dc-root .k-modal-1 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(24px, 4vw, 60px); align-items: center; max-width: 1400px; width: 100%; margin: auto 0; color: var(--ltext); }
+  .dc-root .k-modal-1 { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); align-items: center; max-width: 1400px; width: 100%; margin: auto 0; color: var(--ltext); }
   .dc-root .k-modal-2 { display: flex; justify-content: center; min-width: 0; }
-  .dc-root .k-modal-3 { position: relative; max-width: 460px; } /* above the shadow of the photo, as .k-lb-1 */
+  .dc-root .k-modal-3 { position: relative; } /* above the shadow of the photo, as .k-lb-1 */
+  @media (min-width: 641px), (max-height: 520px) and (min-aspect-ratio: 4/3) { /* two columns: a long text scrolls past the painting, which stays in the middle of the screen and is never taller than it */
+    .dc-root .k-modal-1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dc-root .k-modal-2 { position: sticky; top: 0; align-self: start; align-items: center; min-height: calc(100vh - 2 * var(--pad)); min-height: calc(100svh - 2 * var(--pad)); }
+    .dc-root .k-modal-2 .dc-fit { width: min(100%, calc(min(74vh, 100svh - 2 * var(--pad)) * var(--r, 1))); }
+    .dc-root .k-modal-3 { max-width: 460px; }
+    .dc-amb { -webkit-mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); }
+  }
   .dc-root .k-modal-4 { font-size: 13.5px; color: var(--lgold); margin-bottom: 18px; }
   .dc-root .k-modal-5 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4vw, 54px); line-height: 1.05; margin: 0 0 22px; }
   .dc-root .k-modal-6 { font-size: 16px; line-height: 1.55; color: var(--ltext2); margin: 0 0 28px; text-wrap: pretty; }
@@ -614,13 +620,21 @@
   .dc-root .k-cart-11 { font-size: 13px; color: var(--muted); margin-top: 5px; }
   .dc-root .k-cart-12 { font-size: 13.5px; margin-top: 6px; }
   .dc-root .k-cart-13 { background: none; border: 1px solid var(--border); width: 34px; height: 34px; border-radius: 999px; cursor: pointer; color: var(--ink5); font-size: 13px; }
-  .dc-root .k-cart-14 { padding: clamp(18px, 2.6vw, 28px) clamp(20px, 3vw, 32px); border-top: 1px solid var(--border); }
+  .dc-root .k-cart-14 { padding: clamp(18px, 2.6vw, 28px) clamp(20px, 3vw, 32px) 0; border-top: 1px solid var(--border); }
+  .dc-root .k-cart-22 { padding: 0 clamp(20px, 3vw, 32px) clamp(18px, 2.6vw, 28px); }
   .dc-root .k-cart-15 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
   .dc-root .k-cart-16 { font-family: var(--serif); font-size: 30px; }
   .dc-root .k-cart-17 { width: 100%; background: var(--navy-bg); color: var(--cream-text); border: none; padding: 17px; font: inherit; font-size: 13.5px; letter-spacing: .01em; cursor: pointer; min-height: 50px; font-weight: 450; }
   .dc-root .k-cart-18 { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 14px 0 0; }
   .dc-root .k-cart-19 { display: block; width: fit-content; font-size: 13px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border); }
   .dc-root .k-cart-20 { display: inline-block; font-size: 13px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border); }
+  @media (max-height: 640px) { /* a low screen: the works, the sum with the button and the notes scroll as one sheet; the head and the button stay in sight */
+    .dc-root .k-cart-1 { overflow-y: auto; overscroll-behavior: contain; }
+    .dc-root .k-cart-2 { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-top: 10px; padding-bottom: 10px; }
+    .dc-root .k-cart-5 { flex: 1 0 auto; overflow: visible; }
+    .dc-root .k-cart-14 { position: sticky; bottom: 0; background: var(--bg); padding-top: 12px; padding-bottom: 14px; }
+    .dc-root .k-cart-15 { margin-bottom: 10px; } .dc-root .k-cart-18 { margin-top: 0; }
+  }
   .dc-root .k-cart-21 { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 120; background: var(--navy-bg); color: var(--cream-text); padding: 14px 26px; font-size: 12.5px; letter-spacing: .04em; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); animation: floatIn .3s ease-out both; max-width: 90vw; text-align: center; }
 
   /* ===== What moves (scene.js, stage.js). Every piece also stands still: no WebGL, reduced motion. ===== */
@@ -843,6 +857,10 @@
     .dc-root .s-map-i { min-height: 40px; }
     .s-dolly-txt .s-h { font-size: 30px !important; } .s-dolly-txt .s-note { display: none; } .s-tag { margin-top: 12px; padding: 10px 14px; }
     .dc-root .s-knife .k-order-4 { font-size: 34px !important; }
+    .dc-hang { grid-template-columns: repeat(auto-fill, minmax(min(30%, 340px), 1fr)); gap: 44px clamp(16px, 3vw, 48px); }
+    .dc-root .k-modal-18 { flex-direction: row; padding: 14px; } /* the photo takes the height, its buttons stand beside it */
+    .dc-root .k-modal-18 .dc-lbfit { width: min(100% - 214px, calc((100svh - 28px) * var(--r, 1))); }
+    .dc-root .k-lb-1 { flex: none; width: 192px; }
   }
 </style>
 </helmet>
@@ -1558,6 +1576,8 @@
             <span class="k-cart-16">{{ totalText }}</span>
           </div>
           <button class="k-cart-17" onClick="{{ checkout }}" style-hover="background: var(--terracotta);">{{ lCheckout }}</button>
+        </div>
+        <div class="k-cart-22">
           <p class="k-cart-18">{{ lCheckoutNote }}</p>
           <sc-if value="{{ notEmpty }}">
             <a class="k-cart-19" href="{{ cartMail }}">{{ lNoTg }}</a>
@@ -2514,7 +2534,7 @@ class Component extends DCLogic {
     let g = null;
     const kind = el.getAttribute('data-sheet'), side = kind === 'cart';
     const bf0 = el.style.backdropFilter || '', wbf0 = el.style.getPropertyValue('-webkit-backdrop-filter') || '';
-    const parts = () => { const c = el.firstElementChild; return { c, rest: Array.from(el.children).slice(1) }; };
+    const parts = () => { const c = el.querySelector(':scope > :not([aria-hidden])'); return { c, rest: Array.from(el.children).filter((n) => n !== c) }; }; // c follows the finger; the glow and the buttons fade
     const paint = (d) => {
       const { c, rest } = parts(), p = Math.min(1, d / ((side ? window.innerWidth : window.innerHeight) * 0.55));
       if (c) c.style.transform = d <= 0 ? '' : side ? 'translate3d(' + d.toFixed(1) + 'px,0,0)' : 'translate3d(0,' + d.toFixed(1) + 'px,0) scale(' + (1 - p * 0.14).toFixed(4) + ')';

@@ -72,7 +72,7 @@ Supabase answers HEAD with `no-cache` whatever the file's header is: check cachi
 
 **Status.** Sold: a dot instead of the price and «Хочу схожу». Reserved: a ring and «Запитати». «Нове» is automatic for 14 days after `created_at`; the first catalogue (before 2026-10-04) never counts.
 
-**Overlays** (card, photos, cart, phone menu) are dialogs with one history step each (`ovState()`): Back closes them, stepping between works replaces the step. A deep link puts the hall under the card; a painting newer than the snapshot opens when the live data come (`flushHash()`). Gestures are native listeners (`sheetRef`): sideways = next, pull down = close; two fingers or a zoomed page = no gesture.
+**Overlays** (card, photos, cart, phone menu) are dialogs with one history step each (`ovState()`): Back closes them, stepping between works replaces the step. A deep link puts the hall under the card; a painting newer than the snapshot opens when the live data come (`flushHash()`). Gestures are native listeners (`sheetRef`): sideways = next, pull down = close; two fingers or a zoomed page = no gesture. The first child without `aria-hidden` follows the finger, the others fade.
 
 **Languages.** `data-en`, `data-en-label`, `data-en-title`, `data-en-alt` hold the English; `?lang=en` is its own page for search engines (`applyHead()`). A text's key in `settings.texts` is `data-key` (where the same words stand in two places), else `menu:<text>` in the menus, else the original Ukrainian: rewriting a text in `index.html` orphans the artist's edit of it.
 
@@ -101,6 +101,7 @@ Supabase answers HEAD with `no-cache` whatever the file's header is: check cachi
 - `.dc-root` uses `overflow-x: clip`; `hidden` breaks the sticky header.
 - `.dc-amb` is the light of a painting in its card: full beside the painting, half under the text. A blur under something that changes needs a layer of its own (`will-change: transform`): Safari repaints a piece of it and leaves its edges.
 - Small text keeps 4.5:1 on its ground; over a picture or a glow measure the pixels, not the CSS colour. Form fields are 16 px (iOS zooms into smaller ones). Small buttons and links get a touch area of about 44 px: `.dc-hit`, or `--hit` on touch screens.
+- Low screens count too: a phone on its side (`max-height: 520px` and `min-aspect-ratio: 1/1`, the last block of the `<style>`), a small phone, a browser inside another app. The card stands in two columns from 641 px and on a phone on its side, its painting stays in sight while the text scrolls; below 640 px of height the cart scrolls as one sheet between its head and the button.
 
 ## Checks
 
@@ -122,4 +123,4 @@ Python's HTTPS fails on the owner's Mac: use node or curl for requests.
 
 The engine of Safari (every browser of an iPhone) can be checked on Linux too: `apt-get install webkit2gtk-driver`, then `WebKitWebDriver` with `MiniBrowser --automation` under `xvfb-run`.
 
-Look at a phone (375 px) and a desktop (1440 px), both themes, both languages: open a hall and a painting, close it with Back, cart → order, menu.
+Look at a phone (375 px, and on its side: 844 × 390) and a desktop (1440 px), both themes, both languages: open a hall and a painting, close it with Back, cart → order, menu.

@@ -171,6 +171,74 @@ run('a browser that cannot save keeps the cart while the page is open', async (b
   assert.equal(await count(page), 1);
 });
 
+// ---------- low screens: a phone on its side, a small one, one inside another app ----------
+const STORY = 'Ця робота народилася після довгої прогулянки набережною, коли місто ще спало, а вода вже світилася. '.repeat(4);
+for (const [width, height] of [[844, 390], [844, 330], [667, 375], [568, 320], [390, 560], [320, 460], [1280, 720]]) {
+  run(`a low screen, ${width} × ${height}: the painting, the works in the cart and the photo are seen`, async (base) => {
+    base.db.items.forEach((x) => { x.description = STORY; });
+    base.db.settings.find((s) => s.key === 'etsy_url').value = 'https://www.etsy.com/shop/example';
+    const page = await base.visit('#work-' + id(2), { viewport: { width, height }, hasTouch: width < 1000 });
+    await page.evaluate((l) => localStorage.setItem('ko_cart', JSON.stringify(l)), [1, 2, 3, 6].map((n) => 'w' + id(n)));
+    // [top, bottom, left, right] of an element, and what lies in its middle
+    const seen = (what) => page.evaluate((s) => { const e = document.querySelector(s), r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, Math.min(r.bottom, innerHeight) - Math.min(r.height, innerHeight) / 2); return { top: Math.round(r.top), bottom: Math.round(r.bottom), left: Math.round(r.left), right: Math.round(r.right), width: r.width, height: r.height, open: e.contains(t) || (t && t.contains(e)) }; }, what);
+    const whole = async (what, name) => { let r; await until(() => name + ' is seen whole: ' + JSON.stringify(r), async () => { r = await seen(what); return r.top >= -1 && r.bottom <= height + 1 && r.left >= -1 && r.right <= width + 1 && r.open; }); return r; };
+    await card(page).waitFor();
+    await whole('.dc-fit', 'the painting at the opening');
+    if (width > 640) { // two columns: it stays while the text scrolls
+      await card(page).evaluate((e) => { e.scrollTop = e.scrollHeight; });
+      await whole('.dc-fit', 'the painting at the end of the text');
+      assert.ok(await page.locator('.k-modal-16').isVisible());
+    }
+    await page.reload(); await page.waitForSelector('.k-close-btn'); await page.locator('.k-close-btn').click();
+    await cartButton(page).click(); await page.waitForSelector('.k-cart-7');
+    const top = (await whole('.k-cart-2', 'the head of the cart')).bottom, sum = await whole('.k-cart-14', 'the sum and the button');
+    assert.ok(sum.top - top >= 100, 'room for the works: ' + (sum.top - top) + ' px');
+    await whole('.k-cart-17', 'the button');
+    await page.evaluate(() => { for (const e of [document.querySelector('.k-cart-1'), document.querySelector('.k-cart-5')]) e.scrollTop = e.scrollHeight; });
+    await whole('.k-cart-20', 'the last line'); await whole('.k-cart-4', 'the cross'); await whole('.k-cart-17', 'the button at the end');
+    await page.locator('.k-cart-4').click();
+    if (width > height && height < 520) {
+      await page.locator('.dc-proj figure, .s-drift figure, [data-proj]').first().evaluate((e) => e.click());
+      await page.waitForSelector('.dc-lbfit');
+      const photo = await whole('.dc-lbfit', 'the photo');
+      assert.ok(photo.height > height * 0.75 || photo.width > width * 0.5, 'the photo is large: ' + JSON.stringify(photo));
+      await whole('.k-lb-3', 'its button'); await whole('.k-lb-1', 'its arrows');
+    }
+  });
+}
+
+run('a hall on a phone on its side: a painting fits the screen', async (base) => {
+  const page = await base.visit('', { viewport: { width: 844, height: 390 }, hasTouch: true });
+  await goHall(page, 'Море'); await hallCard(page, 'Ранок').waitFor();
+  const [frame, head] = await page.evaluate(() => [document.querySelector('#halls .s-hangf').offsetHeight, document.querySelector('header').offsetHeight]);
+  assert.ok(frame <= 390 - head, `${frame} px under a header of ${head} px`);
+});
+
+// ---------- a finger ----------
+run('a pulled card follows the finger: a short pull lets it back, a long one closes it, sideways is the next work', async (base) => {
+  const page = await base.visit('#work-' + id(2), { viewport: { width: 390, height: 844 }, hasTouch: true });
+  await card(page).waitFor();
+  // a finger over [x, y] points; lifted when `up`
+  const finger = (points, up) => card(page).evaluate(async (el, [points, up]) => {
+    const tell = (type, [x, y], on) => { const e = new Event(type, { bubbles: true, cancelable: true }), t = [{ clientX: x, clientY: y }]; e.touches = on ? t : []; e.changedTouches = t; el.dispatchEvent(e); };
+    const last = points[points.length - 1]; if (!window.finger) { tell('touchstart', points[0], true); window.finger = true; }
+    for (const p of points) { tell('touchmove', p, true); await new Promise((ok) => setTimeout(ok, 30)); }
+    if (up) { tell('touchend', last, false); window.finger = false; }
+  }, [points, up]);
+  const at = () => page.evaluate(() => ['.k-modal-1', '.dc-amb', '.k-close-btn'].map((s) => { const e = document.querySelector(s); return [Math.round(e.getBoundingClientRect().top), Number(getComputedStyle(e).opacity)]; }));
+  await until('the card stands still', async () => { const a = String(await at()); await page.waitForTimeout(100); return a === String(await at()); });
+  const [[top], [, glow]] = await at();
+  await finger([[195, 300], [195, 330], [195, 360], [195, 400]]);
+  const [[pulled, seen], [, dimmed], [, cross]] = await at();
+  assert.ok(pulled > top + 80, `the card moved from ${top} to ${pulled}`); assert.equal(seen, 1); assert.ok(dimmed < glow && cross < 1, 'the rest fades');
+  await finger([[195, 360], [195, 330], [195, 305]], true);
+  await until('back in its place', async () => String((await at())[0]) === String([top, 1])); await page.waitForTimeout(350);
+  assert.deepEqual((await at())[0], [top, 1]);
+  await finger([[300, 400], [240, 402], [180, 404]], true); await until('the next work', async () => !(await page.url().includes(id(2))));
+  await card(page).waitFor(); await finger([[195, 200], [195, 300], [195, 420], [195, 520]], true);
+  await until('closed', async () => !(await card(page).count()));
+});
+
 // ---------- the base ----------
 run('an open page follows the artist: a painting sold a moment ago cannot be bought', async (base) => {
   const page = await base.visit();

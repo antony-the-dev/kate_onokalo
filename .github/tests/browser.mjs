@@ -25,12 +25,13 @@ export function watch(page) {
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.errors.push(m.text()); });
 }
 
+// `what`: words, or a function that makes them at the end.
 export async function until(what, check, ms = 5000) {
   const end = Date.now() + ms;
   for (;;) {
     const v = await check();
     if (v) return v;
-    if (Date.now() > end) throw new Error('did not happen in ' + ms + ' ms: ' + what);
+    if (Date.now() > end) throw new Error('did not happen in ' + ms + ' ms: ' + (typeof what === 'function' ? what() : what));
     await new Promise((ok) => setTimeout(ok, 30));
   }
 }
