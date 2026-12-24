@@ -1,0 +1,35 @@
+// The browser of the checks. BROWSER=chromium (default) | firefox | webkit, the engine of every iPhone browser.
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+export const ENGINE = process.env.BROWSER || 'chromium';
+
+export async function launch() {
+  const playwright = require('playwright');
+  return playwright[ENGINE].launch();
+}
+
+// A page that remembers its errors; the test ends with `assert.deepEqual(page.errors, [])`.
+export async function open(browser, url, options = {}) {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...options });
+  const page = await context.newPage();
+  watch(page);
+  await page.goto(url);
+  return page;
+}
+
+export function watch(page) {
+  page.errors = [];
+  page.on('pageerror', (e) => page.errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.errors.push(m.text()); });
+}
+
+export async function until(what, check, ms = 5000) {
+  const end = Date.now() + ms;
+  for (;;) {
+    const v = await check();
+    if (v) return v;
+    if (Date.now() > end) throw new Error('did not happen in ' + ms + ' ms: ' + what);
+    await new Promise((ok) => setTimeout(ok, 30));
+  }
+}
