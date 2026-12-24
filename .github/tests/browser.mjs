@@ -20,7 +20,8 @@ export async function open(browser, url, options = {}) {
 
 export function watch(page) {
   page.errors = [];
-  page.on('pageerror', (e) => page.errors.push(e.message));
+  // «ResizeObserver loop»: one size changed another, the browser tells about it a frame later. Not an error.
+  page.on('pageerror', (e) => { if (!/ResizeObserver loop/.test(e.message)) page.errors.push(e.message); });
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) page.errors.push(m.text()); });
 }
 

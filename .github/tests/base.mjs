@@ -4,7 +4,7 @@
 //   await base.robot();              the pages and the snapshot, built by the real generator from these rows
 //   base.live();                     tells the open pages that something has changed
 //   base.delay = 500;                every answer comes later
-//   base.hold = promise;             no answer comes until it is kept
+//   base.hold = promise;             the tables answer only when it is kept
 //   base.broken = (q) => /settings/.test(q.url);     such requests answer 500
 import http from 'node:http';
 import fs from 'node:fs';
@@ -126,7 +126,7 @@ async function supabase(base, q, r) {
   for await (const c of q) parts.push(c);
   const body = Buffer.concat(parts), signedIn = /^Bearer ey/.test(q.headers.authorization || '');
   if (base.delay) await new Promise((ok) => setTimeout(ok, base.delay));
-  if (base.hold) await base.hold;
+  if (base.hold && p.startsWith('/rest/')) await base.hold;
   if (base.broken && base.broken(q)) return send(500, { message: 'made-up break' });
 
   if (p === '/auth/v1/token') return /right/.test(body) || /refresh/.test(u.search) ? send(200, { access_token: token, token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(Date.now() / 1000) + 3600, refresh_token: 'r', user }) : send(400, { message: 'wrong password' });

@@ -143,7 +143,7 @@ run('the page of a painting says the same as its card and leads to the hall it h
       const shown = await words(card(page));
       for (const k of ['hall', 'size', 'price', 'text']) assert.ok(shown.includes(said[k]), `${lang}, ${said.title}, ${k}: «${said[k]}» is not on the card: ${shown}`);
       await page.keyboard.press('Escape'); await card(page).waitFor({ state: 'detached' });
-      assert.equal(new URL(page.url()).hash, said.slug, said.title);
+      await until(`the address of the hall under «${said.title}»`, () => new URL(page.url()).hash === said.slug);
     }
   }
 });
