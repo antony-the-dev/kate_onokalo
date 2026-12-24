@@ -101,8 +101,9 @@ Supabase answers HEAD with `no-cache` whatever the file's header is: check cachi
 - One class per element (`k-<section>-<n>`, shared `k-eyebrow`, `k-sec-title`, …) in the last block of the `<style>`, which wins over the generic rules: keep it last. Classes of the movers are `s-*`. Only dynamic values are inline.
 - Glow: `.dc-frame` and `.dc-glow` paint their own picture blurred behind them, once the `<img>` has loaded (`data-lit`, `initGlow()`): CSS backgrounds are never lazy.
 - `.dc-root` uses `overflow-x: clip`; `hidden` breaks the sticky header.
-- `.dc-amb` is the light of a painting in its card: full beside the painting, half under the text. A blur under something that changes needs a layer of its own (`will-change: transform`): Safari repaints a piece of it and leaves its edges.
+- `.dc-amb` is the light of a painting in its card: full beside the painting, half under the text. It goes where its painting goes: away with it in one column, stays with it in two. A blur under something that changes needs a layer of its own (`will-change: transform`): Safari repaints a piece of it and leaves its edges.
 - Small text keeps 4.5:1 on its ground; over a picture or a glow measure the pixels, not the CSS colour. Form fields are 16 px (iOS zooms into smaller ones). Small buttons and links get a touch area of about 44 px: `.dc-hit`, or `--hit` on touch screens.
+- No filter, `backdrop-filter`, transform or entrance animation with `both` on an element that scrolls: its `fixed` children (the cross and the light of the card) would leave with the text. The blur of the card is therefore a layer of its own. What enters with `floatIn` is centred by margins: the animation ends with `transform: none`.
 - Heights of the screen are written as `calc(N * var(--vh))`, never as a bare `svh`. The same goes for every newer feature next to a `var()` (`color-mix()`, …): an older browser accepts the line and then throws the value away, a second line above it does not help; put the new one into `@supports`.
 - Low screens count too: a phone on its side (`max-height: 520px` and `min-aspect-ratio: 1/1`, the last block of the `<style>`), a small phone, a browser inside another app. The card stands in two columns from 641 px and on a phone on its side, its painting stays in sight while the text scrolls; below 640 px of height the cart scrolls as one sheet between its head and the button.
 
@@ -124,6 +125,6 @@ The tests run a copy of the site against a make-believe Supabase (`base.mjs`: ta
 
 Python's HTTPS fails on the owner's Mac: use node or curl for requests.
 
-The engine of Safari (every browser of an iPhone) can be checked on Linux too: `apt-get install webkit2gtk-driver`, then `WebKitWebDriver` with `MiniBrowser --automation` under `xvfb-run`.
+WebKit is the engine of every iPhone browser: look at the site in it too. `npx playwright install firefox webkit` brings both engines. A cloud session cannot reach that host, there the same builds lie in the official image `mcr.microsoft.com/playwright:v<version>-noble`: unpack `ms-playwright/webkit-*` and `ms-playwright/firefox-*` from its layers, copy the libraries that `ldd` misses from `usr/lib` of the image into `minibrowser-wpe/sys/lib`, then run with `PLAYWRIGHT_BROWSERS_PATH=<folder> PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=1 BROWSER=webkit`.
 
 Look at a phone (375 px, and on its side: 844 × 390) and a desktop (1440 px), both themes, both languages: open a hall and a painting, close it with Back, cart → order, menu.
