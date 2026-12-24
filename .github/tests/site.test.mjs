@@ -27,6 +27,8 @@ const run = (name, f) => test(name, async (t) => {
   for (const p of pages) { assert.deepEqual(p.errors, []); assert.equal(await p.evaluate(() => window.hacked), undefined, 'a text of the base has run as code'); }
 });
 const card = (page) => page.locator('.dc-modal[data-sheet="work"]');
+// the card has come in. While it enters, its cross and its light move with it; a busy machine starts the entrance late
+const entered = async (page) => { await card(page).waitFor(); await card(page).evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).filter((a) => a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished))); };
 const words = async (what) => (await what.textContent()).replace(/\s+/g, ' ');
 const cartButton = (page) => page.locator('.dc-hright button', { has: page.locator('.dc-cart-ico') });
 const count = async (page) => Number((await cartButton(page).textContent()).replace(/\D/g, '') || 0);
@@ -212,7 +214,7 @@ for (const [width, height] of [[844, 390], [844, 330], [667, 375], [568, 320], [
 for (const [width, height] of [[390, 844], [844, 390], [1280, 720]]) {
   run(`the cross of a long card stays in sight, the light stays with the painting (${width} × ${height})`, async (base) => {
     base.db.items.forEach((x) => { x.description = STORY.repeat(3); });
-    const page = await base.visit('#work-' + id(2), { viewport: { width, height }, hasTouch: width < 1000 }); await card(page).waitFor(); await page.waitForTimeout(500);
+    const page = await base.visit('#work-' + id(2), { viewport: { width, height }, hasTouch: width < 1000 }); await entered(page); await page.waitForTimeout(500);
     const at = () => page.evaluate(() => ['.k-close-btn', '.dc-amb', '.dc-fit', '.k-modal-5'].map((s) => Math.round(document.querySelector(s).getBoundingClientRect().top)));
     const [cross, light, painting, title] = await at();
     await card(page).evaluate((e) => { e.scrollTop = 150; }); const now = await at();
@@ -262,7 +264,7 @@ run('the message about an order stands in the middle and is read whole', async (
 // ---------- a finger ----------
 run('a pulled card follows the finger: a short pull lets it back, a long one closes it, sideways is the next work', async (base) => {
   const page = await base.visit('#work-' + id(2), { viewport: { width: 390, height: 844 }, hasTouch: true });
-  await card(page).waitFor();
+  await entered(page);
   // a finger over [x, y] points; lifted when `up`
   const finger = (points, up) => card(page).evaluate(async (el, [points, up]) => {
     const tell = (type, [x, y], on) => { const e = new Event(type, { bubbles: true, cancelable: true }), t = [{ clientX: x, clientY: y }]; e.touches = on ? t : []; e.changedTouches = t; el.dispatchEvent(e); };
@@ -271,7 +273,6 @@ run('a pulled card follows the finger: a short pull lets it back, a long one clo
     if (up) { tell('touchend', last, false); window.finger = false; }
   }, [points, up]);
   const at = () => page.evaluate(() => ['.k-modal-1', '.dc-amb', '.k-close-btn'].map((s) => { const e = document.querySelector(s); return [Math.round(e.getBoundingClientRect().top), Number(getComputedStyle(e).opacity)]; }));
-  await card(page).evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).filter((a) => a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished))); // it has come in
   const [[top], [, glow]] = await at();
   await finger([[195, 300], [195, 330], [195, 360], [195, 400]]);
   const [[pulled, seen], [, dimmed], [, cross]] = await at();
