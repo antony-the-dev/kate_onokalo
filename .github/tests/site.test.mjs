@@ -384,6 +384,22 @@ run('the page is downloaded once, a tap does not restyle all of it', async (base
   assert.equal(await written(), 1);
 });
 
+// WebKit hands over an empty picture of an <img> that it is decoding at that moment; here every <img> is handed over empty
+run('the painting of the first screen gets into the wind whole, without black holes', async (base) => {
+  const page = await base.visit('', { viewport: { width: 844, height: 390 }, hasTouch: true });
+  await page.addInitScript(() => { const real = window.createImageBitmap; window.createImageBitmap = (what, ...rest) => real.call(window, what instanceof HTMLImageElement ? document.createElement('canvas') : what, ...rest); });
+  await page.reload(); await until('the first screen is alive', () => page.evaluate(() => document.querySelector('#top')?.getAttribute('data-live')), 15000);
+  await page.waitForTimeout(1500);
+  const shot = (await page.screenshot()).toString('base64');
+  const black = await page.evaluate(async (shot) => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + shot; await img.decode();
+    const c = document.createElement('canvas'); c.width = 211; c.height = 98; const x = c.getContext('2d'); x.drawImage(img, 0, 0, c.width, c.height);
+    const d = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] < 60) n++;
+    return n / (c.width * c.height);
+  }, shot);
+  assert.ok(black < 0.1, `${Math.round(black * 100)}% of the first screen is black`);
+});
+
 run('a visitor who asked for less motion gets still pictures', async (base) => {
   const page = await base.visit('', { ...DESK, reducedMotion: 'reduce' });
   await page.waitForTimeout(500);

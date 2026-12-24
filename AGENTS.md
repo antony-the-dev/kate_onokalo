@@ -87,6 +87,7 @@ Supabase answers HEAD with `no-cache` whatever the file's header is: check cachi
 `KoScene.add(el, { tick(now, dt) → more?, near(bool), margin, view, gpu, first })` is the only `requestAnimationFrame` loop. It asks only the scenes on screen and sleeps in a hidden tab, under an open dialog (`body` has `overflow: hidden`) and when nothing wants another frame. A slow device gets fewer pixels, not fewer frames (`?stage=hq` turns that off for screenshots).
 
 - At most three WebGL contexts are alive: the first screen, the commission film, one shared by the strokes and the flag. `near(false)` frees a context. Without WebGL2 the picture stays and moves by CSS.
+- A picture goes into a canvas as a file (`KoScene.bitmap`, out of the cache), never as an `<img>` of the page: while WebKit is decoding it, it hands over an empty one, and the scene turns black.
 - Everything but the first screen waits for `KoScene.whenCalm`.
 - **Meadow** (first screen): CSS moves the picture from the first paint, the canvas lies in the same box and starts from the same still picture. The wind is uneven: `PHRASES` in `scene.js` are its gusts and pauses (the first round in order, then at random), `PACE` is the tempo. Between the gusts the stems must come to rest: count all pushes of the springs first, then move the stems. Another painting = `HERO_WORK` + new files in `img/live/`.
 - **Band**: a stroke laid by the scroll across the border of two sections; below its line it paints the lower section's background. Settings in `bands()`, 3–4 per page.

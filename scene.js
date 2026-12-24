@@ -204,7 +204,8 @@
     const img = box.querySelector('img'), move = box.querySelector('.art'), ASP = 1100 / 1094, dir = 'img/live/';
     const grass = Grass(); let cv = box.querySelector('canvas'), g = null, P = null, tx = null, rect, view, t = 0, shown = false;
     const fail = () => { box.setAttribute('data-live', 'css'); g = null; tx = null; settle(); };
-    const pic = () => (img.complete && img.naturalWidth ? Promise.resolve() : new Promise((ok, no) => { img.addEventListener('load', ok, { once: true }); img.addEventListener('error', no, { once: true }); })).then(() => createImageBitmap(img)).catch(() => bitmap(img.currentSrc || img.src));
+    // the painting is taken as a file, out of the cache: an <img> that WebKit is decoding at that moment is handed over empty, and the plants turn black
+    const pic = () => new Promise((ok) => { if (img.complete) return ok(); img.addEventListener('load', ok, { once: true }); img.addEventListener('error', ok, { once: true }); }).then(() => bitmap(img.currentSrc || img.src));
     const open = () => {
       const me = g = Gpu(cv, fail); if (!me) return fail();
       Promise.all([me.program(MEADOW, { uI: 0, uB: 1, uM: 2 }), pic(), bitmap(dir + 'meadow-sky.webp'), bitmap(dir + 'meadow-map.webp')]).then((r) => {
