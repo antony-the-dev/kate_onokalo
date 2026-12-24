@@ -38,7 +38,7 @@ Static files on GitHub Pages (branch `main`, domain in `CNAME`), no build step. 
 | `delivery.html`, `privacy.html`, `en/…` | info pages, written by hand in both languages: keep the twins in sync |
 | `404.html` | `w/<id>` without a page yet opens `#work-<id>` on the site, anything else is "not found" |
 | `w/`, `en/w/` | generated: a page per visible painting, `w/<id>.jpg` (link preview), `w/previews.json` (manifest), `w/products.xml` (Google Merchant Center feed) |
-| `.github/scripts/work-previews.mjs` | the generator of the above; `work-previews.yml` runs it every 30 min, by hand, and on a push of `index.html` or of the generator. The pages are static because Supabase cannot serve HTML on its default domain |
+| `.github/scripts/work-previews.mjs` | the generator of the above; `work-previews.yml` runs it on a schedule (asked for every 30 min, GitHub really starts it every 3 to 8 hours), by hand, and on a push of `index.html` or of the generator. The pages are static because Supabase cannot serve HTML on its default domain |
 | `.github/scripts/fetch-fonts.mjs`, `fetch-vendor.mjs` | download `fonts/` and `vendor/` again |
 | `.github/scripts/signs-font.py` | draws `fonts/signs.woff2`: arrows, cross, tick, sun and moon as glyphs of the Commissioner family. In the texts they are plain characters; without the file each device shows its own (an iPhone: coloured emoji) |
 | `fonts/`, `vendor/` | self-hosted fonts and libraries with their licences: the site makes no request to a CDN. React must match the hashes in `support.js`; `supabase.js` and the WebP encoder `webp_enc.*`, `webp_meta.js` are for the admin only |
