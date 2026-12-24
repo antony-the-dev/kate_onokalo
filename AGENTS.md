@@ -3,7 +3,7 @@
 Portfolio and shop of the painter **Kateryna Onokalo** (abstract painting, oil and acrylic): https://kateonokalo.com.
 She manages the content herself in an admin panel backed by Supabase; content never needs a code edit.
 
-Other docs: `ДОКУМЕНТАЦІЯ.md` (set-up, accounts, SQL), `ПЛАН.md` (what is next), `DESIGN.md` (the design system),
+Other docs: `ДОКУМЕНТАЦІЯ.md` (set-up, accounts, SQL), `HANDOFF.md` (begun and not finished), `ПЛАН.md` (what is next), `DESIGN.md` (the design system),
 `ІНСТРУКЦІЯ-ДЛЯ-КАТЕРИНИ.md` (the artist's guide, also shown in the admin).
 
 ## Rules
