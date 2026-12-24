@@ -263,7 +263,17 @@ function canvasBlob(canvas, type, quality) {
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality));
 }
 
-// Safari cannot encode WebP (toBlob silently returns PNG): JPEG there.
+// Safari cannot encode WebP (it silently returns PNG): there libwebp from vendor/ does it.
+const CANVAS_WEBP = document.createElement("canvas").toDataURL("image/webp").startsWith("data:image/webp");
+let webpLib = null;
+async function libWebp(ctx, w, h, quality) {
+  webpLib = webpLib || Promise.all([import("./vendor/webp_enc.js"), import("./vendor/webp_meta.js")])
+    .then(async ([codec, meta]) => ({ codec: await codec.default({ noInitialRun: true }), options: meta.defaultOptions }));
+  const { codec, options } = await webpLib;
+  const out = codec.encode(ctx.getImageData(0, 0, w, h).data, w, h, Object.assign({}, options, { quality }));
+  return out && new Blob([out], { type: "image/webp" });
+}
+
 async function encodeImage(img, max) {
   const iw = img.naturalWidth, ih = img.naturalHeight;
   const scale = Math.min(1, max / Math.max(iw, ih));
@@ -275,11 +285,11 @@ async function encodeImage(img, max) {
   ctx.fillRect(0, 0, w, h);
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, 0, 0, w, h);
-  let blob = await canvasBlob(c, "image/webp", 0.82);
-  if (blob && blob.type === "image/webp") return { blob, w, h, ext: "webp", type: "image/webp" };
-  blob = await canvasBlob(c, "image/jpeg", 0.85);
-  if (!blob) throw new Error("не вдалося стиснути фото");
-  return { blob, w, h, ext: "jpg", type: "image/jpeg" };
+  const webp = await (CANVAS_WEBP ? canvasBlob(c, "image/webp", 0.82) : libWebp(ctx, w, h, 82)).catch((e) => { console.warn("webp:", e); return null; });
+  if (webp) return { blob: webp, w, h, ext: "webp", type: "image/webp" };
+  const jpg = await canvasBlob(c, "image/jpeg", 0.85);
+  if (!jpg) throw new Error("не вдалося стиснути фото");
+  return { blob: jpg, w, h, ext: "jpg", type: "image/jpeg" };
 }
 
 async function putFile(path, enc) {
@@ -301,6 +311,7 @@ async function uploadPhoto(id, source) {
   const img = await loadImage(source);
   const full = await encodeImage(img, 1600);
   const thumb = await encodeImage(img, 800);
+  if (thumb.ext !== full.ext) throw new Error("не вдалося стиснути фото"); // the site finds the thumb by the name of the full one
   const base = id + "/" + Date.now().toString(36) + "-" + full.w + "x" + full.h;
   await putFile(base + "-thumb." + thumb.ext, thumb);
   return putFile(base + "-full." + full.ext, full);
@@ -312,6 +323,64 @@ function urlPaths(url) {
   if (!m) return [];
   const p = decodeURIComponent(m[1]);
   return /-full\.(webp|jpe?g)$/i.test(p) ? [p, p.replace(/-full\.(webp|jpe?g)$/i, "-thumb.$1")] : [p];
+}
+
+const mb = (bytes) => (bytes / 1e6).toFixed(1).replace(".", ",") + " МБ";
+
+// admin.html?tools: photos kept as JPEG (uploads from Safari without the encoder) are stored again as WebP of the same size.
+// A row gets the new address only after the new files have opened from the storage, and the old files stay there until
+// cleanupStorage(): a break does no harm, the next click goes on with the rest.
+function heavyPhotos() {
+  const heavy = (url) => { const p = urlPaths(url)[0]; return !!p && !/\.webp$/i.test(p); };
+  return rows.filter((r) => heavy(r.img)).map((r) => ({ url: r.img, folder: r.id, table: "items", key: "id", id: r.id, col: "img" }))
+    .concat(PAGE_PHOTOS.filter((p) => heavy(settings[p.key])).map((p) => ({ url: settings[p.key], folder: "page", table: "settings", key: "key", id: p.key, col: "value" })));
+}
+
+async function lightenPhoto(p) {
+  const get = async (url) => { const r = await fetch(url); if (!r.ok) throw new Error("фото не відкрилося: HTTP " + r.status); return r.blob(); };
+  const both = (url) => Promise.all([get(url), get(thumbOf(url))]);
+  const weight = (files) => files[0].size + files[1].size;
+  const old = await both(p.url);
+  const url = await uploadPhoto(p.folder, old[0]);
+  if (!/\.webp$/.test(url)) {
+    await removeFiles(urlPaths(url));
+    throw Object.assign(new Error("цей браузер не вміє WebP, відкрийте адмінку в Chrome"), { stop: true });
+  }
+  const now = await both(url);
+  const [a, b] = await Promise.all([old[0], now[0], now[1]].map(loadImage));
+  if (a.naturalWidth !== b.naturalWidth || a.naturalHeight !== b.naturalHeight) throw new Error("змінився розмір фото");
+  if (weight(now) >= weight(old)) throw new Error("легше не вийшло");
+  const { data, error } = await sb.from(p.table).update({ [p.col]: url }).eq(p.key, p.id).eq(p.col, p.url).select(p.key);
+  if (error) throw error;
+  if (!data.length) throw new Error("фото тим часом замінили");
+  return [weight(old), weight(now)];
+}
+
+async function lightenPhotos() {
+  if (busy) return;
+  $("#lightBtn").disabled = true;
+  $("#lightLog").textContent = "";
+  if (!(await requireAuth())) return;
+  busy = true;
+  const list = heavyPhotos();
+  let done = 0, was = 0, now = 0, err = null;
+  for (let i = 0; i < list.length; i++) {
+    toast("Полегшую фото " + (i + 1) + " з " + list.length + "…", true);
+    try {
+      const w = await lightenPhoto(list[i]);
+      was += w[0]; now += w[1]; done++;
+    } catch (e) {
+      console.error(list[i].url, e);
+      err = e;
+      if (e.stop) break;
+    }
+  }
+  busy = false;
+  toast(err ? "Не всі фото полегшено" : "Готово");
+  await load();
+  if ($("#lightLog")) $("#lightLog").textContent = "Полегшено фото: " + done + " з " + list.length + (done ? ", було " + mb(was) + ", стало " + mb(now) : "") + "."
+    + (err ? " Решта лишилася як була (" + (err.message || err) + "), натисніть ще раз." : "")
+    + (done ? " Старі файли ще у сховищі: приберіть їх завтра кнопкою нижче, коли все перевірено." : "");
 }
 
 // admin.html?tools: delete files no item points to any more.
@@ -338,9 +407,9 @@ async function cleanupStorage() {
         if (!keep.has(p)) orphans.push({ p, size: (o.metadata && o.metadata.size) || 0 });
       });
     }
-    const mb = (orphans.reduce((s, o) => s + o.size, 0) / 1e6).toFixed(1);
+    const size = mb(orphans.reduce((s, o) => s + o.size, 0));
     if (!orphans.length) { log.textContent = "Зайвих файлів немає."; return; }
-    if (!confirm("Видалити " + orphans.length + " зайвих файлів (" + mb + " МБ)? Файли, на які посилаються роботи, не зачіпаються.")) { log.textContent = ""; return; }
+    if (!confirm("Видалити " + orphans.length + " зайвих файлів (" + size + ")? Файли, на які посилаються роботи, не зачіпаються.")) { log.textContent = ""; return; }
     let removed = 0;
     for (let i = 0; i < orphans.length; i += 100) {
       const rm = await sb.storage.from(BUCKET).remove(orphans.slice(i, i + 100).map((o) => o.p));
@@ -348,7 +417,7 @@ async function cleanupStorage() {
       removed += (rm.data || []).length;
     }
     log.textContent = removed
-      ? "Видалено файлів: " + removed + " з " + orphans.length + " (" + mb + " МБ)."
+      ? "Видалено файлів: " + removed + " з " + orphans.length + " (" + size + ")."
       : "Supabase нічого не видалив — немає дозволу на видалення. Виконайте SQL №3 з ДОКУМЕНТАЦІЯ.md.";
   } catch (e) {
     console.error(e);
@@ -918,6 +987,7 @@ function fillExtra(el) {
     </div>`;
     $("#boxesToggle").addEventListener("click", () => saveSettings({ boxes_on: on ? "0" : "1" }));
   } else if (cat === "settings") {
+    const heavy = TOOLS ? heavyPhotos().length : 0;
     el.innerHTML = `<div class="card">
       <h2>Магазин на Etsy</h2>
       <p class="muted" style="margin-bottom:14px;">Посилання з'явиться в «Контактах» і в кошику з підписом «замовлення з-за кордону». Порожнє поле — Etsy не показується.</p>
@@ -935,6 +1005,12 @@ function fillExtra(el) {
       <button class="btn btn-dark" id="pwSave">Змінити пароль</button>
     </div>
     ${TOOLS ? `<div class="card">
+      <h2>Вага фото</h2>
+      <p class="muted">${heavy ? `Фото у важкому форматі JPG: ${heavy}. Кнопка зберігає їх у WebP: розмір той самий, файл удвічі легший, тож на телефоні фото з'являються швидше.` : "Усі фото легкі."}</p>
+      ${heavy ? '<button class="btn btn-dark" id="lightBtn" style="margin-top:14px;">Полегшити фото</button>' : ""}
+      <p class="muted" id="lightLog" style="margin-top:10px;"></p>
+    </div>
+    <div class="card">
       <h2>Сховище фото</h2>
       <p class="muted" style="margin-bottom:14px;">Шукає у сховищі файли, на які вже не посилається жодна робота (старі версії фото, видалені роботи), і прибирає їх.</p>
       <button class="btn btn-line" id="cleanBtn">Знайти й прибрати зайві файли</button>
@@ -947,6 +1023,7 @@ function fillExtra(el) {
     });
     $("#pwSave").addEventListener("click", changePassword);
     if ($("#cleanBtn")) $("#cleanBtn").addEventListener("click", cleanupStorage);
+    if ($("#lightBtn")) $("#lightBtn").addEventListener("click", lightenPhotos);
   } else {
     el.innerHTML = "";
   }
