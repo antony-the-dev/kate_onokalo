@@ -219,6 +219,23 @@ run('two quick taps on «Зберегти» make one work and one hall', async (
   assert.deepEqual([base.db.items.length - works, base.db.halls.length - rooms], [1, 1]);
 });
 
+run('the next window can be saved while the lists are still coming after the last one', async (base) => {
+  const page = await signIn(base), rooms = base.db.halls.length;
+  await op(page, 'edit', 1); await page.fill('#edPrice', '2600');
+  base.delay = 700; await page.click('#edSave'); await said(page, 'Збережено');
+  await tab(page, 'halls'); await page.click('#addBtn'); await page.fill('#heName', 'Нова зала'); await page.click('#heSave'); await said(page, 'Збережено');
+  assert.equal(base.db.halls.length - rooms, 1);
+});
+
+run('a late answer does not put an old list over a fresh one', async (base) => {
+  const page = await signIn(base); let slow = true;
+  await page.route('**/rest/v1/items?select=*&order=*', async (r) => { const mine = slow; slow = false; const a = await r.fetch(); if (mine) await new Promise((ok) => setTimeout(ok, 1500)); await r.fulfill({ response: a }).catch(() => {}); });
+  await op(page, 'hide', 1); await said(page, 'Сховано'); await op(page, 'hide', 2); await said(page, 'Сховано');
+  const hidden = () => page.locator('#list .hidden-tag').count(), was = base.db.items.filter((x) => x.cat === 'paintings' && x.hidden).length;
+  await until('both are marked', async () => (await hidden()) === was); await page.waitForTimeout(1800);
+  assert.equal(await hidden(), was);
+});
+
 run('a work that is being saved cannot be closed, copied or deleted halfway', async (base) => {
   const page = await signIn(base), before = { ...row(base, 2) }, works = base.db.items.length;
   let typed; const corrected = new Promise((ok) => { typed = ok; });

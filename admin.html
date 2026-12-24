@@ -517,16 +517,19 @@ function formRow() {
 }
 
 // A window that saves rests: a second tap would save the work twice, and a window closed halfway would save a copy of it.
+// `work` returns true when it has written; the lists come again after that, and nothing waits for them.
 async function saving(win, work) {
   if (busy) return;
   const rest = (on) => { busy = on; $(win).querySelectorAll("button").forEach((b) => { b.disabled = on; }); };
+  let done = false;
   rest(true);
   try {
-    if (await requireAuth()) await work();
+    done = (await requireAuth()) && (await work());
   } catch (e) {
     console.warn(e);
     toast("Помилка: " + (e && e.message ? e.message : e));
   } finally { rest(false); }
+  if (done) await load();
 }
 
 // Waits for a write that returns its rows; no rows = nothing was written, whatever the base says.
@@ -556,7 +559,7 @@ const saveItem = () => saving("#editor", async () => {
   else await written(sb.from("items").upsert(Object.assign(blankRow(id, row.cat), row), { onConflict: "id" }).select("id"));
   toast(moved ? "Збережено й перенесено в інший розділ" : "Збережено");
   closeEditor();
-  await load();
+  return true;
 });
 
 // The row goes first: while it is there, the work is on the site and needs its photo.
@@ -759,12 +762,15 @@ $("#edImg").addEventListener("change", () => {
 
 // ---------- Data ----------
 
+let loads = 0;
 async function load() {
+  const mine = ++loads;
   const [itRes, hRes, sRes] = await Promise.all([
     sb.from("items").select("*").order("sort_order", { ascending: true }),
     sb.from("halls").select("*").order("sort_order", { ascending: true }),
     sb.from("settings").select("*")
   ]);
+  if (mine !== loads) return; // a later call brings fresher rows
   const failed = itRes.error || hRes.error;
   if (failed) { toast("Помилка: " + failed.message); if (!loaded) { loaded = false; render(); } return; }
   loaded = true;
@@ -1248,7 +1254,7 @@ const saveHall = () => saving("#hallEditor", async () => {
   }
   toast(failed ? "Залу збережено, але роботи не оновились: " + failed.message : "Збережено");
   closeHallEditor();
-  await load();
+  return true;
 });
 
 $("#heClose").addEventListener("click", closeHallEditor);
@@ -1256,7 +1262,7 @@ $("#heCancel").addEventListener("click", closeHallEditor);
 $("#heSave").addEventListener("click", saveHall);
 $("#heDelete").addEventListener("click", () => {
   const h = halls.find((x) => x.id === editingHallId);
-  if (h && confirm("Видалити залу? Роботи стануть «Без зали».")) saving("#hallEditor", async () => { await deleteHall(h); closeHallEditor(); await load(); });
+  if (h && confirm("Видалити залу? Роботи стануть «Без зали».")) saving("#hallEditor", async () => { await deleteHall(h); closeHallEditor(); return true; });
 });
 
 function fillHallSelect(current) {
@@ -1299,7 +1305,7 @@ $("#edCancel").addEventListener("click", closeEditor);
 $("#edSave").addEventListener("click", saveItem);
 $("#edDelete").addEventListener("click", () => {
   const d = rows.find((x) => x.id === editingId);
-  if (d && confirm("Видалити безповоротно?")) saving("#editor", async () => { await deleteItem(d); closeEditor(); await load(); });
+  if (d && confirm("Видалити безповоротно?")) saving("#editor", async () => { await deleteItem(d); closeEditor(); return true; });
 });
 $$("#tabs .tab").forEach(t => t.addEventListener("click", () => {
   $$("#tabs .tab").forEach(x => x.classList.remove("active"));
