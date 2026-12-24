@@ -285,11 +285,15 @@ async function encodeImage(img, max) {
   ctx.fillRect(0, 0, w, h);
   ctx.imageSmoothingQuality = "high";
   ctx.drawImage(img, 0, 0, w, h);
-  const webp = await (CANVAS_WEBP ? canvasBlob(c, "image/webp", 0.82) : libWebp(ctx, w, h, 82)).catch((e) => { console.warn("webp:", e); return null; });
-  if (webp) return { blob: webp, w, h, ext: "webp", type: "image/webp" };
-  const jpg = await canvasBlob(c, "image/jpeg", 0.85);
-  if (!jpg) throw new Error("не вдалося стиснути фото");
-  return { blob: jpg, w, h, ext: "jpg", type: "image/jpeg" };
+  try {
+    const webp = await (CANVAS_WEBP ? canvasBlob(c, "image/webp", 0.82) : libWebp(ctx, w, h, 82)).catch((e) => { console.warn("webp:", e); return null; });
+    if (webp) return { blob: webp, w, h, ext: "webp", type: "image/webp" };
+    const jpg = await canvasBlob(c, "image/jpeg", 0.85);
+    if (!jpg) throw new Error("не вдалося стиснути фото");
+    return { blob: jpg, w, h, ext: "jpg", type: "image/jpeg" };
+  } finally {
+    c.width = c.height = 0; // an iPhone has one memory limit for all canvases together
+  }
 }
 
 async function putFile(path, enc) {
@@ -356,15 +360,29 @@ async function lightenPhoto(p) {
   return [weight(old), weight(now)];
 }
 
+// A phone puts its screen out in half a minute and the page stops with it. Without the lock the job goes on when the screen is back.
+let screenLock = null;
+function keepScreenOn() {
+  if (screenLock || !navigator.wakeLock) return;
+  screenLock = navigator.wakeLock.request("screen")
+    .then((lock) => { lock.addEventListener("release", () => { screenLock = null; }); return lock; })
+    .catch(() => { screenLock = null; });
+}
+function letScreenOff() {
+  if (screenLock) screenLock.then((lock) => lock && lock.release());
+}
+
 async function lightenPhotos() {
   if (busy) return;
+  keepScreenOn(); // first of all: Safari allows it only right after a click
   $("#lightBtn").disabled = true;
   $("#lightLog").textContent = "";
-  if (!(await requireAuth())) return;
+  if (!(await requireAuth())) { letScreenOff(); return; }
   busy = true;
   const list = heavyPhotos();
   let done = 0, was = 0, now = 0, err = null;
   for (let i = 0; i < list.length; i++) {
+    keepScreenOn();
     toast("Полегшую фото " + (i + 1) + " з " + list.length + "…", true);
     try {
       const w = await lightenPhoto(list[i]);
@@ -376,6 +394,7 @@ async function lightenPhotos() {
     }
   }
   busy = false;
+  letScreenOff();
   toast(err ? "Не всі фото полегшено" : "Готово");
   await load();
   if ($("#lightLog")) $("#lightLog").textContent = "Полегшено фото: " + done + " з " + list.length + (done ? ", було " + mb(was) + ", стало " + mb(now) : "") + "."
@@ -988,7 +1007,20 @@ function fillExtra(el) {
     $("#boxesToggle").addEventListener("click", () => saveSettings({ boxes_on: on ? "0" : "1" }));
   } else if (cat === "settings") {
     const heavy = TOOLS ? heavyPhotos().length : 0;
-    el.innerHTML = `<div class="card">
+    el.innerHTML = `${TOOLS ? `<div class="card">
+      <h2>Вага фото</h2>
+      <p class="muted">${heavy ? `Фото у важкому форматі JPG: ${heavy}. Кнопка зберігає їх у WebP: розмір той самий, файл удвічі легший, тож на телефоні фото з'являються швидше.` : "Усі фото легкі."}</p>
+      ${heavy ? `<p class="muted" style="margin-top:8px;">Це кілька хвилин, краще через Wi-Fi. Не закривайте сторінку, поки тут не з'явиться «Полегшено фото».</p>
+      <button class="btn btn-dark" id="lightBtn" style="margin-top:14px;">Полегшити фото</button>` : ""}
+      <p class="muted" id="lightLog" style="margin-top:10px;"></p>
+    </div>
+    <div class="card">
+      <h2>Сховище фото</h2>
+      <p class="muted" style="margin-bottom:14px;">Шукає у сховищі файли, на які вже не посилається жодна робота (старі версії фото, видалені роботи), і прибирає їх.</p>
+      <button class="btn btn-line" id="cleanBtn">Знайти й прибрати зайві файли</button>
+      <p class="muted" id="cleanLog" style="margin-top:10px;"></p>
+    </div>
+    ` : ""}<div class="card">
       <h2>Магазин на Etsy</h2>
       <p class="muted" style="margin-bottom:14px;">Посилання з'явиться в «Контактах» і в кошику з підписом «замовлення з-за кордону». Порожнє поле — Etsy не показується.</p>
       ${settingsOk ? "" : SETTINGS_NOTE}
@@ -1003,19 +1035,7 @@ function fillExtra(el) {
         <label>Ще раз<input id="pw2" type="password" autocomplete="new-password"></label>
       </div>
       <button class="btn btn-dark" id="pwSave">Змінити пароль</button>
-    </div>
-    ${TOOLS ? `<div class="card">
-      <h2>Вага фото</h2>
-      <p class="muted">${heavy ? `Фото у важкому форматі JPG: ${heavy}. Кнопка зберігає їх у WebP: розмір той самий, файл удвічі легший, тож на телефоні фото з'являються швидше.` : "Усі фото легкі."}</p>
-      ${heavy ? '<button class="btn btn-dark" id="lightBtn" style="margin-top:14px;">Полегшити фото</button>' : ""}
-      <p class="muted" id="lightLog" style="margin-top:10px;"></p>
-    </div>
-    <div class="card">
-      <h2>Сховище фото</h2>
-      <p class="muted" style="margin-bottom:14px;">Шукає у сховищі файли, на які вже не посилається жодна робота (старі версії фото, видалені роботи), і прибирає їх.</p>
-      <button class="btn btn-line" id="cleanBtn">Знайти й прибрати зайві файли</button>
-      <p class="muted" id="cleanLog" style="margin-top:10px;"></p>
-    </div>` : ""}`;
+    </div>`;
     $("#stEtsySave").addEventListener("click", () => {
       const v = $("#stEtsy").value.trim();
       if (v && !/^https?:\/\//i.test(v)) { toast("Посилання має починатися з https://"); return; }
@@ -1223,6 +1243,11 @@ $$("#tabs .tab").forEach(t => t.addEventListener("click", () => {
   $("#addBtn").textContent = cat === "halls" ? "Додати залу" : photoOnly(cat) ? "Додати фото" : "Додати";
   render();
 }));
+if (TOOLS) {
+  cat = "settings";
+  $$("#tabs .tab").forEach((t) => t.classList.toggle("active", t.dataset.cat === cat));
+  $("#listBar").style.display = "none";
+}
 
 function setUser(user) {
   $("#login").style.display = user ? "none" : "";
