@@ -5,7 +5,7 @@ import os from 'node:os';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { start, id, REPO } from './base.mjs';
-import { launch, open, until } from './browser.mjs';
+import { launch, open, shut, until } from './browser.mjs';
 
 const HOUR = 36e5;
 let browser;
@@ -26,7 +26,7 @@ const said = (page, text) => until(`the message «${text}»`, () => page.evaluat
 const op = (page, act, n) => page.click(`#list [data-act="${act}"][data-id="${id(n)}"]`);
 const row = (base, n) => base.db.items.find((i) => i.id === id(n));
 const lost = (base) => base.used().filter((f) => !base.files.has(f));
-const run = (name, f) => test(name, async (t) => { const base = await start(); t.after(() => base.stop()); await f(base, t); });
+const run = (name, f) => test(name, async (t) => { const base = await start(); t.after(async () => { await shut(browser, base.url); await base.stop(); }); await f(base, t); });
 
 // every check has a base and a window of its own, so they go side by side
 describe('the admin', { concurrency: Math.max(1, os.availableParallelism() - 1) }, () => {

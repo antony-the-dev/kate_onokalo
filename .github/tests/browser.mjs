@@ -18,6 +18,9 @@ export async function open(browser, url, options = {}) {
   return page;
 }
 
+// A check closes the pages of its base (`url`): an open page keeps moving and holds up to a gigabyte.
+export const shut = (browser, url) => Promise.all(browser.contexts().filter((c) => c.pages().some((p) => p.url().startsWith(url))).map((c) => c.close()));
+
 export function watch(page) {
   page.errors = [];
   // «ResizeObserver loop»: one size changed another, the browser tells about it a frame later. Not an error.

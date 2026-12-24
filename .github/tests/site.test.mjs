@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { start, id } from './base.mjs';
-import { launch, open, watch, until } from './browser.mjs';
+import { launch, open, shut, watch, until } from './browser.mjs';
 
 const PHONE = { viewport: { width: 390, height: 844 }, hasTouch: true }, DESK = {};
 let browser;
@@ -13,7 +13,7 @@ before(async () => { browser = await launch(); });
 after(() => browser.close());
 
 const run = (name, f) => test(name, async (t) => {
-  const base = await start(); t.after(() => base.stop());
+  const base = await start(); t.after(async () => { await shut(browser, base.url); await base.stop(); });
   const pages = [];
   base.visit = async (path = '', options = DESK) => {
     const page = await open(browser, base.url + path, options); pages.push(page);
