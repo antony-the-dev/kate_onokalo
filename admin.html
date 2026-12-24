@@ -453,10 +453,10 @@ async function cleanupStorage() {
       });
     }
     if (found < used.base.size / 2) throw new Error("список файлів не схожий на список робіт, тож нічого не видаляю");
-    const later = wait ? " Ще " + wait + " поки потрібні опублікованим сторінкам або щойно додані: натисніть ще раз завтра." : "";
+    const later = wait ? " Лишилося на наступний раз: " + wait + " (ще потрібні сторінкам картин або щойно додані). Натисніть знову завтра." : "";
     const size = mb(orphans.reduce((s, o) => s + o.size, 0));
     if (!orphans.length) { log.textContent = "Зайвих файлів немає." + later; return; }
-    if (!confirm("Видалити " + orphans.length + " зайвих файлів (" + size + ")? Фото робіт і сторінки (" + found + ") лишаються.")) { log.textContent = ""; return; }
+    if (!confirm("Видалити зайві файли: " + orphans.length + " (" + size + ")? Фото робіт і сторінки (" + found + ") лишаються.")) { log.textContent = ""; return; }
     let removed = 0;
     for (let i = 0; i < orphans.length; i += 100) {
       const rm = await sb.storage.from(BUCKET).remove(orphans.slice(i, i + 100).map((o) => o.p));
@@ -523,7 +523,7 @@ async function saveItem() {
       if (Object.keys(changed).length) {
         const up = await sb.from("items").update(changed).eq("id", id).select("id");
         error = up.error;
-        if (!error && !up.data.length) throw new Error("цю роботу тим часом видалено");
+        if (!error && !up.data.length) throw new Error((await sessionAlive()) ? "цю роботу тим часом видалено" : "ви не увійшли");
       }
     } else ({ error } = await sb.from("items").upsert(Object.assign(blankRow(id, row.cat), row), { onConflict: "id" }));
     if (error) {
@@ -540,11 +540,11 @@ async function saveItem() {
   btn.disabled = false; busy = false;
 }
 
-// The row goes first: if that fails, the work is still on the site and needs its photo.
+// The row goes first: while it is there, the work is on the site and needs its photo.
 async function deleteItem(d) {
-  const { error } = await sb.from("items").delete().eq("id", d.id);
+  const { data, error } = await sb.from("items").delete().eq("id", d.id).select("id");
   if (error) throw error;
-  const err = await removeFiles(urlPaths(d.img));
+  const err = data.length ? await removeFiles(urlPaths(d.img)) : null;
   if (statusMap()[d.id]) await changeSetting("status", (m) => { delete m[d.id]; }).catch((e) => console.warn(e));
   toast("Видалено" + (err ? " (фото не стерлося: " + (err.message || "помилка") + ")" : ""));
 }
@@ -763,7 +763,7 @@ function render() {
   $("#listBar").style.display = NO_LIST.includes(cat) || !loaded ? "none" : "";
   if (!loaded && cat !== "help") {
     $("#extra").innerHTML = "";
-    $("#list").innerHTML = loaded === null ? '<p class="muted">Завантажую…</p>' : '<p class="note">Дані не завантажилися: немає зв\'язку з базою. Усе збережене на місці.</p><button class="btn btn-line" id="againBtn">Спробувати ще раз</button>';
+    $("#list").innerHTML = loaded === null ? '<p class="muted">Завантажую…</p>' : '<p class="note">Дані не завантажилися: немає зв\'язку з базою. Усе збережене на місці.</p><button class="btn btn-line" id="againBtn" style="margin-top:14px;">Спробувати ще раз</button>';
     if ($("#againBtn")) $("#againBtn").addEventListener("click", load);
     return;
   }
@@ -843,13 +843,14 @@ function fillHelp(el) {
     .catch(() => { const l = $("#helpList"); if (l) l.innerHTML = '<p class="note">Не вдалося завантажити інструкцію — онови сторінку.</p>'; });
 }
 
-// Re-rendering the tab (token refresh, reload after saving an item) must not wipe text being typed.
+// Re-rendering the tab (token refresh, reload after saving an item) must not wipe text being typed. Fields nobody has touched
+// take the new value.
 function renderExtra() {
   const el = $("#extra");
   const typed = {}, texts = [...el.querySelectorAll(".txt")];
   if (el.dataset.tab !== cat) typedTexts = {};
   else if (texts.length) typedTexts = unsavedTexts(texts);
-  if (el.dataset.tab === cat && !el.dataset.saved) el.querySelectorAll("textarea[id], input[id]:not([type=password])").forEach((i) => { typed[i.id] = i.value; });
+  if (el.dataset.tab === cat && !el.dataset.saved) el.querySelectorAll("textarea[id], input[id]:not([type=password])").forEach((i) => { if (i.value !== i.defaultValue) typed[i.id] = i.value; });
   delete el.dataset.saved;
   el.dataset.tab = cat;
   fillExtra(el);

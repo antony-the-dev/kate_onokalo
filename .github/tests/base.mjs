@@ -172,7 +172,7 @@ async function supabase(base, q, r) {
   }
   if (!signedIn) return send(401, { message: 'not signed in' });
   const back = /return=representation/.test(q.headers.prefer || '');
-  if (q.method === 'DELETE') { base.db[t] = base.db[t].filter((x) => !hit(x)); return send(204); }
+  if (q.method === 'DELETE') { const l = base.db[t].filter(hit); base.db[t] = base.db[t].filter((x) => !hit(x)); return back ? send(200, l.map(pick)) : send(204); }
   const values = [].concat(JSON.parse(body));
   if (q.method === 'PATCH') { const l = base.db[t].filter(hit); l.forEach((x) => Object.assign(x, values[0])); return back ? send(200, l.map(pick)) : send(204); }
   values.forEach((v) => { const old = base.db[t].find((x) => x[KEYS[t]] === v[KEYS[t]]); if (old) Object.assign(old, v); else base.db[t].push(t === 'items' ? { created_at: new Date().toISOString(), ...v } : v); });

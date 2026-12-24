@@ -199,8 +199,9 @@ run('a replaced photo stays in the storage: the pages of the works name it until
 run('what is being typed stays after a look into another tab', async (base) => {
   const page = await signIn(base);
   const back = async () => { await page.evaluate(() => load()); }; // the login service calls this on every return to the tab
-  await tab(page, 'workshops'); await page.fill('#stWs', 'Недописаний текст'); await back();
-  assert.equal(await page.inputValue('#stWs'), 'Недописаний текст');
+  await tab(page, 'workshops'); await page.fill('#stWs', 'Недописаний текст');
+  base.db.settings.push({ key: 'workshops_intro_en', value: 'Written on the computer' }); await back();
+  assert.deepEqual([await page.inputValue('#stWs'), await page.inputValue('#stWsEn')], ['Недописаний текст', 'Written on the computer']);
   await tab(page, 'page'); await page.waitForSelector('#txtList .txt');
   await page.locator('#txtList .txt').nth(2).locator('[data-ua]').fill('Недописаний напис'); await back();
   await page.waitForSelector('#txtList .txt');
