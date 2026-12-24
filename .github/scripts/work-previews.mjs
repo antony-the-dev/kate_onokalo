@@ -5,6 +5,8 @@
 //  · index.html — the catalogue as JSON between the <!-- ko:snapshot --> markers (the site shows it at once, then
 //    refreshes from Supabase) and «Усі роботи», a plain list of links, between the <!-- ko:catalog --> markers;
 //  · sitemap.xml and w/products.xml, the Google Merchant Center feed.
+// Half an answer of the base must not reach the site (a sold painting would be for sale again), so the run stops and
+// writes nothing when a table does not come or has suddenly lost its rows. FORCE=true: the change is meant.
 // Local test without Supabase, in a copy of the repo (files are rewritten in place):
 //   PREVIEW_ITEMS=data.json node .github/scripts/work-previews.mjs
 //   data.json: {items, halls, settings} or just the items array; img may be a path relative to the repo root.
@@ -20,12 +22,12 @@ const RENDER_VERSION = 1; // bump to re-render every image
 const W = 1200, H = 630;
 const WALL = { r: 233, g: 228, b: 220 };
 const NOT_PAINTINGS = ['postcards', 'boxes', 'projects', 'workshops']; // same split as index.html → applyRows
-const OTHER = 'Інші роботи';
 
 const read = (f) => fs.readFile(path.join(ROOT, f), 'utf8');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const hash = (s) => crypto.createHash('sha1').update(s).digest('hex').slice(0, 10);
 const today = new Date().toISOString().slice(0, 10);
+const stop = (why) => { console.error('::error::' + why + '. Nothing is written, the site stays as it was.'); process.exit(1); }; // a red run: GitHub writes a letter
 
 // Same rules as the site (index.html → fmtSize / money / translit / thumbOf / dims).
 const fmtSize = (s) => {
@@ -58,13 +60,21 @@ async function loadData() {
   const url = (cfg.match(/url:\s*["']([^"']+)/) || [])[1];
   const key = (cfg.match(/anonKey:\s*["']([^"']+)/) || [])[1];
   if (!url || !key) throw new Error('Supabase is not configured in supabase-config.js');
-  const get = async (q, soft) => {
-    const r = await fetch(url + '/rest/v1/' + q, { headers: { apikey: key } });
-    if (!r.ok) { if (soft) return []; throw new Error('Supabase ' + q + ': HTTP ' + r.status); }
-    return r.json();
+  // a short break of the base gets two more tries
+  const get = async (q) => {
+    for (let n = 1; ; n++) {
+      try {
+        const r = await fetch(url + '/rest/v1/' + q, { headers: { apikey: key }, signal: AbortSignal.timeout(20000) });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return await r.json();
+      } catch (e) {
+        if (n === 3) stop('Supabase does not give ' + q.split('?')[0] + ': ' + e.message);
+        await new Promise((ok) => setTimeout(ok, n * (process.env.RETRY_MS || 5000)));
+      }
+    }
   };
   const [items, halls, settings] = await Promise.all([
-    get('items?select=*&order=sort_order.asc'), get('halls?select=*&order=sort_order.asc', true), get('settings?select=*', true)
+    get('items?select=*&order=sort_order.asc'), get('halls?select=*&order=sort_order.asc'), get('settings?select=*')
   ]);
   return { items, halls, settings };
 }
@@ -72,15 +82,15 @@ async function loadData() {
 // Visible paintings in halls exactly like the site's hallGroups(): halls table order, then halls only referenced by
 // works, then works without a hall («Інші роботи»); same slugs, so breadcrumbs open the right hall.
 function hallGroups(works, halls) {
-  const strip = (s) => String(s || '').replace(/^Зала\s+\S+\s*·\s*/, '').trim();
+  const strip = (s, re) => String(s || '').replace(re, '').trim();
   const map = new Map();
-  const add = (key, name) => { if (!map.has(key)) map.set(key, { key, name, title: strip(name) || name, works: [] }); return map.get(key); };
-  halls.forEach((h) => add(h.name || '', h.name || ''));
-  works.forEach((w) => { const k = w.hall || ''; (map.get(k) || add(k, k || OTHER)).works.push(w); });
+  const add = (key, uk, en) => { if (!map.has(key)) map.set(key, { key, title: { uk, en: en || uk }, works: [] }); return map.get(key); };
+  halls.forEach((h) => add(h.name || '', strip(h.name, /^Зала\s+\S+\s*·\s*/) || h.name || '', strip(h.name_en, /^Hall\s+\S+\s*·\s*/)));
+  works.forEach((w) => { const k = w.hall || ''; (map.get(k) || (k ? add(k, k, w.hall_en) : add('', T.uk.other, T.en.other))).works.push(w); });
   const list = [...map.values()].filter(g => g.works.length).sort((a, b) => (a.key ? 0 : 1) - (b.key ? 0 : 1));
   const used = new Set();
   list.forEach((g, i) => {
-    let slug = 'hall-' + (translit(g.key ? g.title : OTHER) || String(i + 1));
+    let slug = 'hall-' + (translit(g.title.uk) || String(i + 1));
     while (used.has(slug)) slug += '-' + (i + 1);
     used.add(slug);
     g.slug = slug;
@@ -178,7 +188,7 @@ const T = {
     one: 'Єдиний екземпляр', sold: 'Продано', reserved: 'Резерв', soldNote: 'Вже у новому домі', reservedNote: 'Можна стати в чергу',
     onRequest: 'Ціна за запитом', onRequestLc: 'ціна за запитом', price: 'Ціна', original: 'Авторська робота Катерини Онокало',
     stub: (hall) => `Авторська картина Катерини Онокало${hall ? ` із зали «${hall}»` : ''}. Єдиний екземпляр, написаний вручну; схожу роботу можна замовити у вашому розмірі.`,
-    oneLc: 'єдиний екземпляр', gallery: 'Галерея', toHall: 'До зали', toGallery: 'До галереї', other: OTHER,
+    oneLc: 'єдиний екземпляр', gallery: 'Галерея', toHall: 'До зали', toGallery: 'До галереї', other: 'Інші роботи',
     btnSold: 'Хочу схожу — у Telegram', btnOrder: 'Замовити в Telegram', btnAsk: 'Запитати в Telegram', open: 'Відкрити в галереї',
     note: 'Оплата й доставка — у Telegram: відповідаю сама. Доставка Україною і за кордон.', commission: 'Картина на замовлення',
     nav: 'Навігація', switchLabel: 'EN', switchTitle: 'English',
@@ -205,7 +215,6 @@ const T = {
 const pageUrl = (id, lang) => `${site}${lang === 'en' ? 'en/' : ''}w/${id}.html`;
 const loc = (it, f, lang) => String((lang === 'en' && it[f + '_en']) || it[f] || '').trim();
 const sizeOf = (it, lang) => { const s = fmtSize(it.size); return lang === 'en' ? s.replace(/ см/g, ' cm') : s; };
-const hallTitle = (g, lang) => (g.key ? (lang === 'en' && g.nameEn) || g.name : T[lang].other);
 
 function page(it, v, group, more, moreTitle, lang = 'uk') {
   const L = T[lang];
@@ -231,7 +240,7 @@ function page(it, v, group, more, moreTitle, lang = 'uk') {
   const metaDesc = `${L.q(title)} — ${details ? details + '. ' : ''}${text ? text.replace(/\s+/g, ' ').slice(0, 110) + (text.length > 110 ? '…' : '') + ' ' : ''}${st ? price + '.' : priced ? L.price + ' ' + price + '.' : L.onRequest + '.'} ${L.original}.`;
   const msg = st === 'sold' ? L.msgSold(title, self) : priced && !st ? L.msgOrder(title, size, price, self) : L.msgAsk(title, self);
   const order = `https://t.me/${tg}?text=${encodeURIComponent(msg)}`;
-  const hallName = hallTitle(group, lang);
+  const hallName = group.title[lang];
   // Until Kateryna writes a description, a neutral one built only from facts (her text replaces it).
   const shown = text || L.stub(group && group.key ? hallName : '');
   const artwork = {
@@ -318,7 +327,7 @@ const tpl = (s) => esc(String(s).replace(/[{}]/g, ''));
 function catalog(groups) {
   const n = groups.reduce((s, g) => s + g.works.length, 0);
   return `<details class="dc-catalog"><summary><span data-en="All works">Усі роботи</span><span>${n}</span></summary>` +
-    groups.map(g => `<p><b>${tpl(g.key ? g.name : OTHER)}</b> ` + g.works.map(w => `<a href="w/${tpl(String(w.id))}.html">${tpl(titleOf(w))}</a>`).join(', ') + '</p>').join('') +
+    groups.map(g => `<p><b>${tpl(g.title.uk)}</b> ` + g.works.map(w => `<a href="w/${tpl(String(w.id))}.html">${tpl(titleOf(w))}</a>`).join(', ') + '</p>').join('') +
     '</details>';
 }
 
@@ -334,9 +343,18 @@ try { const s = data.settings.find((x) => x.key === 'status'); const m = JSON.pa
 const byOrder = (a, b) => (a.sort_order || 0) - (b.sort_order || 0) || String(a.id || a.name || '').localeCompare(String(b.id || b.name || ''));
 const rows = data.items.filter(it => it && it.id && !it.hidden).sort(byOrder);
 const halls = data.halls.slice().sort(byOrder);
-const works = rows.filter(it => it.img && !NOT_PAINTINGS.includes(it.cat) && /^[A-Za-z0-9-]+$/.test(String(it.id)));
+const isPainting = (it) => it.img && !NOT_PAINTINGS.includes(it.cat) && /^[A-Za-z0-9-]+$/.test(String(it.id));
+const works = rows.filter(isPainting);
+if (!process.env.PREVIEW_ITEMS && process.env.FORCE !== 'true') {
+  let was = null;
+  try { was = JSON.parse(index.match(/id="ko-snapshot">([\s\S]*?)<\/script>/)[1]); } catch (e) {}
+  const lost = was ? [
+    ['paintings', was.items.filter(isPainting).length, works.length, 0.5], ['works and photos', was.items.length, rows.length, 0.5],
+    ['halls', was.halls.length, halls.length, 0], ['settings', was.settings.length, data.settings.length, 0]
+  ].filter(([, had, now, part]) => (part ? had >= 4 && now < had * part : had && !now)) : [];
+  if (lost.length) stop('The base has suddenly lost its rows (' + lost.map(([what, had, now]) => `${what}: ${had} → ${now}`).join(', ') + '). If that is right, run «Work previews» by hand with «force»');
+}
 const groups = hallGroups(works, halls);
-groups.forEach((g) => { const hr = halls.find((x) => (x.name || '') === g.key); g.nameEn = String((hr && hr.name_en) || '').trim(); });
 const groupOf = new Map();
 groups.forEach(g => g.works.forEach(w => groupOf.set(String(w.id), g)));
 
@@ -360,8 +378,8 @@ for (const it of works) {
   const g = groupOf.get(id);
   const same = g.works.filter(w => w !== it);
   const more = (same.length >= 2 ? same : same.concat(works.filter(w => w !== it && !same.includes(w)))).slice(0, 4);
-  const moreTitle = same.length >= 2 ? `Ще із зали «${g.title}»` : 'Ще роботи';
-  const moreTitleEn = same.length >= 2 ? `More from the hall “${(g.nameEn || g.title).replace(/^Зала\s+\S+\s*·\s*/, '')}”` : 'More works';
+  const moreTitle = same.length >= 2 ? `Ще із зали «${g.title.uk}»` : 'Ще роботи';
+  const moreTitleEn = same.length >= 2 ? `More from the hall “${g.title.en}”` : 'More works';
   const html = page(it, v, g, more, moreTitle, 'uk');
   const htmlEn = page(it, v, g, more, moreTitleEn, 'en');
   const h = hash(html), he = hash(htmlEn);

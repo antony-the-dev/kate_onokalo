@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: '3,33 * * * *' # every 30 min: new/edited works get their page within about half an hour
   workflow_dispatch: # Actions → Work previews → Run workflow (instant update)
+    inputs:
+      force:
+        description: 'More than half of the paintings are hidden or deleted on purpose'
+        type: boolean
+        default: false
   repository_dispatch: # optional: a Supabase webhook can call this on every items change
     types: [items-changed]
   push:
@@ -40,6 +45,8 @@ jobs:
         run: npm install --no-save --no-package-lock --no-audit --no-fund sharp@0.35.6
       - name: Build pages
         run: node .github/scripts/work-previews.mjs
+        env:
+          FORCE: ${{ inputs.force }}
       - name: Commit and push
         run: |
           git add -A w en/w sitemap.xml index.html
