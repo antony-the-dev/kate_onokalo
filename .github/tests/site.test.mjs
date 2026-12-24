@@ -1,7 +1,9 @@
 // The site in a browser on a make-believe base: the ways of a visitor, on a phone and on a computer.
 import { describe, before, after, test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import os from 'node:os';
+import path from 'node:path';
 import { start, id } from './base.mjs';
 import { launch, open, watch, until } from './browser.mjs';
 
@@ -214,6 +216,17 @@ run('a hall on a phone on its side: a painting fits the screen', async (base) =>
   assert.ok(frame <= 390 - head, `${frame} px under a header of ${head} px`);
 });
 
+run('an older browser, which does not know the unit svh, shows the paintings too', async (base) => {
+  const file = path.join(base.dir, 'index.html'); fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replaceAll('svh', 'zvh'));
+  for (const options of [PHONE, DESK]) {
+    const page = await base.visit('', options);
+    const size = (what) => page.evaluate((s) => { const e = document.querySelector(s); return Math.min(e.offsetWidth, e.offsetHeight); }, what);
+    assert.ok(await size('.s-work .s-cut') > 150, 'the wall'); assert.ok(await size('#top') > 300, 'the first screen');
+    await page.locator('.s-work .s-cut').first().evaluate((e) => e.click()); await card(page).waitFor(); assert.ok(await size('.dc-fit') > 200, 'the card');
+    await page.locator('.k-close-btn').click(); await page.locator('[data-proj]').first().evaluate((e) => e.click()); await page.waitForSelector('.dc-lbfit'); assert.ok(await size('.dc-lbfit') > 200, 'the photo');
+  }
+});
+
 // ---------- a finger ----------
 run('a pulled card follows the finger: a short pull lets it back, a long one closes it, sideways is the next work', async (base) => {
   const page = await base.visit('#work-' + id(2), { viewport: { width: 390, height: 844 }, hasTouch: true });
@@ -226,7 +239,7 @@ run('a pulled card follows the finger: a short pull lets it back, a long one clo
     if (up) { tell('touchend', last, false); window.finger = false; }
   }, [points, up]);
   const at = () => page.evaluate(() => ['.k-modal-1', '.dc-amb', '.k-close-btn'].map((s) => { const e = document.querySelector(s); return [Math.round(e.getBoundingClientRect().top), Number(getComputedStyle(e).opacity)]; }));
-  await until('the card stands still', async () => { const a = String(await at()); await page.waitForTimeout(100); return a === String(await at()); });
+  await card(page).evaluate((e) => Promise.all(e.getAnimations({ subtree: true }).filter((a) => a.effect.getComputedTiming().endTime !== Infinity).map((a) => a.finished))); // it has come in
   const [[top], [, glow]] = await at();
   await finger([[195, 300], [195, 330], [195, 360], [195, 400]]);
   const [[pulled, seen], [, dimmed], [, cross]] = await at();

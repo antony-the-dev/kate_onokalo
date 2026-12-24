@@ -103,6 +103,7 @@ Supabase answers HEAD with `no-cache` whatever the file's header is: check cachi
 - `.dc-root` uses `overflow-x: clip`; `hidden` breaks the sticky header.
 - `.dc-amb` is the light of a painting in its card: full beside the painting, half under the text. A blur under something that changes needs a layer of its own (`will-change: transform`): Safari repaints a piece of it and leaves its edges.
 - Small text keeps 4.5:1 on its ground; over a picture or a glow measure the pixels, not the CSS colour. Form fields are 16 px (iOS zooms into smaller ones). Small buttons and links get a touch area of about 44 px: `.dc-hit`, or `--hit` on touch screens.
+- Heights of the screen are written as `calc(N * var(--vh))`, never as a bare `svh`. The same goes for every newer feature next to a `var()` (`color-mix()`, …): an older browser accepts the line and then throws the value away, a second line above it does not help; put the new one into `@supports`.
 - Low screens count too: a phone on its side (`max-height: 520px` and `min-aspect-ratio: 1/1`, the last block of the `<style>`), a small phone, a browser inside another app. The card stands in two columns from 641 px and on a phone on its side, its painting stays in sight while the text scrolls; below 640 px of height the cart scrolls as one sheet between its head and the button.
 
 ## Checks
