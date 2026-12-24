@@ -12,8 +12,8 @@ let browser;
 before(async () => { browser = await launch(); });
 after(() => browser.close());
 
-const signIn = async (base, query = '') => {
-  const page = await open(browser, base.url + 'admin.html' + query);
+const signIn = async (base, query = '', options) => {
+  const page = await open(browser, base.url + 'admin.html' + query, options);
   page.asked = [];
   page.on('dialog', (d) => { page.asked.push(d.message()); d.accept(); });
   await page.fill('#email', 'artist@example.com'); await page.fill('#pass', 'right'); await page.click('#loginBtn');
@@ -189,6 +189,23 @@ run('two devices edit one hall: each saves only what it has changed', async (bas
   const h = base.db.halls.find((x) => x.id === id(101));
   assert.deepEqual([h.name, h.note, h.name_en, h.sort_order], ['Море', 'Новий текст зали', 'Ocean', 1]);
   assert.equal(row(base, 1).hall_en, 'Ocean', 'the works take over the English name');
+});
+
+// ---------- a phone ----------
+for (const width of [320, 360, 390, 430]) run(`the admin on a phone, ${width} px: every button in reach, nothing to pinch`, async (base) => {
+  const page = await signIn(base, '', { viewport: { width, height: 800 }, hasTouch: true, isMobile: browser.browserType().name() !== 'firefox' });
+  const fits = (what, box) => page.evaluate(([what, box]) => {
+    const seen = (e) => e.offsetParent || getComputedStyle(e).position === 'fixed', edge = document.querySelector(box).getBoundingClientRect(), wrong = [];
+    for (const b of document.querySelectorAll(box + ' button')) { const r = b.getBoundingClientRect(); if (seen(b) && (r.left < edge.left - 1 || r.right > edge.right + 1 || r.height < 39)) wrong.push(what + ': ' + b.textContent.trim() + ' ' + [r.left, r.right, r.height].map(Math.round)); }
+    for (const f of document.querySelectorAll(box + ' :is(input:not([type=checkbox]), select, textarea)')) if (seen(f) && parseFloat(getComputedStyle(f).fontSize) < 16) wrong.push(what + ': an iPhone zooms into ' + (f.id || f.outerHTML.slice(0, 60)));
+    const wide = [...document.querySelectorAll(box), document.documentElement].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => what + ': scrolls sideways ' + (e.id || e.className || e.tagName));
+    return wrong.concat(wide);
+  }, [what, box]);
+  const wrong = await fits('the list', '#app');
+  await op(page, 'edit', 1); wrong.push(...await fits('the editor', '#editor .card')); await page.click('#edCancel');
+  for (const t of ['halls', 'page', 'projects', 'workshops', 'boxes', 'settings']) { await tab(page, t); if (t === 'page') await page.waitForSelector('#txtList .txt'); wrong.push(...await fits(t, '#app')); }
+  await tab(page, 'halls'); await op(page, 'edit', 101); wrong.push(...await fits('the hall editor', '#hallEditor .card'));
+  assert.deepEqual(wrong, []);
 });
 
 // ---------- hasty fingers ----------

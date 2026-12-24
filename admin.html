@@ -17,7 +17,7 @@
   h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 26px; letter-spacing: .02em; }
   h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 19px; margin-bottom: 6px; }
   .muted { color: #625D53; font-size: 13.5px; line-height: 1.5; }
-  input, select, textarea { width: 100%; background: #E9E4DC; border: 1px solid rgba(27,26,22,.25); border-radius: 10px; padding: 12px 14px; font: inherit; font-size: 15px; color: #1B1A16; margin-top: 6px; }
+  input, select, textarea { width: 100%; background: #E9E4DC; border: 1px solid rgba(27,26,22,.25); border-radius: 10px; padding: 12px 14px; font: inherit; font-size: 16px; color: #1B1A16; margin-top: 6px; } /* below 16 px an iPhone zooms in at every tap */
   textarea { line-height: 1.5; resize: vertical; }
   label { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #5A554C; margin-bottom: 14px; }
   button { font: inherit; font-weight: 500; cursor: pointer; }
@@ -27,6 +27,8 @@
   .btn-danger { background: #B4501C; color: #FFF; }
   .btn:disabled { opacity: .5; cursor: default; }
   .row { display: flex; gap: 12px; align-items: center; }
+  .foot { justify-content: space-between; flex-wrap: wrap-reverse; } /* no room: «Видалити» goes below the others */
+  .foot .row { margin-left: auto; }
   .tabs { display: flex; gap: 8px; margin: 22px 0 16px; flex-wrap: wrap; }
   .tab { border: 1px solid rgba(27,26,22,.3); background: none; border-radius: 999px; padding: 10px 18px; font-size: 13px; letter-spacing: .05em; }
   .tab.active { background: #0A1C3B; color: #E9E4DC; border-color: #0A1C3B; }
@@ -71,7 +73,9 @@
   .signed-out :is(#editor, #hallEditor) { display: none !important; } /* the login must not lie under an open window; its text waits */
   #editor .card, #hallEditor .card { max-width: 620px; width: 100%; max-height: 92vh; overflow-y: auto; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } .item { grid-template-columns: 52px 1fr; } .item img, .item .thumb { width: 52px; height: 52px; } .item .ops { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } .item { grid-template-columns: 52px 1fr; } .item img, .item .thumb { width: 52px; height: 52px; } .item .ops { grid-column: 1 / -1; }
+    .item { align-items: start; } .item .seg { margin-left: -66px; } } /* under the photo: all three in one line on 320 px too */
+  @media (pointer: coarse) { .tab, .ops button, .seg button { min-height: 44px; } .ops button { min-width: 44px; } .item .ops { gap: 8px; } }
 </style>
 </head>
 <body>
@@ -162,7 +166,7 @@
         <input type="checkbox" id="edHidden" style="width:auto; margin:0;">Сховати з сайту
       </label>
     </div>
-    <div class="row" style="justify-content:space-between;">
+    <div class="row foot">
       <button class="btn btn-danger" id="edDelete" style="display:none;">Видалити</button>
       <div class="row">
         <button class="btn btn-line" id="edCancel">Скасувати</button>
@@ -187,7 +191,7 @@
     <label>Назва англ.<input id="heNameEn" type="text" placeholder="Late Summer"></label>
     <label>Опис укр.<textarea id="heNote" rows="2" placeholder="Кілька слів — показується, коли відкривають залу"></textarea></label>
     <label>Опис англ.<textarea id="heNoteEn" rows="2"></textarea></label>
-    <div class="row" style="justify-content:space-between;">
+    <div class="row foot">
       <button class="btn btn-danger" id="heDelete" style="display:none;">Видалити</button>
       <div class="row">
         <button class="btn btn-line" id="heCancel">Скасувати</button>
