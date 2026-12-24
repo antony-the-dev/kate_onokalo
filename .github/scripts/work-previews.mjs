@@ -239,6 +239,11 @@ const hallUrl = (g, lang) => `${site}${lang === 'en' ? 'en/' : ''}z/${hallFile(g
 const loc = (it, f, lang) => String((lang === 'en' && it[f + '_en']) || it[f] || '').trim();
 const sizeOf = (it, lang) => { const s = fmtSize(it.size); return lang === 'en' ? s.replace(/ см/g, ' cm') : s; };
 const priceOf = (it, L) => { const st = statusOf(it.id); return st ? L[st] : it.price > 0 ? money(it.price) : L.onRequest; };
+// The beginning of a text for a search engine's snippet: whole words, about n characters.
+const brief = (text, n = 110) => {
+  const t = String(text).replace(/\s+/g, ' ').trim(), cut = t.lastIndexOf(' ', n);
+  return t.length <= n ? t : t.slice(0, cut > n / 2 ? cut : n).replace(/[\s,;:—–-]+$/, '') + '…';
+};
 // Same rule as the site (index.html → plural).
 const plural = (n, forms, lang) => {
   if (lang === 'en') return n === 1 ? forms[0] : forms[2];
@@ -319,7 +324,7 @@ function page(it, v, group, more, moreTitle, lang = 'uk') {
   const d = dims(it.img);
   const kind = [tech ? tech.charAt(0).toLowerCase() + tech.slice(1) : L.painting, size].filter(Boolean).join(', ');
   const summary = (details ? details + '. ' : '') + L.original + ', ' + L.oneLc + '.';
-  const metaDesc = `${L.q(title)} — ${details ? details + '. ' : ''}${text ? text.replace(/\s+/g, ' ').slice(0, 110) + (text.length > 110 ? '…' : '') + ' ' : ''}${st ? price + '.' : priced ? L.price + ' ' + price + '.' : L.onRequest + '.'} ${L.original}.`;
+  const metaDesc = `${L.q(title)} — ${details ? details + '. ' : ''}${text ? brief(text) + ' ' : ''}${st ? price + '.' : priced ? L.price + ' ' + price + '.' : L.onRequest + '.'} ${L.original}.`;
   const msg = st === 'sold' ? L.msgSold(title, self) : priced && !st ? L.msgOrder(title, size, price, self) : L.msgAsk(title, self);
   const order = `https://t.me/${tg}?text=${encodeURIComponent(msg)}`;
   const hallName = group.title[lang];
@@ -390,7 +395,7 @@ function hallPage(g, list, others, image, lang) {
   };
   return whole(lang, {
     file: `z/${hallFile(g)}.html`, title: `${title} — ${L.paintings[1]} | ${L.site}`,
-    desc: `${title}: ${facts} ${note ? note.replace(/\s+/g, ' ').slice(0, 110) + (note.length > 110 ? '…' : '') + ' ' : ''}${L.hallTail}`,
+    desc: `${title}: ${facts} ${note ? brief(note) + ' ' : ''}${L.hallTail}`,
     ogTitle: `${title} — ${count(list.length)}`, ogDesc: facts + ' ' + L.hallTail, image, imageAlt: title, ld,
     back: { to: 'halls', text: L.gallery }
   }, `<main class="hall">

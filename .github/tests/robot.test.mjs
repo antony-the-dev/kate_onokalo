@@ -66,7 +66,7 @@ test('the robot', async (t) => {
   await t.test('gives a renamed hall a new page, takes the old one away and lets no word of the hall become markup', async () => {
     const was = JSON.parse(JSON.stringify(base.db)), name = 'Гори & <b>ліс</b> {{ x }}';
     base.db.items.forEach((i) => { if (i.hall === 'Місто') i.hall = name; });
-    Object.assign(base.db.halls[1], { name, note: '<img src=x onerror="window.hacked=1"> {{ hacked }}' });
+    Object.assign(base.db.halls[1], { name, note: '<img src=x onerror="window.hacked=1"> {{ hacked }} ' + 'картина '.repeat(30).trim() });
     assert.equal((await base.robot()).code, 0);
     for (const d of ['z', 'en/z']) assert.deepEqual(fs.readdirSync(path.join(base.dir, d)).sort(), ['hory-b-lis-b-x.html', 'inshi-roboty.html', 'more.html']);
     for (const f of ['z/hory-b-lis-b-x.html', 'en/z/hory-b-lis-b-x.html', 'z/more.html']) {
@@ -74,7 +74,8 @@ test('the robot', async (t) => {
       assert.ok(!/<b>ліс|<b>теги|<img src=x/.test(html), f);
       for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) JSON.parse(m[1]);
     }
-    assert.ok(base.read('z/hory-b-lis-b-x.html').includes('&lt;img src=x onerror=&quot;window.hacked=1&quot;&gt; {{ hacked }}'));
+    assert.ok(base.read('z/hory-b-lis-b-x.html').includes('&lt;img src=x onerror=&quot;window.hacked=1&quot;&gt; {{ hacked }} картина'));
+    assert.match(base.read('z/hory-b-lis-b-x.html'), /<meta name="description" content="[^"]* картина… [^"]*">/, 'a long text is cut between words for Google');
     const listed = base.read('index.html').split('<!-- ko:catalog -->')[1].split('<!-- /ko:catalog -->')[0];
     assert.ok(listed.includes('<a href="z/hory-b-lis-b-x.html">Гори &amp; &lt;b&gt;ліс&lt;/b&gt;  x </a>'), listed);
     base.db = was;
