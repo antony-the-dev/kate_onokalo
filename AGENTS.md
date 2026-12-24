@@ -41,6 +41,7 @@ Static files on GitHub Pages (branch `main`, domain in `CNAME`), no build step. 
 | `404.html` | `w/<id>` without a page yet opens `#work-<id>` on the site, anything else is "not found" |
 | `w/`, `en/w/` | generated: a page per visible painting, `w/<id>.jpg` (link preview), `w/previews.json` (manifest), `w/products.xml` (Google Merchant Center feed) |
 | `.github/scripts/work-previews.mjs` | the generator of the above. When a table does not come or has suddenly lost its rows, it stops, writes nothing and the run is red (`force` in «Run workflow» says the change is meant). `work-previews.yml` runs it on a schedule (asked for every 30 min, GitHub really starts it every 3 to 8 hours), by hand, and on a push of `index.html` or of the generator. The pages are static because Supabase cannot serve HTML on its default domain |
+| `.github/scripts/backup.mjs` | a copy of the base and its photos outside Supabase, and the way back. `backup.yml` runs it after every run of the robot: when the base has changed (or the last copy is a month old) the three tables and every photo they name become an artifact that GitHub keeps for 90 days. It reads with the public key and never keeps half a copy. `restore <folder>` puts back only what the base has lost, with the admin's login and the requests of `admin.html`; without `--write` it only tells |
 | `.github/scripts/fetch-fonts.mjs`, `fetch-vendor.mjs` | download `fonts/` and `vendor/` again |
 | `.github/scripts/signs-font.py` | draws `fonts/signs.woff2`: arrows, cross, tick, sun and moon as glyphs of the Commissioner family. In the texts they are plain characters; without the file each device shows its own (an iPhone: coloured emoji) |
 | `.github/tests/` | the checks (see «Checks»); `checks.yml` runs them on GitHub in Chromium, Firefox and WebKit after every push |
@@ -122,7 +123,7 @@ node --test .github/tests/*.test.mjs   # about a minute; needs `playwright` and 
 python3 -m http.server 8123            # local preview
 ```
 
-The tests run a copy of the site against a make-believe Supabase (`base.mjs`: tables, photos, login, live updates, breaks on demand): the robot, the admin, the ways of a visitor. `BROWSER=firefox` or `webkit` takes another engine. A fixed bug gets a check there first. They do not see how it looks and moves: that stays with the eyes.
+The tests run a copy of the site against a make-believe Supabase (`base.mjs`: tables, photos, login, live updates, breaks on demand): the robot, the copy of the base, the admin, the ways of a visitor. `BROWSER=firefox` or `webkit` takes another engine. A fixed bug gets a check there first. They do not see how it looks and moves: that stays with the eyes.
 
 Python's HTTPS fails on the owner's Mac: use node or curl for requests.
 

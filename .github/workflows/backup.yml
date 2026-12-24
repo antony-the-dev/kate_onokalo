@@ -1,0 +1,54 @@
+# A copy of the base and its photos outside Supabase (see .github/scripts/backup.mjs). GitHub keeps it for 90 days as an
+# artifact of the run: Actions → Backup → a run → Artifacts. The base is only read.
+# Runs after every run of the robot; a new copy is made when the base has changed or the last one is a month old.
+# No schedule of its own: GitHub runs a schedule as the user who last changed its line.
+name: Backup
+
+on:
+  workflow_run:
+    workflows: [Work previews]
+    types: [completed]
+  workflow_dispatch: # Actions → Backup → Run workflow
+    inputs:
+      force:
+        description: 'A new copy even if the base has not changed'
+        type: boolean
+        default: false
+  push: # a change of the script tries itself: on main a copy, on a branch a trial that is kept for three days
+    paths:
+      - .github/scripts/backup.mjs
+      - .github/workflows/backup.yml
+
+permissions:
+  contents: read
+  actions: read # the script looks for the copy GitHub already has
+
+concurrency:
+  group: backup-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Copy the base
+        id: copy
+        run: node .github/scripts/backup.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          FORCE: ${{ inputs.force }}
+          TRIAL: ${{ github.ref != 'refs/heads/main' }}
+      - name: Keep the copy
+        if: steps.copy.outputs.name
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.copy.outputs.name }}
+          path: backup
+          retention-days: ${{ steps.copy.outputs.days }}
+          compression-level: 0 # the photos are compressed already
+          if-no-files-found: error
