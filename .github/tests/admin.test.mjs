@@ -1,5 +1,6 @@
 // The admin in a browser on a make-believe base. Above all: nothing the artist has made may get lost.
 import { describe, before, after, test } from 'node:test';
+import fs from 'node:fs';
 import os from 'node:os';
 import assert from 'node:assert/strict';
 import path from 'node:path';
@@ -180,7 +181,77 @@ run('two devices edit one work: each saves only what it has changed', async (bas
   assert.deepEqual(lost(base), []);
 });
 
+run('two devices edit one hall: each saves only what it has changed', async (base) => {
+  const [computer, phone] = [await signIn(base), await signIn(base)];
+  for (const p of [computer, phone]) { await tab(p, 'halls'); await op(p, 'edit', 101); }
+  await computer.fill('#heNote', 'Новий текст зали'); await computer.click('#heSave'); await said(computer, 'Збережено');
+  await phone.fill('#heNameEn', 'Ocean'); await phone.click('#heSave'); await said(phone, 'Збережено');
+  const h = base.db.halls.find((x) => x.id === id(101));
+  assert.deepEqual([h.name, h.note, h.name_en, h.sort_order], ['Море', 'Новий текст зали', 'Ocean', 1]);
+  assert.equal(row(base, 1).hall_en, 'Ocean', 'the works take over the English name');
+});
+
+// ---------- hasty fingers ----------
+run('two quick taps on «Зберегти» make one work and one hall', async (base) => {
+  const page = await signIn(base), works = base.db.items.length, rooms = base.db.halls.length;
+  const twice = (button) => page.evaluate((s) => { const b = document.querySelector(s); b.click(); b.click(); }, button);
+  base.delay = 150;
+  await page.click('#addBtn'); await page.fill('#edTua', 'Одна'); await twice('#edSave'); await said(page, 'Збережено');
+  await tab(page, 'halls'); await page.click('#addBtn'); await page.fill('#heName', 'Нова зала'); await twice('#heSave'); await said(page, 'Збережено');
+  await page.waitForTimeout(900);
+  assert.deepEqual([base.db.items.length - works, base.db.halls.length - rooms], [1, 1]);
+});
+
+run('a work that is being saved cannot be closed, copied or deleted halfway', async (base) => {
+  const page = await signIn(base), before = { ...row(base, 2) }, works = base.db.items.length;
+  let typed; const corrected = new Promise((ok) => { typed = ok; });
+  await page.route('**/upload/sign/**', async (r) => { await corrected; await r.continue(); });
+  await op(page, 'edit', 2);
+  row(base, 2).price = 9999; // from another device
+  await page.setInputFiles('#edImg', path.join(REPO, 'img/og-1200.jpg'));
+  await page.evaluate(() => ['#edSave', '#edCancel', '#edClose', '#edDelete'].forEach((s) => document.querySelector(s).click()));
+  await page.fill('#edYear', '2026'); typed(); // a correction while the photo is on its way
+  await said(page, 'Збережено');
+  assert.match(row(base, 2).img, /1200x630/);
+  assert.deepEqual({ ...row(base, 2), img: before.img }, { ...before, price: 9999, year: '2026' });
+  assert.equal(base.db.items.length, works);
+});
+
 // ---------- breaks in the middle ----------
+run('no connection is not the end of the session: the editor stays with the text in it', async (base) => {
+  const page = await signIn(base);
+  await op(page, 'edit', 1); await page.fill('#edDesc', 'Написане в метро');
+  await page.route('**/auth/v1/user', (r) => r.abort());
+  await page.click('#edSave'); await said(page, 'зв\'язку');
+  assert.equal(await page.isVisible('#login'), false);
+  await page.unroute('**/auth/v1/user');
+  await page.click('#edSave'); await said(page, 'Збережено');
+  assert.equal(row(base, 1).description, 'Написане в метро');
+});
+
+run('signed out in the middle: the login comes forward, the text waits behind it', async (base) => {
+  const page = await signIn(base);
+  await op(page, 'edit', 1); await page.fill('#edDesc', 'Написане до виходу');
+  await page.route('**/auth/v1/user', (r) => r.fulfill({ status: 403, headers: { 'access-control-allow-origin': '*' }, json: { code: 'session_not_found', message: 'Session not found' } }));
+  await page.click('#edSave'); await said(page, 'увійдіть');
+  assert.deepEqual([await page.isVisible('#login'), await page.isVisible('#editor')], [true, false]);
+  await page.unroute('**/auth/v1/user');
+  await page.fill('#pass', 'right'); await page.click('#loginBtn');
+  await page.waitForSelector('#editor', { state: 'visible' });
+  await page.click('#edSave'); await said(page, 'Збережено');
+  assert.equal(row(base, 1).description, 'Написане до виходу');
+});
+
+run('half of the published page is no page: no texts to edit, nothing to delete', async (base) => {
+  orphan(base, id(1) + '/gone-10x10-full.webp');
+  const page = await signIn(base, '?tools'), before = base.files.size, whole = base.read('index.html');
+  fs.writeFileSync(path.join(base.dir, 'index.html'), whole.slice(0, whole.length * 0.6));
+  assert.match(await cleanUp(page), /Помилка/);
+  assert.equal(base.files.size, before);
+  await tab(page, 'page');
+  await until('an explanation', async () => /Не вдалося/.test(await page.textContent('#txtList')));
+});
+
 run('a work whose deletion fails keeps its photo', async (base) => {
   const page = await signIn(base);
   base.broken = (q) => q.method === 'DELETE' && /rest\/v1\/items/.test(q.url);

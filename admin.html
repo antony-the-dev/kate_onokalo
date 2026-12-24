@@ -68,6 +68,7 @@
   .help-body a, .help-intro a { color: #B4501C; word-break: break-all; }
   .extra .card + .card { margin-top: 12px; }
   #editor, #hallEditor { position: fixed; inset: 0; background: rgba(10,28,59,.6); display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; z-index: 40; }
+  .signed-out :is(#editor, #hallEditor) { display: none !important; } /* the login must not lie under an open window; its text waits */
   #editor .card, #hallEditor .card { max-width: 620px; width: 100%; max-height: 92vh; overflow-y: auto; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
   @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } .item { grid-template-columns: 52px 1fr; } .item img, .item .thumb { width: 52px; height: 52px; } .item .ops { grid-column: 1 / -1; } }
@@ -214,6 +215,7 @@ let cat = "paintings";
 let editingId = null;
 let opened = null; // the editor's fields as they were when it was opened
 let editingHallId = null;
+let openedHall = null;
 let rows = [];
 let halls = [];
 let settings = {};
@@ -404,6 +406,13 @@ async function lightenPhotos() {
     + (done ? " Старі файли ще у сховищі: приберіть їх завтра кнопкою нижче, коли все перевірено." : "");
 }
 
+// The page of the site as it is published; an error page or half of the page counts as none.
+async function publishedPage() {
+  const r = await fetch("index.html", { cache: "no-store" }), html = r.ok ? await r.text() : "";
+  if (!/<\/html>\s*$/.test(html)) throw new Error("сторінка сайту не завантажилася");
+  return html;
+}
+
 // Files that must stay, read from the base at this very moment: the page may have been open since yesterday, and whatever is
 // missing here gets deleted, so a missing or short answer stops everything. The photos the published page names stay too:
 // the robot refreshes it and the pages of the works a few times a day.
@@ -412,7 +421,7 @@ async function filesInUse() {
   const [works, values, page] = await Promise.all([
     sb.from("items").select("img", { count: "exact" }),
     sb.from("settings").select("value", { count: "exact" }),
-    fetch("index.html", { cache: "no-store" }).then((r) => (r.ok ? r.text() : "")).catch(() => "")
+    publishedPage().catch(() => "")
   ]);
   if (works.error || values.error || !page || !works.data.length) stop();
   if (works.data.length !== works.count || values.data.length !== values.count) stop();
@@ -503,42 +512,48 @@ function formRow() {
   };
 }
 
-async function saveItem() {
+// A window that saves rests: a second tap would save the work twice, and a window closed halfway would save a copy of it.
+async function saving(win, work) {
   if (busy) return;
-  if (!(await requireAuth())) return;
-  const id = editingId || newId(), row = formRow(), file = $("#edImg").files[0];
-  if (!row.title && !photoOnly(row.cat)) { toast("Вкажіть назву"); return; }
-  if (photoOnly(row.cat) && !file && !$("#edPrev").dataset.current) { toast("Оберіть фото"); return; }
-  const btn = $("#edSave");
-  btn.disabled = true; busy = true;
+  const rest = (on) => { busy = on; $(win).querySelectorAll("button").forEach((b) => { b.disabled = on; }); };
+  rest(true);
   try {
-    // the old photo stays in the storage: the pages of the works name it until the robot comes, then cleanupStorage() takes it
-    if (file) { toast("Стискаю і завантажую фото…", true); row.img = await uploadPhoto(id, file); }
-    const moved = editingId && opened.cat !== row.cat;
-    if (moved || !editingId) row.sort_order = nextOrder(row.cat);
-    let error = null;
-    if (editingId) {
-      // another device may have changed the same work since the editor was opened: only the fields changed here are written
-      const changed = Object.fromEntries(Object.entries(row).filter(([k, v]) => v !== opened[k]));
-      if (Object.keys(changed).length) {
-        const up = await sb.from("items").update(changed).eq("id", id).select("id");
-        error = up.error;
-        if (!error && !up.data.length) throw new Error((await sessionAlive()) ? "цю роботу тим часом видалено" : "ви не увійшли");
-      }
-    } else ({ error } = await sb.from("items").upsert(Object.assign(blankRow(id, row.cat), row), { onConflict: "id" }));
-    if (error) {
-      const alive = await sessionAlive();
-      throw new Error("Збереження в базу: " + error.message + (alive ? "" : " — ви не увійшли"));
-    }
-    toast(moved ? "Збережено й перенесено в інший розділ" : "Збережено");
-    closeEditor();
-    await load();
+    if (await requireAuth()) await work();
   } catch (e) {
     console.warn(e);
     toast("Помилка: " + (e && e.message ? e.message : e));
-  }
-  btn.disabled = false; busy = false;
+  } finally { rest(false); }
 }
+
+// Waits for a write that returns its rows; no rows = nothing was written, whatever the base says.
+async function written(answer) {
+  const { data, error } = await answer;
+  if (data && data.length) return;
+  if (!(await sessionAlive())) throw new Error("не збережено: ви не увійшли");
+  throw new Error(error ? "збереження в базу: " + error.message : "не збережено: це тим часом видалили");
+}
+
+// Another device may have changed the same row since the window was opened: only the fields changed in the window are written.
+async function saveChanges(table, id, row, was) {
+  const changed = Object.fromEntries(Object.entries(row).filter(([k, v]) => v !== was[k]));
+  if (Object.keys(changed).length) await written(sb.from(table).update(changed).eq("id", id).select("id"));
+}
+
+const saveItem = () => saving("#editor", async () => {
+  const editing = editingId, was = opened, id = editing || newId(), file = $("#edImg").files[0], now = formRow();
+  if (!now.title && !photoOnly(now.cat)) { toast("Вкажіть назву"); return; }
+  if (photoOnly(now.cat) && !file && !$("#edPrev").dataset.current) { toast("Оберіть фото"); return; }
+  if (file) toast("Стискаю і завантажую фото…", true);
+  // the old photo stays in the storage: the pages of the works name it until the robot comes, then cleanupStorage() takes it
+  const img = file ? { img: await uploadPhoto(id, file) } : {};
+  const row = Object.assign(formRow(), img), moved = editing && was.cat !== row.cat; // read again: a word may have been corrected during the upload
+  if (moved || !editing) row.sort_order = nextOrder(row.cat);
+  if (editing) await saveChanges("items", id, row, was);
+  else await written(sb.from("items").upsert(Object.assign(blankRow(id, row.cat), row), { onConflict: "id" }).select("id"));
+  toast(moved ? "Збережено й перенесено в інший розділ" : "Збережено");
+  closeEditor();
+  await load();
+});
 
 // The row goes first: while it is there, the work is on the site and needs its photo.
 async function deleteItem(d) {
@@ -930,7 +945,7 @@ function textRole(n) {
 async function loadTexts() {
   const box = $("#txtList");
   let html;
-  try { html = await (await fetch("index.html", { cache: "no-store" })).text(); } catch (e) { box.innerHTML = '<p class="muted">Не вдалося завантажити тексти.</p>'; return; }
+  try { html = await publishedPage(); } catch (e) { box.innerHTML = '<p class="muted">Не вдалося завантажити тексти.</p>'; return; }
   if (!$("#txtList")) return;
   const doc = new DOMParser().parseFromString(html, "text/html");
   const byKey = new Map();
@@ -1204,45 +1219,40 @@ function openHallEditor(id) {
       $("#heNoteEn").value = h.note_en || "";
     }
   }
+  openedHall = hallRow();
   $("#hallEditor").style.display = "flex";
 }
 function closeHallEditor() { $("#hallEditor").style.display = "none"; editingHallId = null; }
 
-async function saveHall() {
-  if (!(await requireAuth())) return;
-  const name = $("#heName").value.trim();
-  if (!name) { toast("Вкажіть назву зали"); return; }
-  if (halls.some(h => h.name === name && h.id !== editingHallId)) { toast("Зала з такою назвою вже є"); return; }
-  const prev = editingHallId ? halls.find(h => h.id === editingHallId) : null;
-  const id = editingHallId || newId();
-  const row = {
-    id, num: $("#heNum").value.trim(), name, name_en: $("#heNameEn").value.trim(),
-    note: $("#heNote").value.trim(), note_en: $("#heNoteEn").value.trim(),
-    sort_order: prev ? (prev.sort_order || 0) : Number(window._heOrder || 0)
-  };
-  const { error } = await sb.from("halls").upsert(row, { onConflict: "id" });
-  if (error) { toast("Помилка: " + error.message); return; }
-  // Works are linked to a hall by its name, so carry a rename (and the English name) over to them.
-  if (prev) {
-    const up = await sb.from("items").update({ hall: name, hall_en: row.name_en || name }).eq("hall", prev.name);
-    if (up.error) { toast("Залу збережено, але роботи не оновились: " + up.error.message); closeHallEditor(); await load(); return; }
+function hallRow() {
+  const val = (sel) => $(sel).value.trim();
+  return { num: val("#heNum"), name: val("#heName"), name_en: val("#heNameEn"), note: val("#heNote"), note_en: val("#heNoteEn") };
+}
+
+const saveHall = () => saving("#hallEditor", async () => {
+  const editing = editingHallId, was = openedHall, row = hallRow();
+  if (!row.name) { toast("Вкажіть назву зали"); return; }
+  if (halls.some(h => h.name === row.name && h.id !== editing)) { toast("Зала з такою назвою вже є"); return; }
+  let failed = null;
+  if (editing) {
+    await saveChanges("halls", editing, row, was);
+    // Works are linked to a hall by its name, so carry a rename (and the English name) over to them.
+    ({ error: failed } = await sb.from("items").update({ hall: row.name, hall_en: row.name_en || row.name }).eq("hall", was.name));
+  } else {
+    const sort_order = halls.reduce((m, h) => Math.max(m, h.sort_order || 0), 0) + 1;
+    await written(sb.from("halls").upsert({ id: newId(), ...row, sort_order }, { onConflict: "id" }).select("id"));
   }
-  toast("Збережено");
+  toast(failed ? "Залу збережено, але роботи не оновились: " + failed.message : "Збережено");
   closeHallEditor();
   await load();
-}
+});
 
 $("#heClose").addEventListener("click", closeHallEditor);
 $("#heCancel").addEventListener("click", closeHallEditor);
 $("#heSave").addEventListener("click", saveHall);
-$("#heDelete").addEventListener("click", async () => {
-  if (!(await requireAuth())) return;
-  if (!editingHallId || !confirm("Видалити залу? Роботи стануть «Без зали».")) return;
-  const h = halls.find(x => x.id === editingHallId);
-  if (!h) return;
-  try { await deleteHall(h); } catch (e) { toast("Помилка: " + e.message); return; }
-  closeHallEditor();
-  await load();
+$("#heDelete").addEventListener("click", () => {
+  const h = halls.find((x) => x.id === editingHallId);
+  if (h && confirm("Видалити залу? Роботи стануть «Без зали».")) saving("#hallEditor", async () => { await deleteHall(h); closeHallEditor(); await load(); });
 });
 
 function fillHallSelect(current) {
@@ -1271,7 +1281,6 @@ async function login() {
 $("#logoutBtn").addEventListener("click", () => sb.auth.signOut());
 $("#addBtn").addEventListener("click", () => {
   if (cat === "halls") {
-    window._heOrder = halls.reduce((m, h) => Math.max(m, h.sort_order || 0), 0) + 1;
     openHallEditor(null);
   } else if (photoOnly(cat)) {
     $("#multiImg").value = "";
@@ -1284,16 +1293,9 @@ $("#multiImg").addEventListener("change", () => addPhotos([...$("#multiImg").fil
 $("#edClose").addEventListener("click", closeEditor);
 $("#edCancel").addEventListener("click", closeEditor);
 $("#edSave").addEventListener("click", saveItem);
-$("#edDelete").addEventListener("click", async () => {
-  if (!editingId || !confirm("Видалити безповоротно?")) return;
-  if (!(await requireAuth())) return;
-  const d = rows.find(x => x.id === editingId);
-  if (!d) return;
-  try {
-    await deleteItem(d);
-    closeEditor();
-    await load();
-  } catch (e) { toast("Помилка: " + e.message); }
+$("#edDelete").addEventListener("click", () => {
+  const d = rows.find((x) => x.id === editingId);
+  if (d && confirm("Видалити безповоротно?")) saving("#editor", async () => { await deleteItem(d); closeEditor(); await load(); });
 });
 $$("#tabs .tab").forEach(t => t.addEventListener("click", () => {
   $$("#tabs .tab").forEach(x => x.classList.remove("active"));
@@ -1311,6 +1313,7 @@ if (TOOLS) {
 function setUser(user) {
   $("#login").style.display = user ? "none" : "";
   $("#app").style.display = user ? "" : "none";
+  document.body.classList.toggle("signed-out", !user);
   $("#whoami").textContent = user ? "Увійшла: " + (user.email || "") : "";
   if (user) load();
 }
@@ -1321,9 +1324,11 @@ async function sessionAlive() {
 }
 
 async function requireAuth() {
-  const alive = await sessionAlive();
-  if (!alive) { setUser(null); toast("Сесію завершено — увійдіть заново."); return false; }
-  return true;
+  const { data, error } = await sb.auth.getUser().catch((e) => ({ data: {}, error: e }));
+  if (data.user) return true;
+  if (error && error.name === "AuthRetryableFetchError") { toast("Немає зв'язку, нічого не змінено. Спробуйте ще раз."); return false; }
+  setUser(null); toast("Сесію завершено — увійдіть заново.");
+  return false;
 }
 
 function init() {

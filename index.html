@@ -2377,7 +2377,7 @@ class Component extends DCLogic {
       this.focusOverlay(ov, prevKey ? JSON.parse(prevKey) : null);
     }
     const c = JSON.stringify(this.state.cart);
-    if (c !== (this._savedCart || '[]')) { this._savedCart = c; try { localStorage.setItem('ko_cart', c); } catch (e) {} }
+    if (c !== (this._savedCart || '[]')) try { localStorage.setItem('ko_cart', c); this._savedCart = c; } catch (e) {}
   }
 
   // Kateryna's intro text: the first paragraph as a serif lead, the rest in columns, a short last one as a closing line.

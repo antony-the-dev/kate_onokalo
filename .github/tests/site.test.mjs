@@ -161,6 +161,16 @@ run('two open tabs share one cart', async (base) => {
   assert.deepEqual(two.errors, []);
 });
 
+run('a browser that cannot save keeps the cart while the page is open', async (base) => {
+  const page = await base.visit();
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('full'); }; });
+  await goHall(page, 'Море'); await hallCard(page, 'Ранок').locator('.dc-add').click();
+  await until('one work in the cart', async () => (await count(page)) === 1);
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); // the visitor is back from another tab
+  await page.waitForTimeout(500);
+  assert.equal(await count(page), 1);
+});
+
 // ---------- the base ----------
 run('an open page follows the artist: a painting sold a moment ago cannot be bought', async (base) => {
   const page = await base.visit();
