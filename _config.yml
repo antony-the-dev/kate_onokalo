@@ -3,6 +3,7 @@
 exclude:
   - AGENTS.md
   - DESIGN.md
+  - HANDOFF.md
   - ПЛАН.md
   - ДОКУМЕНТАЦІЯ.md
   - _config.yml

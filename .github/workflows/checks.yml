@@ -1,0 +1,38 @@
+name: Checks
+
+# The robot, the admin and the site in three browsers (webkit is the engine of every iPhone browser), on a make-believe
+# base: nothing here reads or changes Supabase and nothing is published. The commits of the robot do not start it.
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: ${{ matrix.browser }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Install the browser
+        run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Check
+        run: node --test .github/tests/*.test.mjs
+        env:
+          BROWSER: ${{ matrix.browser }}

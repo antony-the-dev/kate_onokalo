@@ -17,7 +17,7 @@
   h1 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 26px; letter-spacing: .02em; }
   h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; font-size: 19px; margin-bottom: 6px; }
   .muted { color: #625D53; font-size: 13.5px; line-height: 1.5; }
-  input, select, textarea { width: 100%; background: #E9E4DC; border: 1px solid rgba(27,26,22,.25); border-radius: 10px; padding: 12px 14px; font: inherit; font-size: 15px; color: #1B1A16; margin-top: 6px; }
+  input, select, textarea { width: 100%; background: #E9E4DC; border: 1px solid rgba(27,26,22,.25); border-radius: 10px; padding: 12px 14px; font: inherit; font-size: 16px; color: #1B1A16; margin-top: 6px; } /* below 16 px an iPhone zooms in at every tap */
   textarea { line-height: 1.5; resize: vertical; }
   label { display: block; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #5A554C; margin-bottom: 14px; }
   button { font: inherit; font-weight: 500; cursor: pointer; }
@@ -27,6 +27,8 @@
   .btn-danger { background: #B4501C; color: #FFF; }
   .btn:disabled { opacity: .5; cursor: default; }
   .row { display: flex; gap: 12px; align-items: center; }
+  .foot { justify-content: space-between; flex-wrap: wrap-reverse; } /* no room: «Видалити» goes below the others */
+  .foot .row { margin-left: auto; }
   .tabs { display: flex; gap: 8px; margin: 22px 0 16px; flex-wrap: wrap; }
   .tab { border: 1px solid rgba(27,26,22,.3); background: none; border-radius: 999px; padding: 10px 18px; font-size: 13px; letter-spacing: .05em; }
   .tab.active { background: #0A1C3B; color: #E9E4DC; border-color: #0A1C3B; }
@@ -68,9 +70,12 @@
   .help-body a, .help-intro a { color: #B4501C; word-break: break-all; }
   .extra .card + .card { margin-top: 12px; }
   #editor, #hallEditor { position: fixed; inset: 0; background: rgba(10,28,59,.6); display: none; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; z-index: 40; }
+  .signed-out :is(#editor, #hallEditor) { display: none !important; } /* the login must not lie under an open window; its text waits */
   #editor .card, #hallEditor .card { max-width: 620px; width: 100%; max-height: 92vh; overflow-y: auto; }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
-  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } .item { grid-template-columns: 52px 1fr; } .item img, .item .thumb { width: 52px; height: 52px; } .item .ops { grid-column: 1 / -1; } }
+  @media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } .item { grid-template-columns: 52px 1fr; } .item img, .item .thumb { width: 52px; height: 52px; } .item .ops { grid-column: 1 / -1; }
+    .item { align-items: start; } .item .seg { margin-left: -66px; } } /* under the photo: all three in one line on 320 px too */
+  @media (pointer: coarse) { .tab, .ops button, .seg button { min-height: 44px; } .ops button { min-width: 44px; } .item .ops { gap: 8px; } }
 </style>
 </head>
 <body>
@@ -161,7 +166,7 @@
         <input type="checkbox" id="edHidden" style="width:auto; margin:0;">Сховати з сайту
       </label>
     </div>
-    <div class="row" style="justify-content:space-between;">
+    <div class="row foot">
       <button class="btn btn-danger" id="edDelete" style="display:none;">Видалити</button>
       <div class="row">
         <button class="btn btn-line" id="edCancel">Скасувати</button>
@@ -186,7 +191,7 @@
     <label>Назва англ.<input id="heNameEn" type="text" placeholder="Late Summer"></label>
     <label>Опис укр.<textarea id="heNote" rows="2" placeholder="Кілька слів — показується, коли відкривають залу"></textarea></label>
     <label>Опис англ.<textarea id="heNoteEn" rows="2"></textarea></label>
-    <div class="row" style="justify-content:space-between;">
+    <div class="row foot">
       <button class="btn btn-danger" id="heDelete" style="display:none;">Видалити</button>
       <div class="row">
         <button class="btn btn-line" id="heCancel">Скасувати</button>
@@ -212,11 +217,14 @@ const photoOnly = (c) => PHOTO_ONLY.includes(c);
 let sb = null;
 let cat = "paintings";
 let editingId = null;
+let opened = null; // the editor's fields as they were when it was opened
 let editingHallId = null;
+let openedHall = null;
 let rows = [];
 let halls = [];
 let settings = {};
 let settingsOk = true;
+let loaded = null; // null: on the way, false: did not come
 let busy = false;
 
 function esc(s) {
@@ -402,33 +410,66 @@ async function lightenPhotos() {
     + (done ? " Старі файли ще у сховищі: приберіть їх завтра кнопкою нижче, коли все перевірено." : "");
 }
 
-// admin.html?tools: delete files no item points to any more.
+// The page of the site as it is published; an error page or half of the page counts as none.
+async function publishedPage() {
+  const r = await fetch("index.html", { cache: "no-store" }), html = r.ok ? await r.text() : "";
+  if (!/<\/html>\s*$/.test(html)) throw new Error("сторінка сайту не завантажилася");
+  return html;
+}
+
+// Files that must stay, read from the base at this very moment: the page may have been open since yesterday, and whatever is
+// missing here gets deleted, so a missing or short answer stops everything. The photos the published page names stay too:
+// the robot refreshes it and the pages of the works a few times a day.
+async function filesInUse() {
+  const stop = () => { throw new Error("не вдалося звірити фото з базою, тож нічого не видаляю. Спробуйте ще раз"); };
+  const [works, values, page] = await Promise.all([
+    sb.from("items").select("img", { count: "exact" }),
+    sb.from("settings").select("value", { count: "exact" }),
+    publishedPage().catch(() => "")
+  ]);
+  if (works.error || values.error || !page || !works.data.length) stop();
+  if (works.data.length !== works.count || values.data.length !== values.count) stop();
+  const paths = (urls) => new Set(urls.flatMap(urlPaths));
+  const used = {
+    base: paths(works.data.map((r) => r.img).concat(values.data.map((r) => r.value))),
+    page: paths(page.match(/https?:\/\/[^\s"'<>\\]+\/object\/public\/items\/[^\s"'<>\\]+/g) || [])
+  };
+  if (!used.base.size || !used.page.size) stop();
+  return used;
+}
+
+// admin.html?tools: delete the files nothing names any more.
 async function cleanupStorage() {
   if (busy) return;
   if (!(await requireAuth())) return;
   const log = $("#cleanLog");
   busy = true;
   try {
-    const keep = new Set();
-    rows.forEach((r) => urlPaths(r.img).forEach((p) => keep.add(p)));
-    Object.values(settings).forEach((v) => urlPaths(v).forEach((p) => keep.add(p)));
+    log.textContent = "Звіряю фото з базою…";
+    const used = await filesInUse();
     const top = await sb.storage.from(BUCKET).list("", { limit: 1000 });
     if (top.error) throw top.error;
     const folders = (top.data || []).filter((o) => !o.id).map((o) => o.name);
-    if (!folders.length && keep.size) throw new Error("немає доступу до списку файлів — виконайте SQL №3 з ДОКУМЕНТАЦІЯ.md");
+    if (!folders.length) throw new Error("немає доступу до списку файлів — виконайте SQL №3 з ДОКУМЕНТАЦІЯ.md");
     const orphans = [];
+    let found = 0, wait = 0;
     for (const f of folders) {
       log.textContent = "Перевіряю папку " + f + "…";
       const ls = await sb.storage.from(BUCKET).list(f, { limit: 1000 });
       if (ls.error) throw ls.error;
       (ls.data || []).filter((o) => o.id).forEach((o) => {
         const p = f + "/" + o.name;
-        if (!keep.has(p)) orphans.push({ p, size: (o.metadata && o.metadata.size) || 0 });
+        const old = Date.now() - Date.parse(o.created_at) > 24 * 36e5; // a younger one may belong to a work another device is adding
+        if (used.base.has(p)) found++;
+        else if (used.page.has(p) || !old) wait++;
+        else orphans.push({ p, size: (o.metadata && o.metadata.size) || 0 });
       });
     }
+    if (found < used.base.size / 2) throw new Error("список файлів не схожий на список робіт, тож нічого не видаляю");
+    const later = wait ? " Лишилося на наступний раз: " + wait + " (ще потрібні сторінкам картин або щойно додані). Натисніть знову завтра." : "";
     const size = mb(orphans.reduce((s, o) => s + o.size, 0));
-    if (!orphans.length) { log.textContent = "Зайвих файлів немає."; return; }
-    if (!confirm("Видалити " + orphans.length + " зайвих файлів (" + size + ")? Файли, на які посилаються роботи, не зачіпаються.")) { log.textContent = ""; return; }
+    if (!orphans.length) { log.textContent = "Зайвих файлів немає." + later; return; }
+    if (!confirm("Видалити зайві файли: " + orphans.length + " (" + size + ")? Фото робіт і сторінки (" + found + ") лишаються.")) { log.textContent = ""; return; }
     let removed = 0;
     for (let i = 0; i < orphans.length; i += 100) {
       const rm = await sb.storage.from(BUCKET).remove(orphans.slice(i, i + 100).map((o) => o.p));
@@ -436,10 +477,10 @@ async function cleanupStorage() {
       removed += (rm.data || []).length;
     }
     log.textContent = removed
-      ? "Видалено файлів: " + removed + " з " + orphans.length + " (" + size + ")."
+      ? "Видалено файлів: " + removed + " з " + orphans.length + " (" + size + ")." + later
       : "Supabase нічого не видалив — немає дозволу на видалення. Виконайте SQL №3 з ДОКУМЕНТАЦІЯ.md.";
   } catch (e) {
-    console.error(e);
+    console.warn(e);
     log.textContent = "Помилка: " + (e && e.message ? e.message : e);
   } finally {
     busy = false;
@@ -463,60 +504,70 @@ function blankRow(id, c) {
 
 // ---------- Items ----------
 
-async function saveItem() {
-  if (busy) return;
-  if (!(await requireAuth())) return;
-  const id = editingId || newId();
-  const icat = $("#edCat").value;
-  const isProj = photoOnly(icat);
-  const file = $("#edImg").files[0];
-  const titleUa = $("#edTua").value.trim();
-  const oldImg = editingId ? ($("#edPrev").dataset.current || "") : "";
-  if (!titleUa && !isProj) { toast("Вкажіть назву"); return; }
-  if (isProj && !file && !oldImg) { toast("Оберіть фото"); return; }
-  const btn = $("#edSave");
-  btn.disabled = true; busy = true;
-  try {
-    let img = oldImg;
-    if (file) { toast("Стискаю і завантажую фото…", true); img = await uploadPhoto(id, file); }
-    const prev = rows.find(x => x.id === id);
-    const sort = (prev && (prev.cat || "paintings") === icat) ? (prev.sort_order || 0) : nextOrder(icat);
-    const price = Number($("#edPrice").value);
-    const hallUa = icat === "paintings" ? $("#edHall").value.trim() : "";
-    const hallRow = halls.find(h => h.name === hallUa);
-    const techUa = $("#edTech").value.trim();
-    const sizeUa = $("#edSize").value.trim();
-    const descUa = $("#edDesc").value.trim();
-    const titleEn = $("#edTen").value.trim() || titleUa;
-    const techEn = $("#edTechEn").value.trim(), descEn = $("#edDescEn").value.trim();
-    const row = Object.assign(blankRow(id, icat), {
-      sort_order: sort, price: isNaN(price) ? 0 : price,
-      year: $("#edYear").value.trim(), img, hidden: $("#edHidden").checked,
-      title: titleUa, title_en: titleEn,
-      hall: hallUa, hall_en: hallUa ? ((hallRow && hallRow.name_en) || hallUa) : "",
-      size: sizeUa, size_en: sizeUa, tech: techUa, tech_en: techEn || techUa,
-      description: descUa, description_en: descEn || descUa
-    });
-    const { error } = await sb.from("items").upsert(row, { onConflict: "id" });
-    if (error) {
-      const alive = await sessionAlive();
-      throw new Error("Збереження в базу: " + error.message + (alive ? "" : " — ви не увійшли"));
-    }
-    if (file && oldImg && oldImg !== img) await removeFiles(urlPaths(oldImg));
-    toast(prev && (prev.cat || "paintings") !== icat ? "Збережено й перенесено в інший розділ" : "Збережено");
-    closeEditor();
-    await load();
-  } catch (e) {
-    console.error(e);
-    toast("Помилка: " + (e && e.message ? e.message : e));
-  }
-  btn.disabled = false; busy = false;
+// The editor's fields as columns of the base.
+function formRow() {
+  const val = (sel) => $(sel).value.trim();
+  const title = val("#edTua"), size = val("#edSize"), tech = val("#edTech"), text = val("#edDesc"), price = Number(val("#edPrice"));
+  const hall = $("#edCat").value === "paintings" ? val("#edHall") : "", known = halls.find((h) => h.name === hall);
+  return {
+    cat: $("#edCat").value, price: isNaN(price) ? 0 : price, year: val("#edYear"), hidden: $("#edHidden").checked,
+    title, title_en: val("#edTen") || title, hall, hall_en: hall ? ((known && known.name_en) || hall) : "",
+    size, size_en: size, tech, tech_en: val("#edTechEn") || tech, description: text, description_en: val("#edDescEn") || text
+  };
 }
 
+// A window that saves rests: a second tap would save the work twice, and a window closed halfway would save a copy of it.
+// `work` returns true when it has written; the lists come again after that, and nothing waits for them.
+async function saving(win, work) {
+  if (busy) return;
+  const rest = (on) => { busy = on; $(win).querySelectorAll("button").forEach((b) => { b.disabled = on; }); };
+  let done = false;
+  rest(true);
+  try {
+    done = (await requireAuth()) && (await work());
+  } catch (e) {
+    console.warn(e);
+    toast("Помилка: " + (e && e.message ? e.message : e));
+  } finally { rest(false); }
+  if (done) await load();
+}
+
+// Waits for a write that returns its rows; no rows = nothing was written, whatever the base says.
+async function written(answer) {
+  const { data, error } = await answer;
+  if (data && data.length) return;
+  if (!(await sessionAlive())) throw new Error("не збережено: ви не увійшли");
+  throw new Error(error ? "збереження в базу: " + error.message : "не збережено: це тим часом видалили");
+}
+
+// Another device may have changed the same row since the window was opened: only the fields changed in the window are written.
+async function saveChanges(table, id, row, was) {
+  const changed = Object.fromEntries(Object.entries(row).filter(([k, v]) => v !== was[k]));
+  if (Object.keys(changed).length) await written(sb.from(table).update(changed).eq("id", id).select("id"));
+}
+
+const saveItem = () => saving("#editor", async () => {
+  const editing = editingId, was = opened, id = editing || newId(), file = $("#edImg").files[0], now = formRow();
+  if (!now.title && !photoOnly(now.cat)) { toast("Вкажіть назву"); return; }
+  if (photoOnly(now.cat) && !file && !$("#edPrev").dataset.current) { toast("Оберіть фото"); return; }
+  if (file) toast("Стискаю і завантажую фото…", true);
+  // the old photo stays in the storage: the pages of the works name it until the robot comes, then cleanupStorage() takes it
+  const img = file ? { img: await uploadPhoto(id, file) } : {};
+  const row = Object.assign(formRow(), img), moved = editing && was.cat !== row.cat; // read again: a word may have been corrected during the upload
+  if (moved || !editing) row.sort_order = nextOrder(row.cat);
+  if (editing) await saveChanges("items", id, row, was);
+  else await written(sb.from("items").upsert(Object.assign(blankRow(id, row.cat), row), { onConflict: "id" }).select("id"));
+  toast(moved ? "Збережено й перенесено в інший розділ" : "Збережено");
+  closeEditor();
+  return true;
+});
+
+// The row goes first: while it is there, the work is on the site and needs its photo.
 async function deleteItem(d) {
-  const err = await removeFiles(urlPaths(d.img));
-  const { error } = await sb.from("items").delete().eq("id", d.id);
+  const { data, error } = await sb.from("items").delete().eq("id", d.id).select("id");
   if (error) throw error;
+  const err = data.length ? await removeFiles(urlPaths(d.img)) : null;
+  if (statusMap()[d.id]) await changeSetting("status", (m) => { delete m[d.id]; }).catch((e) => console.warn(e));
   toast("Видалено" + (err ? " (фото не стерлося: " + (err.message || "помилка") + ")" : ""));
 }
 
@@ -548,8 +599,26 @@ async function addPhotos(files, c) {
 
 // «Продано» / «Резерв»: settings.status = {"<item id>": "sold" | "reserved"}.
 const STATUSES = [["", "В наявності"], ["reserved", "Резерв"], ["sold", "Продано"]];
-function statusMap() {
-  try { const m = JSON.parse(settings.status || "{}"); return m && typeof m === "object" ? m : {}; } catch (e) { return {}; }
+function asMap(json) {
+  try { const m = JSON.parse(json || "{}"); return m && typeof m === "object" ? m : {}; } catch (e) { return {}; }
+}
+const statusMap = () => asMap(settings.status);
+
+// Some settings hold many entries as JSON. One entry is changed on a copy read at this very moment: another device may have
+// saved its own since this page was opened. One change at a time, or two quick clicks would read the same copy.
+let lastChange = Promise.resolve();
+function changeSetting(key, change) {
+  const done = lastChange.then(async () => {
+    const { data, error } = await sb.from("settings").select("value").eq("key", key);
+    if (error) throw error;
+    const map = asMap(data[0] && data[0].value);
+    change(map);
+    const value = JSON.stringify(map), up = await sb.from("settings").upsert([{ key, value }], { onConflict: "key" });
+    if (up.error) throw up.error;
+    settings[key] = value;
+  });
+  lastChange = done.catch(() => {});
+  return done;
 }
 // The site shows «Нове» for 14 days; the first catalogue (before 2026-10-04) never counts as new.
 function isNewWork(d) {
@@ -593,11 +662,10 @@ function renderList(data) {
 
 function bindOps(el) {
   el.querySelectorAll("[data-st]").forEach(b => b.addEventListener("click", async () => {
-    const m = statusMap(), v = b.dataset.st, id = b.dataset.id;
-    if ((m[id] || "") === v) return;
-    if (v) m[id] = v; else delete m[id];
-    for (const k of Object.keys(m)) if (!rows.some(r => r.id === k)) delete m[k]; // forget deleted works
-    await saveSettings({ status: JSON.stringify(m) });
+    const v = b.dataset.st, id = b.dataset.id;
+    if (!(await requireAuth())) return;
+    try { await changeSetting("status", (m) => { if (v) m[id] = v; else delete m[id]; }); toast("Збережено"); } catch (e) { toast("Помилка: " + e.message); }
+    await load();
   }));
   el.querySelectorAll("[data-act]").forEach(b => b.addEventListener("click", async () => {
     const act = b.dataset.act, id = b.dataset.id;
@@ -624,12 +692,16 @@ function bindOps(el) {
       const a = list[i], b2 = list[j];
       let oa = a.sort_order || 0, ob = b2.sort_order || 0;
       if (oa === ob) ob = oa + (act === "up" ? -1 : 1);
-      await sb.from("items").update({ sort_order: ob }).eq("id", a.id);
-      await sb.from("items").update({ sort_order: oa }).eq("id", b2.id);
-      toast("Порядок змінено");
-      await load();
+      await swapOrder("items", a.id, ob, b2.id, oa);
     }
   }));
+}
+
+async function swapOrder(table, a, orderA, b, orderB) {
+  const one = await sb.from(table).update({ sort_order: orderA }).eq("id", a);
+  const two = one.error ? one : await sb.from(table).update({ sort_order: orderB }).eq("id", b);
+  toast(two.error ? "Помилка: " + two.error.message : "Порядок змінено");
+  await load();
 }
 
 function applyCatFields(c) {
@@ -673,6 +745,7 @@ function openEditor(id) {
     $("#edHidden").checked = !!d.hidden;
     if (d.img) { prev.src = thumbOf(d.img); prev.style.display = ""; prev.setAttribute("data-current", d.img); $("#edImgNote").style.display = "none"; }
   }
+  opened = formRow();
   $("#editor").style.display = "flex";
 }
 function closeEditor() { $("#editor").style.display = "none"; editingId = null; }
@@ -689,15 +762,20 @@ $("#edImg").addEventListener("change", () => {
 
 // ---------- Data ----------
 
+let loads = 0;
 async function load() {
+  const mine = ++loads;
   const [itRes, hRes, sRes] = await Promise.all([
     sb.from("items").select("*").order("sort_order", { ascending: true }),
     sb.from("halls").select("*").order("sort_order", { ascending: true }),
     sb.from("settings").select("*")
   ]);
-  if (itRes.error) { toast("Помилка: " + itRes.error.message); return; }
+  if (mine !== loads) return; // a later call brings fresher rows
+  const failed = itRes.error || hRes.error;
+  if (failed) { toast("Помилка: " + failed.message); if (!loaded) { loaded = false; render(); } return; }
+  loaded = true;
   rows = itRes.data || [];
-  halls = hRes.error ? [] : (hRes.data || []);
+  halls = hRes.data || [];
   settingsOk = !sRes.error;
   settings = {};
   (sRes.data || []).forEach((s) => { settings[s.key] = s.value || ""; });
@@ -707,7 +785,13 @@ async function load() {
 const NO_LIST = ["settings", "page", "help"];
 
 function render() {
-  $("#listBar").style.display = NO_LIST.includes(cat) ? "none" : "";
+  $("#listBar").style.display = NO_LIST.includes(cat) || !loaded ? "none" : "";
+  if (!loaded && cat !== "help") {
+    $("#extra").innerHTML = "";
+    $("#list").innerHTML = loaded === null ? '<p class="muted">Завантажую…</p>' : '<p class="note">Дані не завантажилися: немає зв\'язку з базою. Усе збережене на місці.</p><button class="btn btn-line" id="againBtn" style="margin-top:14px;">Спробувати ще раз</button>';
+    if ($("#againBtn")) $("#againBtn").addEventListener("click", load);
+    return;
+  }
   renderExtra();
   if (cat === "halls") renderHalls();
   else if (NO_LIST.includes(cat)) $("#list").innerHTML = "";
@@ -784,11 +868,14 @@ function fillHelp(el) {
     .catch(() => { const l = $("#helpList"); if (l) l.innerHTML = '<p class="note">Не вдалося завантажити інструкцію — онови сторінку.</p>'; });
 }
 
-// Re-rendering the tab (token refresh, reload after saving an item) must not wipe text being typed.
+// Re-rendering the tab (token refresh, reload after saving an item) must not wipe text being typed. Fields nobody has touched
+// take the new value.
 function renderExtra() {
   const el = $("#extra");
-  const typed = {};
-  if (el.dataset.tab === cat && !el.dataset.saved) el.querySelectorAll("textarea[id], input[id]:not([type=password])").forEach((i) => { typed[i.id] = i.value; });
+  const typed = {}, texts = [...el.querySelectorAll(".txt")];
+  if (el.dataset.tab !== cat) typedTexts = {};
+  else if (texts.length) typedTexts = unsavedTexts(texts);
+  if (el.dataset.tab === cat && !el.dataset.saved) el.querySelectorAll("textarea[id], input[id]:not([type=password])").forEach((i) => { if (i.value !== i.defaultValue) typed[i.id] = i.value; });
   delete el.dataset.saved;
   el.dataset.tab = cat;
   fillExtra(el);
@@ -804,9 +891,7 @@ const PAGE_PHOTOS = [
   { key: "interior_img2", label: "«Як це живе на справжній стіні» — фото 2", def: "img/paint-03-w1100.webp" }
 ];
 
-function textEdits() {
-  try { return settings.texts ? JSON.parse(settings.texts) : {}; } catch (e) { return {}; }
-}
+const textEdits = () => asMap(settings.texts);
 
 function fillPage(el) {
   el.innerHTML = `<div class="card">
@@ -841,6 +926,9 @@ const TEXT_PLACES = {
   collab: "Мерч і колаборації", contact: "Контакти"
 };
 let textItems = [];
+let typedTexts = {}; // typed into the list but not saved yet: {"<key>": [ua, en]}; the list is drawn anew after every reload
+const unsavedTexts = (list) => Object.fromEntries(list.map((r) => [textItems[r.dataset.i].key, [...r.querySelectorAll("textarea")]])
+  .filter(([, t]) => t.some((x) => x.value !== x.defaultValue)).map(([key, t]) => [key, t.map((x) => x.value)]));
 
 // The same rule as textKey() in index.html.
 function textKey(n, ua) {
@@ -867,7 +955,7 @@ function textRole(n) {
 async function loadTexts() {
   const box = $("#txtList");
   let html;
-  try { html = await (await fetch("index.html", { cache: "no-store" })).text(); } catch (e) { box.innerHTML = '<p class="muted">Не вдалося завантажити тексти.</p>'; return; }
+  try { html = await publishedPage(); } catch (e) { box.innerHTML = '<p class="muted">Не вдалося завантажити тексти.</p>'; return; }
   if (!$("#txtList")) return;
   const doc = new DOMParser().parseFromString(html, "text/html");
   const byKey = new Map();
@@ -901,13 +989,15 @@ async function loadTexts() {
       <button class="btn btn-line" data-save="${i}">Зберегти</button>
     </div>`;
   }).join("");
-  box.querySelectorAll("[data-save]").forEach((b) => b.addEventListener("click", () => {
+  box.querySelectorAll(".txt").forEach((r) => { const t = typedTexts[items[r.dataset.i].key]; if (t) r.querySelectorAll("textarea").forEach((x, i) => { x.value = t[i]; }); });
+  box.querySelectorAll("[data-save]").forEach((b) => b.addEventListener("click", async () => {
     const row = b.closest(".txt"), it = items[Number(b.dataset.save)];
     const ua = row.querySelector("[data-ua]").value.trim(), en = row.querySelector("[data-en]").value.trim();
     // a whole paragraph in a menu item or a small label breaks the page: ask first
     const long = (v) => v.length > Math.max(60, it.ua.length * 3);
     if (it.ua.length <= 40 && (long(ua) || long(en)) && !confirm("Це поле — «" + it.ua + "» (" + it.place + ", " + it.role + "). Новий текст значно довший — точно сюди?\n\nДовгий текст пишіть у поле «текст» потрібного розділу.")) return;
-    saveText(it.key, ua, en);
+    const areas = [...row.querySelectorAll("textarea")], sent = areas.map((x) => x.value);
+    if (await saveText(it.key, ua, en)) areas.forEach((x, i) => { x.defaultValue = sent[i]; }); // what has been typed since stays unsaved
   }));
   const find = $("#txtFind");
   const filter = () => {
@@ -928,29 +1018,27 @@ async function loadTexts() {
 }
 
 async function saveText(key, newUa, newEn) {
-  if (!(await requireAuth())) return;
-  const edits = textEdits();
-  if (newUa || newEn) edits[key] = { ua: newUa, en: newEn }; else delete edits[key];
-  // drop edits of texts that are no longer on the page
-  if (textItems.length) { const live = new Set(textItems.map(t => t.key)); Object.keys(edits).forEach((k) => { if (!live.has(k)) delete edits[k]; }); }
-  const value = JSON.stringify(edits);
-  const { error } = await sb.from("settings").upsert([{ key: "texts", value }], { onConflict: "key" });
-  if (error) { toast("Помилка: " + error.message); return; }
-  settings.texts = value;
+  if (!(await requireAuth())) return false;
+  try {
+    await changeSetting("texts", (edits) => {
+      if (newUa || newEn) edits[key] = { ua: newUa, en: newEn }; else delete edits[key];
+      // edits of texts that are no longer on the page are dropped
+      if (textItems.length) { const live = new Set(textItems.map(t => t.key)); Object.keys(edits).forEach((k) => { if (!live.has(k)) delete edits[k]; }); }
+    });
+  } catch (e) { toast("Помилка: " + e.message); return false; }
   toast(newUa || newEn ? "Текст збережено" : "Повернуто як було");
+  return true;
 }
 
 async function uploadPagePhoto(key, file) {
   if (busy || !file) return;
   if (!(await requireAuth())) return;
   busy = true;
-  const old = settings[key];
   try {
     toast("Стискаю і завантажую фото…", true);
     const url = await uploadPhoto("page", file);
     const { error } = await sb.from("settings").upsert([{ key, value: url }], { onConflict: "key" });
     if (error) { await removeFiles(urlPaths(url)); throw error; }
-    if (old) await removeFiles(urlPaths(old));
     toast("Фото замінено");
   } catch (e) {
     toast("Помилка: " + (e && e.message ? e.message : e));
@@ -962,10 +1050,8 @@ async function uploadPagePhoto(key, file) {
 async function resetPagePhoto(key) {
   if (!confirm("Повернути фото, яке було спочатку?")) return;
   if (!(await requireAuth())) return;
-  const old = settings[key];
   const { error } = await sb.from("settings").upsert([{ key, value: "" }], { onConflict: "key" });
   if (error) { toast("Помилка: " + error.message); return; }
-  if (old) await removeFiles(urlPaths(old));
   toast("Повернуто");
   await load();
 }
@@ -1016,7 +1102,7 @@ function fillExtra(el) {
     </div>
     <div class="card">
       <h2>Сховище фото</h2>
-      <p class="muted" style="margin-bottom:14px;">Шукає у сховищі файли, на які вже не посилається жодна робота (старі версії фото, видалені роботи), і прибирає їх.</p>
+      <p class="muted" style="margin-bottom:14px;">Шукає у сховищі файли, яких на сайті вже немає (замінені фото, видалені роботи), і прибирає їх.</p>
       <button class="btn btn-line" id="cleanBtn">Знайти й прибрати зайві файли</button>
       <p class="muted" id="cleanLog" style="margin-top:10px;"></p>
     </div>
@@ -1097,9 +1183,10 @@ function renderHalls() {
 }
 
 async function deleteHall(h) {
-  await sb.from("items").update({ hall: "", hall_en: "" }).eq("hall", h.name);
-  const { error } = await sb.from("halls").delete().eq("id", h.id);
-  if (error) throw error;
+  for (const step of [() => sb.from("items").update({ hall: "", hall_en: "" }).eq("hall", h.name), () => sb.from("halls").delete().eq("id", h.id)]) {
+    const { error } = await step();
+    if (error) throw error;
+  }
   toast("Залу видалено");
 }
 
@@ -1122,10 +1209,7 @@ function bindHallOps(el) {
       const a = list[i], b2 = list[j];
       let oa = a.sort_order || 0, ob = b2.sort_order || 0;
       if (oa === ob) ob = oa + (act === "up" ? -1 : 1);
-      await sb.from("halls").update({ sort_order: ob }).eq("id", a.id);
-      await sb.from("halls").update({ sort_order: oa }).eq("id", b2.id);
-      toast("Порядок змінено");
-      await load();
+      await swapOrder("halls", a.id, ob, b2.id, oa);
     }
   }));
 }
@@ -1145,45 +1229,40 @@ function openHallEditor(id) {
       $("#heNoteEn").value = h.note_en || "";
     }
   }
+  openedHall = hallRow();
   $("#hallEditor").style.display = "flex";
 }
 function closeHallEditor() { $("#hallEditor").style.display = "none"; editingHallId = null; }
 
-async function saveHall() {
-  if (!(await requireAuth())) return;
-  const name = $("#heName").value.trim();
-  if (!name) { toast("Вкажіть назву зали"); return; }
-  if (halls.some(h => h.name === name && h.id !== editingHallId)) { toast("Зала з такою назвою вже є"); return; }
-  const prev = editingHallId ? halls.find(h => h.id === editingHallId) : null;
-  const id = editingHallId || newId();
-  const row = {
-    id, num: $("#heNum").value.trim(), name, name_en: $("#heNameEn").value.trim(),
-    note: $("#heNote").value.trim(), note_en: $("#heNoteEn").value.trim(),
-    sort_order: prev ? (prev.sort_order || 0) : Number(window._heOrder || 0)
-  };
-  const { error } = await sb.from("halls").upsert(row, { onConflict: "id" });
-  if (error) { toast("Помилка: " + error.message); return; }
-  // Works are linked to a hall by its name, so carry a rename (and the English name) over to them.
-  if (prev) {
-    const up = await sb.from("items").update({ hall: name, hall_en: row.name_en || name }).eq("hall", prev.name);
-    if (up.error) { toast("Залу збережено, але роботи не оновились: " + up.error.message); closeHallEditor(); await load(); return; }
-  }
-  toast("Збережено");
-  closeHallEditor();
-  await load();
+function hallRow() {
+  const val = (sel) => $(sel).value.trim();
+  return { num: val("#heNum"), name: val("#heName"), name_en: val("#heNameEn"), note: val("#heNote"), note_en: val("#heNoteEn") };
 }
+
+const saveHall = () => saving("#hallEditor", async () => {
+  const editing = editingHallId, was = openedHall, row = hallRow();
+  if (!row.name) { toast("Вкажіть назву зали"); return; }
+  if (halls.some(h => h.name === row.name && h.id !== editing)) { toast("Зала з такою назвою вже є"); return; }
+  let failed = null;
+  if (editing) {
+    await saveChanges("halls", editing, row, was);
+    // Works are linked to a hall by its name, so carry a rename (and the English name) over to them.
+    ({ error: failed } = await sb.from("items").update({ hall: row.name, hall_en: row.name_en || row.name }).eq("hall", was.name));
+  } else {
+    const sort_order = halls.reduce((m, h) => Math.max(m, h.sort_order || 0), 0) + 1;
+    await written(sb.from("halls").upsert({ id: newId(), ...row, sort_order }, { onConflict: "id" }).select("id"));
+  }
+  toast(failed ? "Залу збережено, але роботи не оновились: " + failed.message : "Збережено");
+  closeHallEditor();
+  return true;
+});
 
 $("#heClose").addEventListener("click", closeHallEditor);
 $("#heCancel").addEventListener("click", closeHallEditor);
 $("#heSave").addEventListener("click", saveHall);
-$("#heDelete").addEventListener("click", async () => {
-  if (!(await requireAuth())) return;
-  if (!editingHallId || !confirm("Видалити залу? Роботи стануть «Без зали».")) return;
-  const h = halls.find(x => x.id === editingHallId);
-  if (!h) return;
-  try { await deleteHall(h); } catch (e) { toast("Помилка: " + e.message); return; }
-  closeHallEditor();
-  await load();
+$("#heDelete").addEventListener("click", () => {
+  const h = halls.find((x) => x.id === editingHallId);
+  if (h && confirm("Видалити залу? Роботи стануть «Без зали».")) saving("#hallEditor", async () => { await deleteHall(h); closeHallEditor(); return true; });
 });
 
 function fillHallSelect(current) {
@@ -1212,7 +1291,6 @@ async function login() {
 $("#logoutBtn").addEventListener("click", () => sb.auth.signOut());
 $("#addBtn").addEventListener("click", () => {
   if (cat === "halls") {
-    window._heOrder = halls.reduce((m, h) => Math.max(m, h.sort_order || 0), 0) + 1;
     openHallEditor(null);
   } else if (photoOnly(cat)) {
     $("#multiImg").value = "";
@@ -1225,16 +1303,9 @@ $("#multiImg").addEventListener("change", () => addPhotos([...$("#multiImg").fil
 $("#edClose").addEventListener("click", closeEditor);
 $("#edCancel").addEventListener("click", closeEditor);
 $("#edSave").addEventListener("click", saveItem);
-$("#edDelete").addEventListener("click", async () => {
-  if (!editingId || !confirm("Видалити безповоротно?")) return;
-  if (!(await requireAuth())) return;
-  const d = rows.find(x => x.id === editingId);
-  if (!d) return;
-  try {
-    await deleteItem(d);
-    closeEditor();
-    await load();
-  } catch (e) { toast("Помилка: " + e.message); }
+$("#edDelete").addEventListener("click", () => {
+  const d = rows.find((x) => x.id === editingId);
+  if (d && confirm("Видалити безповоротно?")) saving("#editor", async () => { await deleteItem(d); closeEditor(); return true; });
 });
 $$("#tabs .tab").forEach(t => t.addEventListener("click", () => {
   $$("#tabs .tab").forEach(x => x.classList.remove("active"));
@@ -1252,6 +1323,7 @@ if (TOOLS) {
 function setUser(user) {
   $("#login").style.display = user ? "none" : "";
   $("#app").style.display = user ? "" : "none";
+  document.body.classList.toggle("signed-out", !user);
   $("#whoami").textContent = user ? "Увійшла: " + (user.email || "") : "";
   if (user) load();
 }
@@ -1262,9 +1334,11 @@ async function sessionAlive() {
 }
 
 async function requireAuth() {
-  const alive = await sessionAlive();
-  if (!alive) { setUser(null); toast("Сесію завершено — увійдіть заново."); return false; }
-  return true;
+  const { data, error } = await sb.auth.getUser().catch((e) => ({ data: {}, error: e }));
+  if (data.user) return true;
+  if (error && error.name === "AuthRetryableFetchError") { toast("Немає зв'язку, нічого не змінено. Спробуйте ще раз."); return false; }
+  setUser(null); toast("Сесію завершено — увійдіть заново.");
+  return false;
 }
 
 function init() {

@@ -127,6 +127,8 @@
 <script src="vendor/react.production.min.js" defer></script>
 <script src="vendor/react-dom.production.min.js" defer></script>
 <script src="stage.js" defer></script>
+<!-- Without this empty table the runtime downloads the page a second time and builds all of it again. -->
+<script>window.__resources = {};</script>
 <script src="support.js" defer></script>
 </head>
 <body>
@@ -169,6 +171,9 @@
   html { -webkit-text-size-adjust: 100%; }
   /* Two grounds: day = cream, night = navy. The theme picks the page's own; a section that always stands on one of them
      says so with .on-day / .on-night, and the header takes the tokens of what lies under it. */
+  /* 1 % of the height of the screen, with the bars of the browser open. Not a bare `svh`: next to a var() it has no fallback, and in a browser from before 2023 the painting is left without a size. */
+  :root { --vh: 1vh; }
+  @supports (height: 1svh) { :root { --vh: 1svh; } }
   :root, .on-day, html:is([data-head="sky"], [data-head="sky2"], [data-head="day"]) .k-ribbon-2 {
     --bg: #E9E4DC; --cream3: #DCD5C9;
     --navy-bg: #0A1C3B; --navy-ink: #0A1C3B; --cream-text: #E9E4DC;
@@ -253,8 +258,7 @@
   .dc-frame:has(img[data-lit])::before, .dc-glow:has(img[data-lit])::before { background-image: var(--glow); }
   /* The light a painting throws into its card. Ends at the bottom of the screen: past it a short card would scroll into nothing.
      Beside the painting it is full, under the text half as strong: small text has to stay readable next to a bright one. */
-  .dc-amb { position: fixed; inset: -12% -12% 0; z-index: -1; pointer-events: none; background: var(--glow, none) center / cover no-repeat; filter: blur(80px) saturate(1.4); opacity: .38; will-change: transform; } /* a layer of its own: Safari would repaint a piece of the blur and leave its edges */
-  @media (min-width: 640px) { .dc-amb { -webkit-mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); } }
+  .dc-amb { position: absolute; inset: -12% -12% 0; z-index: -1; pointer-events: none; background: var(--glow, none) center / cover no-repeat; filter: blur(80px) saturate(1.4) opacity(.38); will-change: transform; } /* a layer of its own: Safari would repaint a piece of the blur and leave its edges */
   [data-sheet="work"] { --ltext2: #D4CDC2; --lmut: #C4BDB2; --ldim: #C4BDB2; --lgold: #DDBA92; }
   @media print { .dc-frame::before, .dc-amb { display: none; } }
   .dc-frame-empty { width: 100%; height: 100%; background: var(--cream3); display: flex; align-items: center; justify-content: center; font-family: var(--serif); font-size: 26px; color: var(--terracotta); }
@@ -278,7 +282,7 @@
   .dc-buyhow a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border); white-space: nowrap; }
   .dc-mtg { margin-top: 26px; display: flex; align-items: center; justify-content: center; min-height: 52px; background: var(--navy-bg); color: var(--cream-text) !important; font-size: 13.5px; letter-spacing: .01em; font-weight: 450; }
   @media (max-width: 640px) {
-    .dc-toast { bottom: auto !important; top: 80px; white-space: nowrap; }
+    .dc-toast { bottom: auto !important; top: 80px; }
     #order :is(.k-order-7, .k-order-11) { padding: 16px 0 !important; gap: 14px !important; }
     #order :is(.k-order-7, .k-order-11) p { font-size: 14px !important; line-height: 1.55 !important; }
   }
@@ -338,7 +342,7 @@
   .dc-strip-nav { display: flex; justify-content: flex-start; gap: 10px; margin-top: 18px; }
   @media (hover: none) { .dc-strip-nav { display: none; } }
   .dc-fit { position: relative; width: min(100%, calc(74vh * var(--r, 1))); aspect-ratio: var(--r, 1); box-shadow: 0 50px 90px -30px rgba(0,0,0,.7); }
-  .dc-lbfit { position: relative; flex: none; width: min(100%, calc((100vh - 200px) * var(--r, 1))); width: min(100%, calc((100svh - 200px) * var(--r, 1))); aspect-ratio: var(--r, 1); box-shadow: 0 50px 90px -30px rgba(0,0,0,.7); }
+  .dc-lbfit { position: relative; flex: none; width: min(100%, calc((100 * var(--vh) - 200px) * var(--r, 1))); aspect-ratio: var(--r, 1); box-shadow: 0 50px 90px -30px rgba(0,0,0,.7); }
   .dc-fit > img, .dc-lbfit > img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; object-fit: contain; }
   .dc-skel { background: var(--cream3); animation: pulse 1.6s ease-in-out infinite; }
   @keyframes floatIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
@@ -407,7 +411,7 @@
   .dc-more { align-items: center; min-height: 44px; margin-top: 10px; padding: 0; background: none; border: none; font: inherit; font-size: 13.5px; letter-spacing: .01em; color: var(--terracotta); cursor: pointer; text-decoration: underline; text-underline-offset: 5px; font-weight: 450; }
   @media (max-width: 640px) {
     /* the work card: price + one button pinned to the bottom of the screen (bottom = minus the card's padding) */
-    .dc-buy { position: sticky; bottom: calc(-1 * clamp(14px, 3vw, 44px)); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 calc(-1 * clamp(14px, 3vw, 44px)); padding: 12px clamp(14px, 3vw, 44px) calc(12px + env(safe-area-inset-bottom)); background: rgb(10,28,59); border-top: 1px solid var(--lnav-b); box-shadow: 0 -14px 28px -14px rgba(0,0,0,.6); }
+    .dc-buy { position: sticky; bottom: calc(-1 * var(--pad)); z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 calc(-1 * var(--pad)); padding: 12px var(--pad) calc(12px + env(safe-area-inset-bottom)); background: rgb(10,28,59); border-top: 1px solid var(--lnav-b); box-shadow: 0 -14px 28px -14px rgba(0,0,0,.6); }
     .dc-buy-p { flex-direction: column; align-items: flex-start !important; gap: 4px !important; margin: 0 !important; min-width: 0; }
     .dc-buy-price { font-size: 25px !important; line-height: 1.05; }
     .dc-buy-b { flex: none; flex-wrap: nowrap !important; }
@@ -575,11 +579,21 @@
   .dc-root .k-contact-10 { display: flex; justify-content: space-between; align-items: center; padding: 20px 0; border-bottom: 1px solid var(--lnav-b); font-size: 15px; }
   .dc-root .k-contact-11 { color: var(--laccent); }
   .dc-root .k-contact-12 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; margin-top: clamp(40px, 6vw, 80px); font-size: 13.5px; letter-spacing: .01em; color: var(--ldim); font-weight: 450; }
-  .dc-root .k-contact-13 { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.95); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: clamp(14px, 3vw, 44px); animation: floatIn .35s ease-out both; overflow-x: hidden; overflow-y: auto; }
+  .dc-root .k-contact-13 { position: fixed; inset: 0; overscroll-behavior: contain; z-index: 90; background: rgba(10,28,59,.95); display: flex; align-items: center; justify-content: center; --pad: clamp(14px, 3vw, 44px); padding: var(--pad); animation: floatIn .35s ease-out; overflow-x: hidden; overflow-y: auto; }
+  /* The blur is a layer of its own, the entrance leaves nothing behind: a filter or a transform on the card itself would take the `fixed` cross and light along with the scrolled text. */
+  .dc-root .k-contact-13::before { content: ''; position: fixed; inset: 0; z-index: -1; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+  [data-drag], .dc-root [data-drag]::before { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } /* under a finger: costly, and not seen under the 95 % navy */
   /* Work card (modal) */
-  .dc-root .k-modal-1 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: clamp(24px, 4vw, 60px); align-items: center; max-width: 1400px; width: 100%; margin: auto 0; color: var(--ltext); }
+  .dc-root .k-modal-1 { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 60px); align-items: center; max-width: 1400px; width: 100%; margin: auto 0; color: var(--ltext); }
   .dc-root .k-modal-2 { display: flex; justify-content: center; min-width: 0; }
-  .dc-root .k-modal-3 { position: relative; max-width: 460px; } /* above the shadow of the photo, as .k-lb-1 */
+  .dc-root .k-modal-3 { position: relative; } /* above the shadow of the photo, as .k-lb-1 */
+  @media (min-width: 641px), (max-height: 520px) and (min-aspect-ratio: 4/3) { /* two columns: a long text scrolls past the painting, which stays in the middle of the screen and is never taller than it */
+    .dc-root .k-modal-1 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dc-root .k-modal-2 { position: sticky; top: 0; align-self: start; align-items: center; min-height: calc(100 * var(--vh) - 2 * var(--pad)); }
+    .dc-root .k-modal-2 .dc-fit { width: min(100%, calc(min(74vh, 100 * var(--vh) - 2 * var(--pad)) * var(--r, 1))); }
+    .dc-root .k-modal-3 { max-width: 460px; }
+    .dc-amb { position: fixed; -webkit-mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); mask: linear-gradient(90deg, #000 38%, rgba(0,0,0,.5) 56%); }
+  }
   .dc-root .k-modal-4 { font-size: 13.5px; color: var(--lgold); margin-bottom: 18px; }
   .dc-root .k-modal-5 { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4vw, 54px); line-height: 1.05; margin: 0 0 22px; }
   .dc-root .k-modal-6 { font-size: 16px; line-height: 1.55; color: var(--ltext2); margin: 0 0 28px; text-wrap: pretty; }
@@ -614,14 +628,22 @@
   .dc-root .k-cart-11 { font-size: 13px; color: var(--muted); margin-top: 5px; }
   .dc-root .k-cart-12 { font-size: 13.5px; margin-top: 6px; }
   .dc-root .k-cart-13 { background: none; border: 1px solid var(--border); width: 34px; height: 34px; border-radius: 999px; cursor: pointer; color: var(--ink5); font-size: 13px; }
-  .dc-root .k-cart-14 { padding: clamp(18px, 2.6vw, 28px) clamp(20px, 3vw, 32px); border-top: 1px solid var(--border); }
+  .dc-root .k-cart-14 { padding: clamp(18px, 2.6vw, 28px) clamp(20px, 3vw, 32px) 0; border-top: 1px solid var(--border); }
+  .dc-root .k-cart-22 { padding: 0 clamp(20px, 3vw, 32px) clamp(18px, 2.6vw, 28px); }
   .dc-root .k-cart-15 { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
   .dc-root .k-cart-16 { font-family: var(--serif); font-size: 30px; }
   .dc-root .k-cart-17 { width: 100%; background: var(--navy-bg); color: var(--cream-text); border: none; padding: 17px; font: inherit; font-size: 13.5px; letter-spacing: .01em; cursor: pointer; min-height: 50px; font-weight: 450; }
   .dc-root .k-cart-18 { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 14px 0 0; }
   .dc-root .k-cart-19 { display: block; width: fit-content; font-size: 13px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border); }
   .dc-root .k-cart-20 { display: inline-block; font-size: 13px; line-height: 1.6; color: var(--ink4); margin-top: 10px; border-bottom: 1px solid var(--border); }
-  .dc-root .k-cart-21 { position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%); z-index: 120; background: var(--navy-bg); color: var(--cream-text); padding: 14px 26px; font-size: 12.5px; letter-spacing: .04em; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); animation: floatIn .3s ease-out both; max-width: 90vw; text-align: center; }
+  @media (max-height: 640px) { /* a low screen: the works, the sum with the button and the notes scroll as one sheet; the head and the button stay in sight */
+    .dc-root .k-cart-1 { overflow-y: auto; overscroll-behavior: contain; scroll-padding: 72px 0 132px; } /* a button reached with Tab stops between the head and the sum */
+    .dc-root .k-cart-2 { position: sticky; top: 0; z-index: 1; background: var(--bg); padding-top: 10px; padding-bottom: 10px; }
+    .dc-root .k-cart-5 { flex: 1 0 auto; overflow: visible; }
+    .dc-root .k-cart-14 { position: sticky; bottom: 0; background: var(--bg); padding-top: 12px; padding-bottom: 14px; }
+    .dc-root .k-cart-15 { margin-bottom: 10px; } .dc-root .k-cart-18 { margin-top: 0; }
+  }
+  .dc-root .k-cart-21 { position: fixed; bottom: 26px; left: 0; right: 0; width: fit-content; margin: 0 auto; z-index: 120; background: var(--navy-bg); color: var(--cream-text); padding: 14px 26px; font-size: 12.5px; letter-spacing: .04em; box-shadow: 0 20px 40px -16px rgba(0,0,0,.5); animation: floatIn .3s ease-out both; max-width: 90vw; text-align: center; }
 
   /* ===== What moves (scene.js, stage.js). Every piece also stands still: no WebGL, reduced motion. ===== */
   .s-say, .s-walk, .s-open, .s-dolly, .s-knife { --ink: #F3EDE2; --ink2: #EDE6D9; --ink3: #DDD5C6; --muted: #C9C0B0; --terracotta: #F0A27C; --border: rgba(243,237,226,.34); --focus: #F3EDE2; color: #F3EDE2; }
@@ -643,7 +665,7 @@
   html:is([data-head="sky"], [data-head="scene"], [data-head="wall"]) :is(.dc-stroke, .dc-top) { opacity: 0 !important; pointer-events: none !important; animation: none; }
 
   /* 1. The place of the first screen; the artist's words on the wall of the first hall */
-  .s-sky { margin-top: -69px; height: 100vh; height: 100svh; min-height: 560px; max-height: 1180px; pointer-events: none; }
+  .s-sky { margin-top: -69px; height: calc(100 * var(--vh)); min-height: 560px; max-height: 1180px; pointer-events: none; }
   .s-say { position: relative; background: var(--wall2); padding: clamp(150px, 17vw, 270px) clamp(18px, 7vw, 130px) clamp(96px, 11vw, 170px); }
   .s-say-t { font-family: var(--serif); font-weight: 400; font-size: clamp(32px, 4.3vw, 72px); line-height: 1.14; letter-spacing: -.015em; max-width: 25ch; margin: 0; text-wrap: balance; }
 
@@ -663,7 +685,7 @@
   [data-wall="1"] { --wall: #8A3A2B; --wall2: #61261C; --floor: #3B1711; }
   [data-wall="2"] { --wall: #8C6124; --wall2: #6B4A1A; --floor: #3E2B10; }
   [data-wall="3"] { --wall: #45406B; --wall2: #2E2A4C; --floor: #1C1930; }
-  .s-pin { position: sticky; top: 0; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; overflow: clip; }
+  .s-pin { position: sticky; top: 0; height: calc(100 * var(--vh)); min-height: 560px; overflow: hidden; overflow: clip; }
   .s-walk { position: relative; min-height: 300vh; }
   .s-walk .s-pin { perspective: 1400px; }
   .s-rig { position: absolute; inset: 0; transform-origin: 50% 50%; will-change: transform; }
@@ -682,13 +704,13 @@
   .s-plate-t { display: block; font-family: var(--serif); font-size: clamp(29px, 3vw, 44px); line-height: 1.04; margin-top: 6px; text-wrap: balance; }
   .s-plate-b { display: flex; justify-content: space-between; gap: 14px; white-space: nowrap; margin-top: 18px; font-size: 14.5px; }
   .s-plate-b .dc-hallgo { font-weight: 500; }
-  .s-work { --on: 0; position: relative; flex: none; width: 76vw; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 4vw calc(12.4svh + 22px); }
+  .s-work { --on: 0; position: relative; flex: none; width: 76vw; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 4vw calc(12.4 * var(--vh) + 22px); }
   /* the ceiling spot: comes on as the camera arrives */
   .s-work::before { content: ''; position: absolute; left: -22%; right: -22%; top: 0; height: 96%; pointer-events: none; opacity: calc(.12 + .88 * var(--on)); background: radial-gradient(52% 58% at 50% 40%, rgba(255,236,200,.5), rgba(255,232,190,.2) 46%, transparent 72%); }
   .s-cut { position: relative; aspect-ratio: var(--ar, 1); cursor: pointer; background: transparent; }
-  .s-work .s-cut { width: min(100%, calc(var(--hh) * var(--ar, 1))); --hh: min(50svh, calc(87.6svh - 284px)); box-shadow: 0 2px 3px rgba(0,0,0,.4), 0 14px 18px -4px rgba(0,0,0,.42), 0 44px 50px -10px rgba(0,0,0,.42); filter: brightness(calc(.46 + .56 * var(--on))); transform: translateY(calc((1 - var(--on)) * 10px)) scale(calc(.95 + .05 * var(--on))); transform-origin: 50% 100%; }
+  .s-work .s-cut { width: min(100%, calc(var(--hh) * var(--ar, 1))); --hh: min(50 * var(--vh), 87.6 * var(--vh) - 284px); box-shadow: 0 2px 3px rgba(0,0,0,.4), 0 14px 18px -4px rgba(0,0,0,.42), 0 44px 50px -10px rgba(0,0,0,.42); filter: brightness(calc(.46 + .56 * var(--on))); transform: translateY(calc((1 - var(--on)) * 10px)) scale(calc(.95 + .05 * var(--on))); transform-origin: 50% 100%; }
   .s-work[data-k="s"] .s-cut { width: min(70%, calc(var(--hh) * var(--ar, 1))); }
-  .s-work[data-k="l"] .s-cut { --hh: min(58svh, calc(87.6svh - 284px)); }
+  .s-work[data-k="l"] .s-cut { --hh: min(58 * var(--vh), 87.6 * var(--vh) - 284px); }
   .s-cut img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; max-width: none; display: block; opacity: 0; transition: opacity .7s ease; }
   .s-cut:not([data-cut]) { box-shadow: none !important; }
   .s-cut[data-cut] { overflow: hidden; } .s-cut[data-cut] img { opacity: 1; }
@@ -711,7 +733,7 @@
   .s-map-i .dc-hallgo { flex: none; font-weight: 500; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(243,237,226,.4); }
   @media (min-width: 900px) {
     .s-work { width: auto; min-width: 30vw; padding-left: 5vw; padding-right: 5vw; }
-    .s-work .s-cut { width: auto; height: min(50svh, calc(87.6svh - 236px)); --hh: 50svh; } .s-work[data-k="s"] .s-cut { width: auto; height: 34svh; } .s-work[data-k="l"] .s-cut { height: min(60svh, calc(87.6svh - 236px)); }
+    .s-work .s-cut { width: auto; height: min(50 * var(--vh), 87.6 * var(--vh) - 236px); --hh: calc(50 * var(--vh)); } .s-work[data-k="s"] .s-cut { width: auto; height: calc(34 * var(--vh)); } .s-work[data-k="l"] .s-cut { height: min(60 * var(--vh), 87.6 * var(--vh) - 236px); }
     .s-label-m { min-height: 0; }
     .s-label { max-width: 420px; } .s-label-t { font-size: 26px; }
     .s-room { padding-right: 6vw; }
@@ -737,7 +759,8 @@
   .s-dolly { position: relative; height: 260vh; --k: 2.9; --from: var(--floor); }
   .s-dolly[data-from="open"] { --from: var(--wall2); }
   /* out of the last hall's wall, into the navy: no edge at either end */
-  .s-dolly::before { content: ''; position: absolute; z-index: 2; left: 0; right: 0; top: -3px; height: 46vh; pointer-events: none; background: linear-gradient(var(--from), color-mix(in srgb, var(--from) 62%, transparent) 34%, transparent); }
+  .s-dolly::before { content: ''; position: absolute; z-index: 2; left: 0; right: 0; top: -3px; height: 46vh; pointer-events: none; background: linear-gradient(var(--from), transparent 80%); }
+  @supports (color: color-mix(in srgb, red, red)) { .s-dolly::before { background: linear-gradient(var(--from), color-mix(in srgb, var(--from) 62%, transparent) 34%, transparent); } }
   .s-dolly-cam { position: absolute; inset: 0; transform-origin: 50% 28.4%; transform: scale(var(--k)); will-change: transform; }
   .s-dolly-cam img { position: absolute; left: 50%; top: 0; height: 100%; width: auto; max-width: none; transform: translateX(-50.7%); }
   .s-dolly-shade { position: absolute; inset: -3px 0; background: linear-gradient(to top, #0A1C3B 0, rgba(10,28,59,.93) 26%, rgba(10,28,59,0) 58%); opacity: 0; transition: opacity .8s ease; }
@@ -749,9 +772,9 @@
   .s-tag-t { font-family: var(--serif); font-size: 21px; font-weight: 500; line-height: 1.15; }
   .s-tag-p { grid-row: 1 / 3; grid-column: 2; align-self: center; font-family: var(--serif); font-size: 24px; font-weight: 500; white-space: nowrap; }
   .s-tag-m { font-size: 14px; color: #4A463E; }
-  .s-dolly[data-flat] { height: 100svh; } .s-dolly[data-flat] .s-dolly-cam { transform: none; } .s-dolly[data-flat] .s-dolly-shade { opacity: 1; }
+  .s-dolly[data-flat] { height: calc(100 * var(--vh)); } .s-dolly[data-flat] .s-dolly-cam { transform: none; } .s-dolly[data-flat] .s-dolly-shade { opacity: 1; }
   @media (min-width: 640px) and (min-aspect-ratio: 1/1) {
-    .s-dolly { --k: 2.2; --w: min(68vw, 112svh); }
+    .s-dolly { --k: 2.2; --w: min(68vw, 112 * var(--vh)); }
     .s-dolly-cam { transform-origin: calc(100% - var(--w) * .493) calc(var(--w) * .335); }
     /* the room runs out to the left into the dark */
     .s-dolly-cam img { left: auto; right: 0; top: calc(var(--w) * -.02); height: auto; width: var(--w); transform: none; -webkit-mask: linear-gradient(90deg, transparent, #000 26%) no-repeat; mask: linear-gradient(90deg, transparent, #000 26%) no-repeat; }
@@ -770,7 +793,7 @@
   }
 
   /* 4. Commission: the knife at work. --pv is the visible part of the painting's height, --px/--py its centre (= the camera's first way-point) */
-  .s-knife { position: relative; height: 92vh; height: 92svh; min-height: 520px; --px: .52; --py: .42; --pv: .5; }
+  .s-knife { position: relative; height: calc(92 * var(--vh)); min-height: 520px; --px: .52; --py: .42; --pv: .5; }
   .s-knife-pic { position: absolute; inset: 0; overflow: hidden; }
   .s-knife img { position: absolute; left: 50%; top: 50%; height: calc(100% / var(--pv)); width: auto; max-width: none; transform: translate(calc(var(--px) * -100%), calc(var(--py) * -100%)); }
   .s-knife canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
@@ -836,13 +859,17 @@
 
   /* a phone on its side */
   @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
-    .s-sky { min-height: 320px; } .s-pin, .s-knife { min-height: 0; } .s-knife { height: 100svh; }
-    .s-work, .s-work:is([data-k="s"], [data-k="l"]) { width: auto; min-width: 0; padding: 0 5vw calc(12.4svh + 8px); flex-direction: row; align-items: flex-end; gap: 20px; }
-    .s-work .s-cut, .s-work:is([data-k="s"], [data-k="l"]) .s-cut { width: auto; height: 62svh; } .s-work[data-k="s"] .s-cut { height: 50svh; } .s-label { width: 210px; min-height: 0; margin: 0; } .s-label-m { min-height: 0; }
-    .s-enter { width: 56vw; padding-top: 76px; padding-bottom: 14svh; gap: 14px; } .s-enter .s-h { font-size: 38px !important; } .s-enter .s-note { display: none; } .s-plate { padding: 12px 16px !important; } .s-plate-t { font-size: 24px; } .s-plate-b { margin-top: 8px; }
+    .s-sky { min-height: 320px; } .s-pin, .s-knife { min-height: 0; } .s-knife { height: calc(100 * var(--vh)); }
+    .s-work, .s-work:is([data-k="s"], [data-k="l"]) { width: auto; min-width: 0; padding: 0 5vw calc(12.4 * var(--vh) + 8px); flex-direction: row; align-items: flex-end; gap: 20px; }
+    .s-work .s-cut, .s-work:is([data-k="s"], [data-k="l"]) .s-cut { width: auto; height: calc(62 * var(--vh)); } .s-work[data-k="s"] .s-cut { height: calc(50 * var(--vh)); } .s-label { width: 210px; min-height: 0; margin: 0; } .s-label-m { min-height: 0; }
+    .s-enter { width: 56vw; padding-top: 76px; padding-bottom: calc(14 * var(--vh)); gap: 14px; } .s-enter .s-h { font-size: 38px !important; } .s-enter .s-note { display: none; } .s-plate { padding: 12px 16px !important; } .s-plate-t { font-size: 24px; } .s-plate-b { margin-top: 8px; }
     .dc-root .s-map-i { min-height: 40px; }
     .s-dolly-txt .s-h { font-size: 30px !important; } .s-dolly-txt .s-note { display: none; } .s-tag { margin-top: 12px; padding: 10px 14px; }
     .dc-root .s-knife .k-order-4 { font-size: 34px !important; }
+    .dc-hang { grid-template-columns: repeat(auto-fill, minmax(min(30%, 340px), 1fr)); gap: 44px clamp(16px, 3vw, 48px); }
+    .dc-root .k-modal-18 { flex-direction: row; padding: 14px; } /* the photo takes the height, its buttons stand beside it */
+    .dc-root .k-modal-18 .dc-lbfit { width: min(100% - 214px, calc((100 * var(--vh) - 28px) * var(--r, 1))); }
+    .dc-root .k-lb-1 { flex: none; width: 192px; }
   }
 </style>
 </helmet>
@@ -908,25 +935,25 @@
         <button class="dc-burger k-menu-2" onClick="{{ closeMenu }}" aria-label="Закрити меню">✕</button>
       </div>
       <nav class="k-menu-3" aria-label="Меню" data-en-label="Menu">
-        <a class="k-menu-4" href="#about" onClick="{{ closeMenu }}" data-en="About" style-hover="color: #B4501C;">Про мене</a>
-        <a class="k-menu-5" href="#halls" onClick="{{ closeMenu }}" data-en="Halls" style-hover="color: #B4501C;">Зали</a>
+        <a class="k-menu-4" href="#about" data-en="About" style-hover="color: #B4501C;">Про мене</a>
+        <a class="k-menu-5" href="#halls" data-en="Halls" style-hover="color: #B4501C;">Зали</a>
         <div class="k-menu-6">
           <sc-for list="{{ hallNav }}" as="h">
-            <a class="k-menu-7" href="{{ h.href }}" onClick="{{ closeMenu }}" style-hover="color: #B4501C;"><span class="k-menu-8">{{ h.num }}</span><span>{{ h.title }}</span></a>
+            <a class="k-menu-7" href="{{ h.href }}" style-hover="color: #B4501C;"><span class="k-menu-8">{{ h.num }}</span><span>{{ h.title }}</span></a>
           </sc-for>
         </div>
-        <a class="k-menu-4" href="#order" onClick="{{ closeMenu }}" data-en="Commission" style-hover="color: #B4501C;">На замовлення</a>
+        <a class="k-menu-4" href="#order" data-en="Commission" style-hover="color: #B4501C;">На замовлення</a>
         <sc-if value="{{ hasPaper }}">
-          <a class="k-menu-4" href="#paper" onClick="{{ closeMenu }}" data-en="Postcards &amp; posters" style-hover="color: #B4501C;">Листівки та постери</a>
+          <a class="k-menu-4" href="#paper" data-en="Postcards &amp; posters" style-hover="color: #B4501C;">Листівки та постери</a>
         </sc-if>
         <sc-if value="{{ hasBoxes }}">
-          <a class="k-menu-4" href="#boxes" onClick="{{ closeMenu }}" data-en="Branded goods" style-hover="color: #B4501C;">Брендована продукція</a>
+          <a class="k-menu-4" href="#boxes" data-en="Branded goods" style-hover="color: #B4501C;">Брендована продукція</a>
         </sc-if>
-        <a class="k-menu-4" href="#workshops" onClick="{{ closeMenu }}" data-en="Workshops" style-hover="color: #B4501C;">Майстер-класи</a>
+        <a class="k-menu-4" href="#workshops" data-en="Workshops" style-hover="color: #B4501C;">Майстер-класи</a>
         <sc-if value="{{ hasProjects }}">
-          <a class="k-menu-4" href="#projects" onClick="{{ closeMenu }}" data-en="Completed projects" style-hover="color: #B4501C;">Реалізовані проєкти</a>
+          <a class="k-menu-4" href="#projects" data-en="Completed projects" style-hover="color: #B4501C;">Реалізовані проєкти</a>
         </sc-if>
-        <a class="k-menu-9" href="#contact" onClick="{{ closeMenu }}" data-en="Contact" style-hover="color: #B4501C;">Контакти</a>
+        <a class="k-menu-9" href="#contact" data-en="Contact" style-hover="color: #B4501C;">Контакти</a>
         <a href="{{ tgLink }}" target="_blank" rel="noopener" class="dc-mtg" data-en="Write in Telegram">Написати в Telegram</a>
       </nav>
     </div>
@@ -1558,6 +1585,8 @@
             <span class="k-cart-16">{{ totalText }}</span>
           </div>
           <button class="k-cart-17" onClick="{{ checkout }}" style-hover="background: var(--terracotta);">{{ lCheckout }}</button>
+        </div>
+        <div class="k-cart-22">
           <p class="k-cart-18">{{ lCheckoutNote }}</p>
           <sc-if value="{{ notEmpty }}">
             <a class="k-cart-19" href="{{ cartMail }}">{{ lNoTg }}</a>
@@ -1669,7 +1698,7 @@ class Component extends DCLogic {
   get instaUrl() { return 'https://www.instagram.com/' + this.insta.replace('@', ''); }
   get L() { return this.dict[this.state.lang]; }
 
-  byOrder(a, b) { return (a.order || 0) - (b.order || 0); }
+  byOrder(a, b) { return (a.order || 0) - (b.order || 0) || String(a.id).localeCompare(String(b.id)); }
 
   paints() { return this.state.paints || []; }
   posts() { return this.state.postcards || []; }
@@ -1872,8 +1901,8 @@ class Component extends DCLogic {
     document.querySelectorAll('.dc-frame img, .dc-glow img').forEach((im) => { if (im.complete) lit(im); });
   }
 
-  // one cached formatter: toLocaleString() per price costs a slow phone ~50 ms per render
-  money(n) { return (this._nf || (this._nf = new Intl.NumberFormat('uk-UA'))).format(n).replace(/,/g, ' ') + ' ₴'; }
+  // by hand: Intl costs a slow phone 50 ms at the start
+  money(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '\u00a0') + ' ₴'; }
   priceText(n) { return n > 0 ? this.money(n) : this.L.onRequest; }
 
   // A painting's page w/<id>.html (404.html covers works added since the last build). Local previews have no such pages
@@ -1921,7 +1950,7 @@ class Component extends DCLogic {
           this.rest('settings?select=*').catch(() => null)
         ]);
         this.applyRows(items || []);
-        this.setState({ halls: (halls && halls.length) ? halls : null, settings: settings ? this.applySettings(settings) : this.state.settings, dataMode: 'live' }, () => this.flushHash());
+        this.setState({ halls: (halls && halls.length) ? halls : null, settings: settings ? this.applySettings(settings) : this.state.settings, dataMode: 'live' }, () => this.flushHash(true));
       } catch (e) {
         console.warn('Supabase items:', e);
         if (this.state.dataMode !== 'live') this.setState({ dataMode: 'error' });
@@ -1996,7 +2025,7 @@ class Component extends DCLogic {
       if (!groups.has(key)) groups.set(key, Object.assign({ key, works: [] }, meta));
       return groups.get(key);
     };
-    (this.state.halls || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0)).forEach((h) => add(h.name || '', {
+    (this.state.halls || []).slice().sort((a, b) => (a.sort_order || 0) - (b.sort_order || 0) || String(a.id).localeCompare(String(b.id))).forEach((h) => add(h.name || '', {
       num: h.num || '',
       ua: { t: strip(h.name, /^Зала\s+\S+\s*·\s*/) || h.name || '', n: h.note || '' },
       en: { t: strip(h.name_en, /^Hall\s+\S+\s*·\s*/), n: h.note_en || '' }
@@ -2176,11 +2205,12 @@ class Component extends DCLogic {
     else history.pushState(null, '', url);
   }
 
-  flushHash() {
-    const id = this._pendingHash;
+  // The address the page was opened with. A painting newer than the snapshot waits for the live data.
+  flushHash(live) {
+    const id = this._pendingHash, work = !!id && id.indexOf('work-') === 0;
+    if (!id || (work && !live && !this.find(id.slice(5)))) return;
     this._pendingHash = null;
-    if (!id) return;
-    if (id.indexOf('work-') === 0) { this.openWorkHash(id.slice(5)); return; }
+    if (work) { if (location.hash === '#' + id && !this.ovState()) this.openWorkHash(id.slice(5)); return; }
     const target = (id === 'halls' || id.indexOf('hall-') === 0) ? 'halls' : id;
     setTimeout(() => { if (document.getElementById(target)) this.scrollToId(target); }, 60);
   }
@@ -2229,10 +2259,9 @@ class Component extends DCLogic {
       if (q) localStorage.setItem('ko_lang', want);
       if (want === 'en') this.setState({ lang: 'en' });
     } catch (e) {}
-    try {
-      const c = JSON.parse(localStorage.getItem('ko_cart') || '[]');
-      if (Array.isArray(c) && c.length) { this._savedCart = JSON.stringify(c); this.setState({ cart: c.filter(x => typeof x === 'string').slice(0, 60) }); }
-    } catch (e) {}
+    this.syncCart();
+    this.onStorage = () => this.syncCart();
+    window.addEventListener('storage', this.onStorage);
     this.applyLang();
     this.onKey = (e) => {
       if (e.key === 'Escape') { this.setState({ activeId: null, projIdx: null, drawer: false, menuOpen: false }); return; }
@@ -2300,7 +2329,7 @@ class Component extends DCLogic {
     };
     window.addEventListener('popstate', this.onPop);
     this._pendingHash = location.hash ? location.hash.slice(1) : null;
-    this.onVis = () => { if (document.visibilityState === 'visible' && this._reload) this._reload(); };
+    this.onVis = () => { if (document.visibilityState !== 'visible') return; this.syncCart(); if (this._reload) this._reload(); };
     document.addEventListener('visibilitychange', this.onVis);
     this.onWinScroll = () => {
       const s = window.scrollY > 480;
@@ -2325,6 +2354,7 @@ class Component extends DCLogic {
     window.removeEventListener('popstate', this.onPop);
     document.removeEventListener('click', this.onNav);
     if (this.onVis) document.removeEventListener('visibilitychange', this.onVis);
+    window.removeEventListener('storage', this.onStorage);
     if (this.onWinScroll) window.removeEventListener('scroll', this.onWinScroll);
     clearTimeout(this._rtTimer);
     window.removeEventListener('resize', this.onResize);
@@ -2336,6 +2366,13 @@ class Component extends DCLogic {
     document.body.style.overflow = '';
   }
 
+  // Open tabs share one cart: each takes over what another has saved.
+  syncCart() {
+    try {
+      const cart = JSON.parse(localStorage.getItem('ko_cart') || '[]').filter(x => typeof x === 'string').slice(0, 60), c = JSON.stringify(cart);
+      if (c !== (this._savedCart || '[]')) { this._savedCart = c; this.setState({ cart }); }
+    } catch (e) {}
+  }
   componentDidUpdate() {
     this.applyLang();
     this.observeHeads();
@@ -2369,7 +2406,7 @@ class Component extends DCLogic {
       this.focusOverlay(ov, prevKey ? JSON.parse(prevKey) : null);
     }
     const c = JSON.stringify(this.state.cart);
-    if (c !== this._savedCart) { this._savedCart = c; try { localStorage.setItem('ko_cart', c); } catch (e) {} }
+    if (c !== (this._savedCart || '[]')) try { localStorage.setItem('ko_cart', c); this._savedCart = c; } catch (e) {}
   }
 
   // Kateryna's intro text: the first paragraph as a serif lead, the rest in columns, a short last one as a closing line.
@@ -2410,11 +2447,13 @@ class Component extends DCLogic {
     return el.getAttribute('data-key') || ((el.closest('.dc-nav, .dc-mmenu') ? 'menu:' : '') + ua);
   }
 
-  // <head> in the visitor's language (?lang=en is its own page for search engines).
+  // <html lang> and <head> in the visitor's language (?lang=en is its own page for search engines). Only when it changes:
+  // writing `lang`, even the same one, restyles the whole page.
   applyHead(en) {
     if (this._headLang === en) return;
     this._headLang = en;
     const d = document, meta = (sel) => d.querySelector(sel);
+    d.documentElement.lang = en ? 'en' : 'uk';
     if (!this._headUa) this._headUa = { title: d.title, desc: (meta('meta[name="description"]') || {}).content || '', canon: (meta('link[rel="canonical"]') || {}).href || '' };
     const ua = this._headUa;
     d.title = en ? 'Kateryna Onokalo — abstract paintings, original art and commissions' : ua.title;
@@ -2439,13 +2478,17 @@ class Component extends DCLogic {
         if (x.getAttribute(attr) !== v) x.setAttribute(attr, v);
       });
     });
-    // «Усі роботи» → the work pages in the visitor's language
+    // «Усі роботи»: names and pages in the visitor's language
+    const say = (x, t) => { if (t && x.textContent !== t) x.textContent = t; }, groups = this.hallGroups();
     r.querySelectorAll('.dc-catalog a[href]').forEach((x) => {
       const hr = x.getAttribute('href'), want = en ? hr.replace(/^w\//, 'en/w/') : hr.replace(/^en\/w\//, 'w/');
       if (want !== hr) x.setAttribute('href', want);
+      const id = hr.replace(/^.*\/|\.html$/g, ''), g = this.groupOf(id, groups);
+      if (!g) return;
+      say(x, this.loc(this.find(id), this.state.lang).t);
+      say(x.parentElement.querySelector('b'), this.hallText(g, this.state.lang).t);
     });
     const edits = this.textEdits();
-    document.documentElement.lang = en ? 'en' : 'uk';
     document.querySelectorAll('[data-en]').forEach(el => { // the first screen stands outside the component
       if (!el.hasAttribute('data-ua')) el.setAttribute('data-ua', el.textContent);
       const ua = el.getAttribute('data-ua'), o = edits[this.textKey(el, ua)] || {};
@@ -2500,8 +2543,7 @@ class Component extends DCLogic {
     el._koSheet = true;
     let g = null;
     const kind = el.getAttribute('data-sheet'), side = kind === 'cart';
-    const bf0 = el.style.backdropFilter || '', wbf0 = el.style.getPropertyValue('-webkit-backdrop-filter') || '';
-    const parts = () => { const c = el.firstElementChild; return { c, rest: Array.from(el.children).slice(1) }; };
+    const parts = () => { const c = el.querySelector(':scope > :not([aria-hidden])'); return { c, rest: Array.from(el.children).filter((n) => n !== c) }; }; // c follows the finger; the glow and the buttons fade
     const paint = (d) => {
       const { c, rest } = parts(), p = Math.min(1, d / ((side ? window.innerWidth : window.innerHeight) * 0.55));
       if (c) c.style.transform = d <= 0 ? '' : side ? 'translate3d(' + d.toFixed(1) + 'px,0,0)' : 'translate3d(0,' + d.toFixed(1) + 'px,0) scale(' + (1 - p * 0.14).toFixed(4) + ')';
@@ -2511,8 +2553,7 @@ class Component extends DCLogic {
     const reset = () => {
       const { c, rest } = parts();
       [c, el].concat(rest).forEach((n) => { if (n) { n.style.transition = ''; n.style.transform = ''; n.style.opacity = ''; n.style.transformOrigin = ''; } });
-      el.style.backgroundColor = '';
-      el.style.backdropFilter = bf0; el.style.setProperty('-webkit-backdrop-filter', wbf0);
+      el.style.backgroundColor = ''; el.removeAttribute('data-drag');
     };
     const animate = (fn, ms) => {
       const { c, rest } = parts(), tr = 'transform ' + ms + 'ms cubic-bezier(.2,.8,.2,1), opacity ' + ms + 'ms ease, background-color ' + ms + 'ms ease';
@@ -2520,11 +2561,9 @@ class Component extends DCLogic {
       fn();
     };
     const begin = (t) => {
-      // no blur while dragging: costly, and invisible under the 95% navy
       const m = getComputedStyle(el).backgroundColor.match(/[\d.]+/g) || [10, 28, 59, 0.95];
       g.rgb = m.slice(0, 3).join(','); g.a = m[3] !== undefined ? Number(m[3]) : 1;
-      el.style.animation = 'none';
-      el.style.backdropFilter = 'none'; el.style.setProperty('-webkit-backdrop-filter', 'none');
+      el.style.animation = 'none'; el.setAttribute('data-drag', '');
       const { c } = parts();
       if (c) {
         const r = c.getBoundingClientRect();
@@ -2797,7 +2836,8 @@ class Component extends DCLogic {
       closeCart: () => this.setState({ drawer: false }),
       menuOpen: this.state.menuOpen,
       toggleMenu: () => this.setState({ menuOpen: !this.state.menuOpen }),
-      closeMenu: () => this.setState({ menuOpen: false }),
+      // a link inside the menu closes it in onNav, where its address takes the place of the menu's history step
+      closeMenu: (e) => { if (!e.target.closest('a[href^="#"]')) this.setState({ menuOpen: false }); },
       menuIco: this.state.menuOpen ? '✕' : '☰',
       drawer: this.state.drawer,
       stop: (e) => e.stopPropagation(),

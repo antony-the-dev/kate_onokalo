@@ -2,12 +2,18 @@
 # sitemap.xml (see .github/scripts/work-previews.mjs) and commits them to main, which redeploys GitHub Pages.
 # Nothing is committed when nothing changed.
 # GitHub runs the schedule as the user who last changed the cron line — commit changes to it from the owner account.
+# The schedule is a request, not a promise: GitHub really starts it every 3 to 8 hours. For an instant update run it by hand.
 name: Work previews
 
 on:
   schedule:
     - cron: '3,33 * * * *' # every 30 min: new/edited works get their page within about half an hour
   workflow_dispatch: # Actions → Work previews → Run workflow (instant update)
+    inputs:
+      force:
+        description: 'More than half of the paintings are hidden or deleted on purpose'
+        type: boolean
+        default: false
   repository_dispatch: # optional: a Supabase webhook can call this on every items change
     types: [items-changed]
   push:
@@ -29,16 +35,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           ref: main
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
-          node-version: 20
+          node-version: 24
       - name: Install sharp
-        run: npm install --no-save --no-package-lock --no-audit --no-fund sharp@0.33.5
+        run: npm install --no-save --no-package-lock --no-audit --no-fund sharp@0.35.6
       - name: Build pages
         run: node .github/scripts/work-previews.mjs
+        env:
+          FORCE: ${{ inputs.force }}
       - name: Commit and push
         run: |
           git add -A w en/w sitemap.xml index.html
