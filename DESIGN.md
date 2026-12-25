@@ -174,7 +174,7 @@ The tokens live in the `<helmet>` style of `index.html`; the generator and the i
 ## Overview
 
 - An evening walk through an exhibition: a bright living painting at the door, coloured hall walls under spotlights, then two grounds, navy and cream. The paintings are the material.
-- One long page: living painting → the artist's phrase → halls as one wall you walk along → living room → commission → completed projects → about → postcards & posters → workshops → collaborations → contact. Plus a page per painting and the info pages.
+- One long page: living painting → the artist's phrase → halls as one wall you walk along → commission → living room → completed projects → about → postcards & posters → workshops → collaborations → contact. Plus a page per painting and the info pages.
 - The buyer's path never waits for an effect: price and «В кошик» stand under every painting on the wall, a price label and two buttons on the first screen.
 - Constant everywhere: the navy, the cream wall, terracotta, gold; Cormorant Garamond + Commissioner; the logo «ОНОКАЛО / Kateryna · Fine Art».
 
