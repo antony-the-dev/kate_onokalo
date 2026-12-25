@@ -672,12 +672,14 @@
   /* A thick stroke across the border of two grounds. The upper edge of the lower section lies under the paint. */
   .s-band { position: absolute; z-index: 3; left: 0; top: 0; width: 100%; height: clamp(210px, 23vw, 380px); transform: translateY(-38%); pointer-events: none; }
   .s-band[data-off] { background: url(img/live/stroke.webp) 0 0 / 100% 100% no-repeat; } /* no WebGL: the same stroke as a picture */
-  .s-day, .s-night, .s-form { position: relative; }
+  .s-day, .s-night, .s-form, .s-edge { position: relative; }
   [data-theme="light"] .s-band-dark, [data-theme="dark"] .s-band-light { display: none; }
   .s-day > .k-about-1, .s-night > .k-wrap-lg { padding-top: clamp(168px, 16.5vw, 270px); }
   .on-day + .on-day, .on-night + .on-night { margin-top: -1px; } /* no hairline of the page's ground between two sections of one colour */
   [data-theme="light"] .s-day > .k-about-1 { padding-top: clamp(56px, 9vw, 130px); }
   [data-theme="light"] .s-form { padding-top: clamp(110px, 11vw, 180px); }
+  [data-theme="light"] .s-edge { padding-top: clamp(90px, 9vw, 150px); }
+  [data-theme="light"] .s-home-more { padding-bottom: clamp(100px, 12vw, 190px) !important; } /* the stroke stays clear of the captions of the photos */
 
   /* 2. The halls: one long wall */
   .s-halls { position: relative; background: var(--wall2, #1E3F3C); }
@@ -755,10 +757,10 @@
   .s-open .dc-work::before { content: ''; position: absolute; left: -30%; right: -30%; top: -90px; aspect-ratio: 1 / 1.1; pointer-events: none; background: radial-gradient(closest-side, rgba(255,236,200,.34), rgba(255,236,200,.12) 55%, transparent); }
   .s-open .dc-work > * { position: relative; }
 
-  /* 3. The room */
-  .s-dolly { position: relative; height: 260vh; --k: 2.9; --from: var(--floor); }
-  .s-dolly[data-from="open"] { --from: var(--wall2); }
-  /* out of the last hall's wall, into the navy: no edge at either end */
+  /* 4. The room */
+  .s-dolly { position: relative; height: 260vh; --k: 2.9; --from: #0A1C3B; }
+  [data-theme="light"] .s-dolly { --from: #E9E4DC; }
+  /* out of the ground of the order form, into the navy: no edge at either end */
   .s-dolly::before { content: ''; position: absolute; z-index: 2; left: 0; right: 0; top: -3px; height: 46vh; pointer-events: none; background: linear-gradient(var(--from), transparent 80%); }
   @supports (color: color-mix(in srgb, red, red)) { .s-dolly::before { background: linear-gradient(var(--from), color-mix(in srgb, var(--from) 62%, transparent) 34%, transparent); } }
   .s-dolly-cam { position: absolute; inset: 0; transform-origin: 50% 28.4%; transform: scale(var(--k)); will-change: transform; }
@@ -792,15 +794,16 @@
     .s-tag { margin-top: 12px; padding: 10px 14px; } .s-tag-t { font-size: 19px; }
   }
 
-  /* 4. Commission: the knife at work. --pv is the visible part of the painting's height, --px/--py its centre (= the camera's first way-point) */
-  .s-knife { position: relative; height: calc(92 * var(--vh)); min-height: 520px; --px: .52; --py: .42; --pv: .5; }
+  /* 3. Commission: the knife at work. --pv is the visible part of the painting's height, --px/--py its centre (= the camera's first way-point) */
+  .s-knife { position: relative; height: calc(92 * var(--vh)); min-height: 520px; --px: .52; --py: .42; --pv: .5; --from: var(--floor); }
+  .s-knife[data-from="open"] { --from: var(--wall2); } /* the film comes out of the last hall's floor, or out of the wall of the open hall */
   .s-knife-pic { position: absolute; inset: 0; overflow: hidden; }
   .s-knife img { position: absolute; left: 50%; top: 50%; height: calc(100% / var(--pv)); width: auto; max-width: none; transform: translate(calc(var(--px) * -100%), calc(var(--py) * -100%)); }
   .s-knife canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .9s ease; }
   .s-knife[data-film="on"] canvas { opacity: 1; }
   .s-knife[data-film="css"] img { animation: sPan 26s ease-in-out infinite alternate; }
   @keyframes sPan { to { scale: .8; translate: 5% 3%; } }
-  .s-knife-shade { position: absolute; inset: -3px 0; pointer-events: none; background: linear-gradient(#0A1C3B, rgba(10,28,59,.55) 12%, transparent 30%), linear-gradient(to top, #0A1C3B 0, rgba(10,28,59,.92) 26%, rgba(10,28,59,.7) 45%, rgba(10,28,59,.34) 56%, transparent 72%); }
+  .s-knife-shade { position: absolute; inset: -3px 0; pointer-events: none; background: linear-gradient(var(--from), rgba(10,28,59,.55) 12%, transparent 30%), linear-gradient(to top, #0A1C3B 0, rgba(10,28,59,.92) 26%, rgba(10,28,59,.7) 45%, rgba(10,28,59,.34) 56%, transparent 72%); }
   .s-knife-txt { position: absolute; left: 0; right: 0; bottom: 0; padding: 0 clamp(18px, 4vw, 60px) 24px; max-width: 1680px; margin: 0 auto; }
   .dc-root .s-knife .k-order-3 { color: var(--ink3); margin: 0 0 10px; font-size: 14.5px; }
   .dc-root .s-knife .k-order-4 { font-size: clamp(42px, 6.4vw, 104px) !important; line-height: .98; margin: 0 0 16px; max-width: 13ch; }
@@ -808,7 +811,7 @@
   [data-theme="light"] .s-knife-txt { padding-bottom: clamp(76px, 8.4vw, 132px); }
   @media (min-width: 900px) {
     .s-knife { --px: .56; --py: .44; }
-    .s-knife-shade { background: linear-gradient(#0A1C3B, rgba(10,28,59,.5) 10%, transparent 26%), linear-gradient(to top, #0A1C3B 0, rgba(10,28,59,.5) 12%, transparent 34%), linear-gradient(80deg, rgba(10,28,59,.9) 0, rgba(10,28,59,.56) 34%, transparent 62%); }
+    .s-knife-shade { background: linear-gradient(var(--from), rgba(10,28,59,.5) 10%, transparent 26%), linear-gradient(to top, #0A1C3B 0, rgba(10,28,59,.5) 12%, transparent 34%), linear-gradient(80deg, rgba(10,28,59,.9) 0, rgba(10,28,59,.56) 34%, transparent 62%); }
     .s-knife-txt { padding-bottom: 56px; }
   }
   .s-form > .k-order-2 { padding-top: clamp(40px, 5vw, 80px); }
@@ -1088,39 +1091,8 @@
     </sc-if>
   </section>
 
-  <section class="on-night" id="interior" data-tone="night">
-    <div class="s-dolly" ref="{{ dollyRef }}" data-tone="scene" data-wall="{{ roomWall }}" data-from="{{ roomFrom }}">
-      <div class="s-pin">
-        <div class="s-dolly-cam">
-          <picture><source type="image/avif" srcset="img/film/room.avif"><img loading="lazy" decoding="async" src="img/paint-06-w1100.webp" alt="Картина над диваном у вітальні" data-en-alt="The painting above a sofa in a living room" width="1100" height="1375"></picture>
-        </div>
-        <div class="s-dolly-shade"></div>
-        <div class="s-dolly-txt">
-          <div class="s-eye"><span data-en="At home">В інтер’єрі</span> · <span data-en="visualisation, not to scale">візуалізація, масштаб умовний</span></div>
-          <h2 class="s-h" data-en="How it lives on a real wall">Як це живе на справжній стіні</h2>
-          <p class="s-note" data-en="Send me a photo of your wall — I will show the painting in scale before you decide.">Надішліть фото своєї стіни — покажу картину в масштабі, ще до рішення.</p>
-          <sc-if value="{{ roomHas }}">
-            <button class="s-tag" onClick="{{ roomOpen }}"><span class="s-tag-t">{{ roomTitle }}</span><span class="s-tag-m">{{ roomMeta }}</span><span class="s-tag-p">{{ roomPrice }}</span></button>
-          </sc-if>
-        </div>
-      </div>
-    </div>
-    <div class="k-wrap-lg s-home-more">
-    <div class="k-interior-3">
-      <figure class="dc-glow k-interior-4" style="--glow: url('{{ interiorImg1 }}')">
-        <img loading="lazy" decoding="async" class="k-img-block" width="{{ interior1W }}" height="{{ interior1H }}" sizes="50vw" srcset="{{ interiorSet1 }}" src="{{ interiorImg1 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior">
-        <figcaption class="k-interior-5" data-en="«City on Water», 90×90 — living room">«Місто на воді», 90×90 — вітальня</figcaption>
-      </figure>
-      <figure class="dc-glow k-interior-4" style="--glow: url('{{ interiorImg2 }}')">
-        <img loading="lazy" decoding="async" class="k-img-block" width="{{ interior2W }}" height="{{ interior2H }}" sizes="50vw" srcset="{{ interiorSet2 }}" src="{{ interiorImg2 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior">
-        <figcaption class="k-interior-5" data-en="Antique diptych, 2×60×80 — dining room">Диптих «Антика», 2×60×80 — їдальня</figcaption>
-      </figure>
-    </div>
-    </div>
-  </section>
-
   <section class="on-base" id="order" data-tone="base">
-    <div class="s-knife on-night" data-tone="scene">
+    <div class="s-knife on-night" data-tone="scene" data-wall="{{ filmWall }}" data-from="{{ filmFrom }}">
       <div class="s-knife-pic">
         <picture><source type="image/avif" srcset="img/film/flower.avif"><img loading="lazy" decoding="async" src="img/paint-02-w1100.webp" alt="Густі мазки мастихіна зблизька" data-en-alt="Thick palette-knife strokes up close" width="1100" height="1102"></picture>
         <canvas aria-hidden="true"></canvas>
@@ -1197,6 +1169,40 @@
     </div>
     </div>
   </section>
+
+  <section class="on-night" id="interior" data-tone="night">
+    <div class="s-dolly" ref="{{ dollyRef }}" data-tone="scene">
+      <div class="s-pin">
+        <div class="s-dolly-cam">
+          <picture><source type="image/avif" srcset="img/film/room.avif"><img loading="lazy" decoding="async" src="img/paint-06-w1100.webp" alt="Картина над диваном у вітальні" data-en-alt="The painting above a sofa in a living room" width="1100" height="1375"></picture>
+        </div>
+        <div class="s-dolly-shade"></div>
+        <div class="s-dolly-txt">
+          <div class="s-eye"><span data-en="At home">В інтер’єрі</span> · <span data-en="visualisation, not to scale">візуалізація, масштаб умовний</span></div>
+          <h2 class="s-h" data-en="How it lives on a real wall">Як це живе на справжній стіні</h2>
+          <p class="s-note" data-en="Send me a photo of your wall — I will show the painting in scale before you decide.">Надішліть фото своєї стіни — покажу картину в масштабі, ще до рішення.</p>
+          <sc-if value="{{ roomHas }}">
+            <button class="s-tag" onClick="{{ roomOpen }}"><span class="s-tag-t">{{ roomTitle }}</span><span class="s-tag-m">{{ roomMeta }}</span><span class="s-tag-p">{{ roomPrice }}</span></button>
+          </sc-if>
+        </div>
+      </div>
+    </div>
+    <div class="k-wrap-lg s-home-more">
+    <div class="k-interior-3">
+      <figure class="dc-glow k-interior-4" style="--glow: url('{{ interiorImg1 }}')">
+        <img loading="lazy" decoding="async" class="k-img-block" width="{{ interior1W }}" height="{{ interior1H }}" sizes="50vw" srcset="{{ interiorSet1 }}" src="{{ interiorImg1 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior">
+        <figcaption class="k-interior-5" data-en="«City on Water», 90×90 — living room">«Місто на воді», 90×90 — вітальня</figcaption>
+      </figure>
+      <figure class="dc-glow k-interior-4" style="--glow: url('{{ interiorImg2 }}')">
+        <img loading="lazy" decoding="async" class="k-img-block" width="{{ interior2W }}" height="{{ interior2H }}" sizes="50vw" srcset="{{ interiorSet2 }}" src="{{ interiorImg2 }}" alt="Картина в інтер’єрі" data-en-alt="A painting in an interior">
+        <figcaption class="k-interior-5" data-en="Antique diptych, 2×60×80 — dining room">Диптих «Антика», 2×60×80 — їдальня</figcaption>
+      </figure>
+    </div>
+    </div>
+  </section>
+
+  <!-- always here, unlike the projects below it: the strokes are looked up once -->
+  <div class="s-edge on-base"><canvas class="s-band s-band-light" data-band="projects" aria-hidden="true"></canvas></div>
 
   <sc-if value="{{ hasProjects }}">
     <section class="on-base" id="projects" data-tone="base">
@@ -1779,12 +1785,13 @@ class Component extends DCLogic {
     tall: [[0.52, 0.42, 0.5, 0, 0], [0.68, 0.34, 0.4, 0.4, -0.2], [0.5, 0.56, 0.44, -0.3, 0.3], [0.3, 0.3, 0.46, -0.4, -0.1]],
     wide: [[0.56, 0.44, 0.5, 0, 0], [0.62, 0.36, 0.42, 0.34, -0.2], [0.5, 0.6, 0.46, -0.3, 0.3], [0.42, 0.3, 0.44, -0.34, -0.1]] };
 
-  // Strokes on the borders of sections, each dragged out of a painting (Band in stage.js). form: light theme only, about: dark only.
+  // Strokes on the borders of sections, each dragged out of a painting (Band in stage.js). form and projects: light theme only, about: dark only.
   paintSrc(n) { return 'img/paint-0' + n + (window.innerWidth * (window.devicePixelRatio || 1) > 1000 ? '-w1100.webp' : '-w600.webp'); }
   bands() {
     return {
       say: { src: this.paintSrc(1), dir: 1, slope: -0.12, amp: 0.05, phase: 0.8, seed: 3.7, col: 0.06, span: 0.15 },
       form: { src: this.paintSrc(4), dir: -1, slope: 0.1, amp: 0.05, phase: 2.6, seed: 5.2, col: 0.1, span: 0.12, row: -0.1 },
+      projects: { src: this.paintSrc(9), dir: 1, slope: -0.1, amp: 0.05, phase: 1.2, seed: 6.4, col: 0.1, span: 0.14, row: -0.12 },
       about: { src: this.paintSrc(9), dir: -1, slope: 0.1, amp: 0.05, phase: 2.6, seed: 5.2, col: 0.1, span: 0.14, row: -0.12 },
       night: { src: this.paintSrc(5), dir: 1, slope: -0.08, amp: 0.06, phase: 1.4, seed: 8.6, col: 0.3, span: 0.13 },
       swatch: { src: this.paintSrc(1), dir: 1, slope: 0.02, amp: 0.03, phase: 0.4, seed: 2.2, col: 0.06, span: 0.2, dry: 0.3, half: 32, wait: true }
@@ -2782,7 +2789,7 @@ class Component extends DCLogic {
       walkRef: this.walkRef, dollyRef: this.dollyRef,
       ...this.roomVals(l),
       // the wall the phrase hangs on, and the one the room scene comes out of
-      sayWall: String(Math.max(0, openWall)), sayTone: 'wall' + Math.max(0, openWall), hallsTone: 'wall' + lastWall, roomWall: String(lastWall), roomFrom: cur ? 'open' : 'walk',
+      sayWall: String(Math.max(0, openWall)), sayTone: 'wall' + Math.max(0, openWall), hallsTone: 'wall' + lastWall, filmWall: String(lastWall), filmFrom: cur ? 'open' : 'walk',
       pals: this.PALS.map(p => ({ k: p.k, t: p[l], src: 'img/live/pal-' + p.k + '.webp', on: this.state.pal === p.k ? 'true' : 'false' })),
       palName: (this.PALS.find(p => p.k === this.state.pal) || { ua: '', en: '' })[l],
       pickPal: (e) => {
