@@ -10,17 +10,17 @@ Other docs: `ДОКУМЕНТАЦІЯ.md` (set-up, accounts, SQL), `HANDOFF.md` 
 
 1. **Never edit `support.js`**, it is a generated runtime. The site's logic is the inline script of `index.html`.
 2. **Never edit what the bot writes**: `w/`, `en/w/`, `z/`, `en/z/`, `sitemap.xml` and the text between the `ko:snapshot` and `ko:catalog` markers in `index.html`. Change `.github/scripts/work-previews.mjs` instead, and keep both marker pairs.
-3. **`git pull --rebase` before every commit and push**: the bot commits to `main`. A push to `main` is a deploy (about a minute): push only when the owner asks for it; a big change goes through a branch and a pull request.
+3. **`git pull --rebase` before every commit and push**: the bot commits to `main`. A push to `main` is a deploy (about a minute, Cloudflare builds it): push only when the owner asks for it; a big change goes through a branch and a pull request.
 4. **Leave the `cron` line of `work-previews.yml` alone.** The schedule runs as the user who last changed it and silently stops when that is not the owner's account.
 5. **Relative paths only** (`img/…`, `./support.js`), so local previews work. `w/*.html` and `z/*.html` use `../`, their twins under `en/` use `../../`, `404.html` works its base out in JS.
-6. **No secrets in the repo**, it is public. The anon key in `supabase-config.js` is public by design (row-level security protects the data). The admin password is not stored here.
+6. **No secrets in the repo**, private or not. The anon key in `supabase-config.js` is public by design (row-level security protects the data). The admin password is not stored here.
 7. **The look is settled**: no new effects without Kateryna's say. No italic, no capitals except in the logo, a painting is never cropped or stretched, no effect ends with a cut edge.
-8. A new internal doc goes into `exclude` in `_config.yml`, otherwise GitHub Pages publishes it.
+8. `.assetsignore` names what is published, everything else stays inside. A new file of the site at the root goes into that list (a check watches it), an internal doc never does.
 9. Comments and docs describe the present: why the code is as it is. What changed and when belongs in git. When behaviour changes, update this file and `ДОКУМЕНТАЦІЯ.md`.
 
 ## How it is built
 
-Static files on GitHub Pages (branch `main`, domain in `CNAME`), no build step. Data, photos and the admin login live in Supabase.
+Static files on Cloudflare Workers (branch `main`, settings in `wrangler.jsonc`), no build step and no code on the server; `npx wrangler dev` shows the hosting itself, with its 404 and addresses. Data, photos and the admin login live in Supabase.
 
 `index.html` is one page on a small framework (`support.js` + React 18):
 
@@ -42,7 +42,7 @@ Static files on GitHub Pages (branch `main`, domain in `CNAME`), no build step. 
 | `w/`, `en/w/` | generated: a page per visible painting, `w/<id>.jpg` (link preview), `w/previews.json` (manifest), `w/products.xml` (Google Merchant Center feed) |
 | `z/`, `en/z/` | generated: a page per hall with its visible paintings, named as the hall's address on the site (`#hall-<name>` → `z/<name>.html`). A renamed hall gets a new page, the old address opens the wall of the halls |
 | `.github/scripts/work-previews.mjs` | the generator of the above. When a table does not come or has suddenly lost its rows, it stops, writes nothing and the run is red (`force` in «Run workflow» says the change is meant). `work-previews.yml` runs it on a schedule (asked for every 30 min, GitHub really starts it every 3 to 8 hours), by hand, and on a push of `index.html` or of the generator. The pages are static because Supabase cannot serve HTML on its default domain |
-| `.github/scripts/backup.mjs` | a copy of the base and its photos outside Supabase, and the way back. `backup.yml` runs it after every run of the robot: when the base has changed (or the last copy is a month old) the three tables and every photo they name become an artifact that GitHub keeps for 90 days. It reads with the public key and never keeps half a copy. `restore <folder>` puts back only what the base has lost, with the admin's login and the requests of `admin.html`; without `--write` it only tells |
+| `.github/scripts/backup.mjs` | a copy of the base and its photos outside Supabase, and the way back. `backup.yml` runs it after every run of the robot: when the base has changed (at most every two days) or the last copy is ten days old, the three tables and every photo they name become an artifact that GitHub keeps for 30 days. It reads with the public key and never keeps half a copy. `restore <folder>` puts back only what the base has lost, with the admin's login and the requests of `admin.html`; without `--write` it only tells |
 | `.github/scripts/fetch-fonts.mjs`, `fetch-vendor.mjs` | download `fonts/` and `vendor/` again |
 | `.github/scripts/signs-font.py` | draws `fonts/signs.woff2`: arrows, cross, tick, sun and moon as glyphs of the Commissioner family. In the texts they are plain characters; without the file each device shows its own (an iPhone: coloured emoji) |
 | `.github/tests/` | the checks (see «Checks»); `checks.yml` runs them on GitHub in Chromium, Firefox and WebKit after every push |

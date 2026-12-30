@@ -1,8 +1,11 @@
 // The hosting: Cloudflare Workers, files only, no code of ours runs there. A push to main is a deploy.
 // What goes out is listed in .assetsignore, the headers and addresses without a file are in _headers and _redirects.
+// The domain itself, www and http are set up in the dashboard: ДОКУМЕНТАЦІЯ.md, «Домен».
 {
   "name": "kate-onokalo",
   "compatibility_date": "2026-12-01",
+  "workers_dev": false, // the site has one address, its domain: a second one would be a copy of it for search engines
+  "preview_urls": false,
   "assets": {
     "directory": ".",
     "html_handling": "none", // addresses keep their .html: search engines, the sitemap and the links know them so

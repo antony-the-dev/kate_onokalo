@@ -106,7 +106,7 @@ export function run(cmd, args, opt) {
   });
 }
 
-// GitHub Pages: a missing path answers 404 with the page 404.html
+// The hosting: a missing path answers 404 with the page 404.html
 function site(base, q, r) {
   let p = decodeURIComponent(q.url.split('?')[0]);
   if (p.endsWith('/')) p += 'index.html';

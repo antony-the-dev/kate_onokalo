@@ -1,6 +1,6 @@
 # Builds the work pages w/<id>.html + w/<id>.jpg, the pages of the halls z/<hall>.html, the catalogue snapshot and
 # «Усі роботи» inside index.html and sitemap.xml (see .github/scripts/work-previews.mjs) and commits them to main,
-# which redeploys GitHub Pages.
+# which deploys the site again.
 # Nothing is committed when nothing changed.
 # GitHub runs the schedule as the user who last changed the cron line — commit changes to it from the owner account.
 # The schedule is a request, not a promise: GitHub really starts it every 3 to 8 hours. For an instant update run it by hand.
