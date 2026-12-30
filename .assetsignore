@@ -1,0 +1,23 @@
+# What the hosting publishes. Everything is closed, the site is let through by name: a new file at the root stays private
+# until it is added here.
+/*
+!/index.html
+!/admin.html
+!/delivery.html
+!/privacy.html
+!/404.html
+!/scene.js
+!/stage.js
+!/support.js
+!/supabase-config.js
+!/robots.txt
+!/sitemap.xml
+!/en
+!/fonts
+!/img
+!/vendor
+!/w
+!/z
+# the admin's «Інструкція» tab reads it
+!/ІНСТРУКЦІЯ-ДЛЯ-КАТЕРИНИ.md
+.DS_Store

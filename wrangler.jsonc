@@ -1,0 +1,11 @@
+// The hosting: Cloudflare Workers, files only, no code of ours runs there. A push to main is a deploy.
+// What goes out is listed in .assetsignore, the headers and addresses without a file are in _headers and _redirects.
+{
+  "name": "kate-onokalo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "html_handling": "none", // addresses keep their .html: search engines, the sitemap and the links know them so
+    "not_found_handling": "404-page"
+  }
+}

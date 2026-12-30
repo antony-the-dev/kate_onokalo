@@ -7,3 +7,4 @@ exclude:
   - ПЛАН.md
   - ДОКУМЕНТАЦІЯ.md
   - _config.yml
+  - wrangler.jsonc

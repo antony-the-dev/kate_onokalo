@@ -1,6 +1,7 @@
-# A copy of the base and its photos outside Supabase (see .github/scripts/backup.mjs). GitHub keeps it for 90 days as an
+# A copy of the base and its photos outside Supabase (see .github/scripts/backup.mjs). GitHub keeps it for 30 days as an
 # artifact of the run: Actions → Backup → a run → Artifacts. The base is only read.
-# Runs after every run of the robot; a new copy is made when the base has changed or the last one is a month old.
+# Runs after every run of the robot; a new copy is made when the base has changed (at most every two days) or the
+# last one is ten days old.
 # No schedule of its own: GitHub runs a schedule as the user who last changed its line.
 name: Backup
 

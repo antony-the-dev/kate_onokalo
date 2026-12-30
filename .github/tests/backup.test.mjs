@@ -38,7 +38,7 @@ test('the copy of the base', async (t) => {
     assert.deepEqual(d.files.map((f) => f.name), names);
     for (const name of names) assert.ok(fs.readFileSync(path.join(base.dir, 'backup/files', name)).equals(bytes(base.files.get(name))), name);
     assert.deepEqual(d.missing, []);
-    assert.match(fs.readFileSync(out, 'utf8'), new RegExp(`^name=backup-\\d{4}-\\d\\d-\\d\\d-${d.mark}\\ndays=90\\n$`));
+    assert.match(fs.readFileSync(out, 'utf8'), new RegExp(`^name=backup-\\d{4}-\\d\\d-\\d\\d-${d.mark}\\ndays=30\\n$`));
   });
 
   await t.test('never writes over a folder that is already there', async () => {
@@ -92,7 +92,7 @@ test('the copy of the base', async (t) => {
   await t.test('is made again for an unchanged base only when a third of its time has passed', async () => {
     assert.equal((await copy(base)).code, 0);
     const { mark } = data(base), DAY = 864e5, out = path.join(base.dir, 'out.txt'), page = path.join(base.dir, 'page.md');
-    const copyOf = (name, age, more) => ({ name, expired: false, workflow_run: { id: 777 }, created_at: new Date(Date.now() - age * DAY).toISOString(), expires_at: new Date(Date.now() + (90 - age) * DAY).toISOString(), ...more });
+    const copyOf = (name, age, more) => ({ name, expired: false, workflow_run: { id: 777 }, created_at: new Date(Date.now() - age * DAY).toISOString(), expires_at: new Date(Date.now() + (30 - age) * DAY).toISOString(), ...more });
     let list = [];
     const github = http.createServer((q, r) => { r.writeHead(list ? 200 : 500, { 'content-type': 'application/json' }); r.end(JSON.stringify({ artifacts: list || [] })); });
     await new Promise((ok) => github.listen(0, '127.0.0.1', ok));
@@ -108,10 +108,13 @@ test('the copy of the base', async (t) => {
       assert.equal(await again([copyOf('github-pages', 0), copyOf(`backup-2026-12-20-${mark}`, 5)]), false, 'a copy of five days ago is enough');
       assert.ok(!fs.existsSync(out), 'nothing to keep is named');
       assert.ok(fs.readFileSync(page, 'utf8').includes(`[backup-2026-12-20-${mark}](https://github.example/owner/site/actions/runs/777)`), 'the page of the run leads to the copy');
-      assert.equal(await again([copyOf(`backup-2026-11-10-${mark}`, 40)]), true, 'more than a month has passed');
+      assert.equal(await again([copyOf(`backup-2026-12-08-${mark}`, 12)]), true, 'more than ten days have passed');
       assert.equal(await again([copyOf(`backup-2026-12-20-${mark}`, 5, { expired: true })]), true, 'GitHub has thrown it away');
       assert.equal(await again([copyOf(`backup-2026-12-20-${mark}`, 5, { expires_at: new Date(Date.now() + 2 * DAY).toISOString() })]), true, 'GitHub will soon throw it away');
       assert.equal(await again([copyOf('backup-2026-12-20-0000000000', 5)]), true, 'the base has changed');
+      assert.equal(await again([copyOf('backup-2026-12-20-0000000000', 1)]), false, 'the base has changed, but there is a copy of yesterday');
+      assert.match(fs.readFileSync(page, 'utf8'), /^База змінилась/);
+      assert.equal(await again([copyOf('backup-2026-12-20-0000000000', 1, { expired: true })]), true, 'the copy of yesterday is gone');
       assert.equal(await again([copyOf(`try-2026-12-20-${mark}`, 1)]), true, 'a trial of a branch is not a copy');
       assert.equal(await again([copyOf(`backup-2026-12-20-${mark}`, 5)], { FORCE: 'true' }), true, 'asked for by hand');
       assert.equal(await again(null), true, 'GitHub does not answer');

@@ -4,8 +4,9 @@
 // writes ./backup, a folder that is not there yet: data.json (the three tables as they are, hidden works too;
 // `files` and `missing` list the photos) and files/ (every photo the rows name, under its name in the bucket).
 // It only reads. .github/workflows/backup.yml runs it after the robot and keeps the folder as an artifact of that
-// run. GitHub throws an artifact away after 90 days, so an unchanged base is copied again when a third of that has
-// passed. Half a copy would pass for a whole one: nothing is kept when a table or a photo does not come, or when
+// run. GitHub throws an artifact away after 30 days, so an unchanged base is copied again when a third of that has
+// passed. A changed base waits until the last copy is two days old: a private repository has 500 MB for all copies.
+// Half a copy would pass for a whole one: nothing is kept when a table or a photo does not come, or when
 // many photos are gone at once.
 //
 //   node .github/scripts/backup.mjs restore <folder of a copy> [--write] [--overwrite]
@@ -88,7 +89,8 @@ function photos(t) {
   return [...names].sort();
 }
 
-// The copy of this very base that GitHub will keep for two thirds of its time yet. Without GitHub around there is none.
+// The copy that makes a new one needless: any of the last two days, or one of this very base that GitHub will keep for
+// two thirds of its time yet. Without GitHub around there is none.
 async function lastCopy(mark) {
   const { GITHUB_API_URL: api, GITHUB_REPOSITORY: repo, GITHUB_TOKEN: token } = process.env;
   if (!api || !repo || !token) return null;
@@ -97,7 +99,8 @@ async function lastCopy(mark) {
       const r = await fetch(`${api}/repos/${repo}/actions/artifacts?per_page=100&page=${page}`, { headers: { authorization: 'Bearer ' + token, accept: 'application/vnd.github+json' }, signal: AbortSignal.timeout(20000) });
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const list = (await r.json()).artifacts || [], now = Date.now();
-      const hit = list.find((a) => !a.expired && a.name.startsWith('backup-') && a.name.endsWith('-' + mark) && (Date.parse(a.expires_at) - now) * 3 > (Date.parse(a.expires_at) - Date.parse(a.created_at)) * 2);
+      const own = list.filter((a) => !a.expired && a.name.startsWith('backup-'));
+      const hit = own.find((a) => a.name.endsWith('-' + mark) && (Date.parse(a.expires_at) - now) * 3 > (Date.parse(a.expires_at) - Date.parse(a.created_at)) * 2) || own.find((a) => now - Date.parse(a.created_at) < 2 * 864e5 - 36e5);
       if (hit || list.length < 100) return hit || null;
     }
   } catch (e) {
@@ -114,8 +117,9 @@ async function copy() {
   const old = trial || process.env.FORCE === 'true' ? null : await lastCopy(mark);
   if (old) {
     const run = old.workflow_run && process.env.GITHUB_SERVER_URL ? `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${old.workflow_run.id}` : '';
-    await tell(`База не змінилась, нова копія не потрібна. Остання: ${run ? `[${old.name}](${run})` : old.name}.`);
-    return console.log(`The base is the one of the copy ${old.name}${run && ' (' + run + ')'}: no new copy.`);
+    const same = old.name.endsWith('-' + mark);
+    await tell(`${same ? 'База не змінилась, нова копія не потрібна' : 'База змінилась, нова копія буде, коли останній мине два дні'}. Остання: ${run ? `[${old.name}](${run})` : old.name}.`);
+    return console.log(`${same ? 'The base is the one of' : 'The base has changed, but less than two days ago there was'} the copy ${old.name}${run && ' (' + run + ')'}: no new copy.`);
   }
 
   half = out;
@@ -136,7 +140,7 @@ async function copy() {
   await fs.writeFile(path.join(out, 'README.txt'), `Копія бази й фото сайту від ${made.slice(0, 10)}: ${url}\ndata.json: таблиці items, halls, settings і перелік фото. files/: самі фото під іменами зі сховища.\nЯк повернути в базу: ДОКУМЕНТАЦІЯ.md у репозиторії сайту, «Копія бази й фото».\n`);
   await fs.writeFile(path.join(out, 'data.json'), JSON.stringify({ made, base: url, mark, tables: t, files, missing }, null, 1) + '\n'); // written last: with it the copy is whole
   half = null;
-  const days = trial ? 3 : 90, mb = (files.reduce((n, f) => n + f.bytes, 0) / 1e6).toFixed(1);
+  const days = trial ? 3 : 30, mb = (files.reduce((n, f) => n + f.bytes, 0) / 1e6).toFixed(1);
   if (process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT, `name=${name}\ndays=${days}\n`);
   await tell(`Копія ${name}: записів ${Object.values(t).reduce((n, l) => n + l.length, 0)}, фото ${files.length}, ${mb} МБ. Лежить на цій сторінці в Artifacts, ${days} днів.` + (missing.length ? ` У сховищі немає фото: ${missing.length}, їх названо в журналі.` : ''));
   console.log(`${name}: ${count(t)}; ${files.length} photos, ${mb} MB` + (missing.length ? `; not in the storage: ${missing.length}` : ''));
